@@ -115,83 +115,55 @@ main.wrap{perspective:1600px}
 .st.on{background:#D7F7DC}.st.in{background:#E6EAD2}.st.late{background:#FFE1D6;color:#9B2A10}.st.ab{background:#F2F2F2;color:#888}.st.out{background:#E8E2FF}.st.off{background:#F7F7F2;color:#999}
 @media(max-width:700px){.chatwrap{grid-template-columns:1fr}.chatwrap.open .rooms{display:none}.chatwrap:not(.open) .thread{display:none}}
 
-/* ===== Soft clay style (reference: rounded 3D mobile app), Buzzstride colours ===== */
-:root{--clay:0 22px 44px -18px rgba(70,95,0,.28),0 6px 14px -6px rgba(9,11,3,.08),inset 0 -3px 0 rgba(9,11,3,.035),inset 0 2px 0 #fff;--r:30px}
-body{background:linear-gradient(165deg,#FBFEEC 0%,#F0F8D6 38%,#E8F3E9 70%,#EDF2F7 100%) fixed!important}
-body::before{opacity:.55}
-.grain,.band{display:none!important}
-.top{position:sticky;background:rgba(251,254,236,.72)!important;color:var(--ink)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 1px 0 rgba(9,11,3,.05)}
-.top .logo small{color:var(--mute)!important}
-.top button,.top select{background:#fff!important;color:var(--ink)!important;border:0!important;box-shadow:0 8px 18px -8px rgba(9,11,3,.25)}
-.top button:hover{background:var(--ink)!important;color:var(--lime)!important}
-.card,.cc,.task,.note,.np,.cm,.room{background:#fff!important;border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:var(--clay)!important}
-.card,.cc{border-radius:var(--r)!important}.task{border-radius:26px!important}.cm{border-radius:20px!important}
-.tilted{box-shadow:0 34px 60px -20px rgba(70,95,0,.38),0 10px 18px -8px rgba(9,11,3,.1),inset 0 2px 0 #fff!important}
-.hero{background:radial-gradient(120% 140% at 85% 10%,#F4FFB0 0%,#DDFF3A 35%,#C7F000 70%,#B2DA00 100%)!important;color:var(--ink)!important;border-radius:34px!important;border:0!important;box-shadow:0 34px 60px -22px rgba(130,170,0,.75),inset 0 3px 0 rgba(255,255,255,.75),inset 0 -6px 0 rgba(9,11,3,.06)!important}
-.hero::after{border-color:rgba(255,255,255,.4)!important}
-.hero h2,.hero b,.hero strong{color:var(--ink)!important}
-.hero [style*="color:var(--mute2)"],.hero .mono,.hero span{color:rgba(9,11,3,.62)!important}
-.hero [style*="color:var(--lime)"]{color:var(--ink)!important}
-.hero [style*="color:#fff"]{color:var(--ink)!important}
-.hero .px,.ring strong{text-shadow:0 3px 0 rgba(255,255,255,.6)!important;color:var(--ink)!important}
-.ring circle:first-child{stroke:rgba(9,11,3,.1)}.ring .arc{stroke:#090B03}.ring svg{filter:drop-shadow(0 10px 14px rgba(9,11,3,.18))}
-.kpi{background:rgba(255,255,255,.6)!important;border:0!important;border-radius:22px!important;box-shadow:inset 0 2px 0 #fff,0 12px 22px -12px rgba(90,120,0,.6)!important}
-.kpi b{color:var(--ink)!important}.kpi.bad b{color:var(--red)!important}
-.hero .bar{background:rgba(9,11,3,.12)!important}.hero .bar i{background:var(--ink)!important;box-shadow:none!important}
-.hero button.go{background:var(--ink)!important;color:#fff!important}
-.bar{border:0!important;background:#EEF2E2!important;box-shadow:inset 0 2px 4px rgba(9,11,3,.08)!important}.bar i{border:0!important;border-radius:99px}
-.chip{border:0!important}
-button{border:0!important;background:#fff;box-shadow:0 8px 16px -8px rgba(9,11,3,.25),inset 0 -2px 0 rgba(9,11,3,.06)}
-button:hover{background:var(--ink);color:var(--lime)}
-.go{box-shadow:0 14px 24px -10px rgba(9,11,3,.6)!important}.go:active{box-shadow:0 4px 8px rgba(9,11,3,.3)!important}
-.chk{background:#F1F5E4!important;box-shadow:inset 0 3px 6px rgba(9,11,3,.12)!important;border-radius:18px!important}
-.task.done .chk{background:linear-gradient(140deg,#EEFF7A,#C2EA00)!important;box-shadow:0 10px 18px -6px rgba(150,190,0,.9)!important}
-.task.doing .chk{background:#FFF4CC!important}
-.task.hi{border-left:0!important;box-shadow:inset 5px 0 0 var(--red),var(--clay)!important}
-.tabs{background:rgba(255,255,255,.75);border-radius:999px;padding:6px;box-shadow:var(--clay);gap:4px;margin:12px 0;width:max-content;max-width:100%}
-.tabs button{box-shadow:none!important;background:transparent!important}
-.tabs button[aria-pressed=true]{background:var(--ink)!important;color:var(--lime)!important;box-shadow:0 10px 18px -8px rgba(9,11,3,.6)!important}
-input,select,textarea{border:0!important;background:#F3F7E6!important;box-shadow:inset 0 2px 5px rgba(9,11,3,.07)!important;border-radius:16px!important}
-.lg{border-radius:14px!important}.lg.l{border-radius:20px!important}
-.av{border:0!important;background:#fff!important;box-shadow:0 10px 18px -8px rgba(9,11,3,.35)!important}
-.cube span{border:0!important;background:linear-gradient(135deg,rgba(225,255,90,.7),rgba(255,255,255,.55))!important;border-radius:16px!important;box-shadow:inset 0 -4px 10px rgba(120,160,0,.25)}
-.msg{box-shadow:0 8px 16px -10px rgba(9,11,3,.3)}
-.mono{letter-spacing:.08em}
-/* greeting + tiles */
-.hello{margin:6px 0 14px}.hello small{color:var(--mute);font-size:15px}.hello h1{margin:2px 0 0;font-size:clamp(30px,6vw,44px);line-height:1;letter-spacing:-.04em}
-.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:18px 0}
-.tile{display:grid;gap:4px;align-content:start;text-align:left;background:#fff;border-radius:28px;padding:18px;min-height:150px;box-shadow:var(--clay)!important;color:var(--ink);transition:transform .5s var(--ease)}
-.tile:hover{background:#fff!important;color:var(--ink)!important;transform:translateY(-4px)}
-.tile b{font-size:17px;margin-top:10px}.tile small{color:var(--mute);font-weight:500}
-.ico{position:relative;width:64px;height:64px;display:grid;place-items:center}
-.ico svg.rg{position:absolute;inset:0;transform:rotate(-90deg)}
-.ico span{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#FAFFD0,#D9FF2E 55%,#B5DD00);box-shadow:inset 0 -4px 8px rgba(110,150,0,.35),inset 0 3px 4px rgba(255,255,255,.8),0 10px 16px -6px rgba(130,170,0,.8)}
-.ico span.dk{background:radial-gradient(circle at 35% 30%,#4A4F38,#1B1E10 60%,#090B03);box-shadow:inset 0 -4px 8px rgba(0,0,0,.5),inset 0 2px 3px rgba(255,255,255,.25),0 10px 16px -6px rgba(9,11,3,.6);color:var(--lime)}
-.ico span svg{width:22px;height:22px}
-/* bottom bar like a phone app */
+
+/* ===== Real glass UI + 3D depth (clean background) ===== */
+body{background:#EEF1E4!important}
+body::before{animation:none!important;inset:0!important;filter:blur(40px)!important;opacity:.9;background:
+ radial-gradient(40% 35% at 8% 10%,rgba(209,251,1,.45),transparent 70%),
+ radial-gradient(35% 30% at 95% 25%,rgba(160,220,255,.35),transparent 70%),
+ radial-gradient(45% 40% at 70% 95%,rgba(209,251,1,.3),transparent 70%)!important}
+.card,.cc,.task,.note,.np,.cm,.room{
+ background:linear-gradient(145deg,rgba(255,255,255,.72),rgba(255,255,255,.38))!important;
+ -webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);
+ border:1px solid rgba(255,255,255,.85)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,1),inset 0 -1px 0 rgba(255,255,255,.35),inset 1px 0 0 rgba(255,255,255,.5),
+  0 2px 4px rgba(9,11,3,.04),0 12px 24px -6px rgba(9,11,3,.1),0 30px 60px -20px rgba(9,11,3,.22)!important}
+.cc{border-radius:24px!important;position:relative;overflow:hidden}
+.cc::before,.card::before{content:"";position:absolute;inset:0 0 auto 0;height:50%;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0));pointer-events:none}
+.card{position:relative}
+.cc>*,.card>*{position:relative}
+.tilted{box-shadow:inset 0 1px 0 #fff,0 6px 12px rgba(9,11,3,.06),0 30px 50px -10px rgba(9,11,3,.18),0 60px 90px -30px rgba(9,11,3,.3)!important}
+.hero{background:linear-gradient(140deg,rgba(9,11,3,.94),rgba(30,34,16,.88))!important;-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border:1px solid rgba(209,251,1,.22)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 30px 60px -18px rgba(9,11,3,.55)!important}
+.kpi{background:linear-gradient(145deg,rgba(255,255,255,.1),rgba(255,255,255,.03))!important;border:1px solid rgba(255,255,255,.14)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+/* 3D client and progress bars */
+.cc header .lg{transform:translateZ(30px)}
+.cc .catrow{transform:translateZ(14px)}
+.bar{height:14px;border:0!important;background:linear-gradient(180deg,rgba(9,11,3,.10),rgba(9,11,3,.04))!important;box-shadow:inset 0 2px 4px rgba(9,11,3,.18),0 1px 0 rgba(255,255,255,.9)!important;border-radius:99px}
+.catrow .bar{height:12px}
+.bar i,.cnt .mini i{border:0!important;border-radius:99px;background:linear-gradient(180deg,#F4FF9A 0%,#D1FB01 40%,#A9D200 100%)!important;
+ box-shadow:inset 0 2px 1px rgba(255,255,255,.75),inset 0 -2px 2px rgba(80,105,0,.35),0 3px 8px rgba(160,200,0,.55)!important}
+.hero .bar{background:rgba(255,255,255,.08)!important;box-shadow:inset 0 2px 4px rgba(0,0,0,.5)!important}
+.tabs button{background:linear-gradient(145deg,rgba(255,255,255,.75),rgba(255,255,255,.4))!important;border:1px solid rgba(255,255,255,.9)!important}
+.tabs button[aria-pressed=true]{background:var(--ink)!important;border-color:var(--ink)!important}
+/* phone bottom bar */
 .bnav{display:none}
 @media(max-width:760px){
- .tabs{display:none!important}.top .logo small{display:none}#month{max-width:140px}
- .tiles{grid-template-columns:1fr 1fr}
- main.wrap{padding-bottom:130px!important}
- .bnav{display:flex;position:fixed;z-index:30;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));justify-content:space-around;align-items:center;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-radius:30px;padding:8px 6px;box-shadow:0 20px 40px -12px rgba(9,11,3,.35)}
- .bnav button{background:transparent!important;box-shadow:none!important;width:52px;height:48px;padding:0;display:grid;place-items:center;color:#9AA088;position:relative}
- .bnav button[aria-pressed=true]{color:var(--ink)}
- .bnav button[aria-pressed=true]::after{content:"";position:absolute;bottom:2px;width:5px;height:5px;border-radius:50%;background:var(--ink)}
- .bnav .mid{width:64px!important;height:64px!important;margin-top:-34px;border-radius:50%;color:var(--ink)!important;background:radial-gradient(circle at 35% 30%,#FAFFD0,#D9FF2E 55%,#B5DD00)!important;box-shadow:0 14px 24px -8px rgba(130,170,0,.95),inset 0 -4px 8px rgba(110,150,0,.35)!important}
- .bnav .mid::after{display:none}
- .bnav b{position:absolute;top:4px;right:8px;background:var(--red);color:#fff;border-radius:99px;font-size:10px;min-width:16px;height:16px;display:grid;place-items:center}
+ .tabs{display:none!important}main.wrap{padding-bottom:120px!important}
+ .bnav{display:flex;position:fixed;z-index:30;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));justify-content:space-around;align-items:center;background:rgba(9,11,3,.82);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);border:1px solid rgba(255,255,255,.12);border-radius:26px;padding:8px 6px;box-shadow:0 20px 40px -12px rgba(9,11,3,.5)}
+ .bnav button{background:transparent!important;box-shadow:none!important;border:0!important;width:52px;height:46px;padding:0;display:grid;place-items:center;color:#8E937C;position:relative}
+ .bnav button[aria-pressed=true]{color:var(--lime)}
+ .bnav .mid{width:58px!important;height:58px!important;margin-top:-30px;border-radius:50%;color:var(--ink)!important;background:linear-gradient(180deg,#F4FF9A,#D1FB01 45%,#A9D200)!important;box-shadow:0 12px 22px -6px rgba(160,200,0,.8),inset 0 2px 1px rgba(255,255,255,.7)!important}
+ .bnav b{position:absolute;top:2px;right:6px;background:var(--red);color:#fff;border-radius:99px;font-size:10px;min-width:16px;height:16px;display:grid;place-items:center}
+ .bnav svg{width:22px;height:22px}
 }
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:6px 0}
+.tile{display:grid;gap:4px;text-align:left;border-radius:24px;padding:18px;min-height:130px;align-content:start;background:linear-gradient(145deg,rgba(255,255,255,.72),rgba(255,255,255,.38))!important;border:1px solid rgba(255,255,255,.85)!important;-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px);box-shadow:0 20px 40px -18px rgba(9,11,3,.3)!important;color:var(--ink)!important}
+.tile small{color:var(--mute)}.ico{width:48px;height:48px;display:grid;place-items:center}.ico svg.rg{display:none}
+.ico span{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--lime);color:var(--ink)}.ico span.dk{background:var(--ink);color:var(--lime)}.ico span svg{width:22px;height:22px}
 </style>
 </head>
 <body>
 <div class="grain" aria-hidden="true"></div>
-<div class="scene" aria-hidden="true">
- <div class="cube" style="--h:45px;width:90px;height:90px;top:14%;right:6%"><span></span><span></span><span></span><span></span><span></span><span></span></div>
- <div class="cube" style="--h:28px;width:56px;height:56px;bottom:10%;left:4%;animation-duration:36s;animation-direction:reverse"><span></span><span></span><span></span><span></span><span></span><span></span></div>
- <div class="cube" style="--h:18px;width:36px;height:36px;top:58%;right:14%;animation-duration:20s"><span></span><span></span><span></span><span></span><span></span><span></span></div>
- <div class="orb" style="width:120px;height:120px;top:40%;left:-30px"></div>
- <div class="orb" style="width:60px;height:60px;bottom:6%;right:28%;animation-duration:7s"></div>
 </div>
 
 <style>
@@ -676,7 +648,7 @@ function dash(){
   const [yy,mm]=month.split('-').map(Number),nd=new Date(yy,mm,0).getDate(),per={};for(const a of acts)per[a.day]=(per[a.day]||0)+(+a.n||0);
   const days=[];for(let i=1;i<=nd;i++){const ds=`${month}-${pad(i)}`;if(OFFICE[dObj(ds).getDay()])days.push([ds,Math.max(0,per[ds]||0)])}
   const mx=Math.max(1,...days.map(d=>d[1]));
-  $('#v-dash').innerHTML=`${hello()}
+  $('#v-dash').innerHTML=`
   <div class="hero">
     <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#1B1E10" stroke-width="13"/><circle class="arc" cx="60" cy="60" r="52" fill="none" stroke="#D1FB01" stroke-width="13" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off}"/></svg><div><strong class="px">${s.p}%</strong><span class="mono">complete</span></div></div>
     <div><p class="mono" style="color:var(--lime);margin:0 0 8px">■ ${esc(mLabel(month))}</p><h2>${L.length?`${s.d} of ${s.t} deliverables done this month`:`No tasks for ${esc(mLabel(month))} yet`}</h2>
@@ -684,7 +656,6 @@ function dash(){
       <div class="kpis"><div class="kpi"><b class="px">${L.length}</b><span>tasks</span></div><div class="kpi"><b class="px">${done}</b><span>done</span></div><div class="kpi"><b class="px">${doing}</b><span>in progress</span></div><div class="kpi ${late?'bad':''}"><b class="px">${late}</b><span>late</span></div></div>
     </div>
   </div>
-  ${tiles()}
   <div class="grid2">
     <div class="card"><p class="mono mut" style="margin:0 0 6px">■ Team</p><h2>Who has done what</h2>${people.length?people.map(x=>`<div class="mrow"><div><b>${esc(x.m.name)}</b><small>${x.open} open${x.late?` · <span class="late">${x.late} late</span>`:''}${x.ontime!==null?` · ${x.ontime}% on time`:''}</small></div><div class="bar"><i style="width:${x.s.p}%"></i></div><div class="num"><span class="px">${x.s.p}%</span><small class="mut"> ${x.s.d}/${x.s.t}</small></div></div>`).join(''):'<p class="mut">No team tasks this month.</p>'}</div>
     <div class="card"><p class="mono mut" style="margin:0 0 6px">■ Live</p><h2>Latest work</h2>${recent.length?`<ul class="feed">${recent.map(a=>{const t=tasks.find(x=>x.id===a.taskId);return `<li>${logo(a.client)}<span><b>${esc(members[a.by]?.name||a.by)}</b> ${a.kind==='done'?'finished':'did '+a.n+' of'} ${esc(t?.title||catName(a.cat))} <span class="mut">· ${esc(ago(a.at))}</span></span></li>`}).join('')}</ul>`:'<p class="mut">No work logged this month yet.</p>'}</div>
@@ -727,8 +698,7 @@ function mine(){
   const all=tasks.filter(t=>t.who===me),L=all.filter(t=>t.month===month),s=sum(L),open=all.filter(t=>t.status!=='done');
   const g=[['Late',open.filter(isLate)],['Today',open.filter(t=>t.due===T&&!isLate(t))],['This week',open.filter(t=>t.due>T&&t.due<=W)],['Later this month',open.filter(t=>t.due>W&&t.month===month)],['Done',L.filter(t=>t.status==='done')]];
   const nxt=open.filter(t=>!isLate(t)).sort(order)[0];
-  $('#v-mine').innerHTML=`${hello()}<div class="hero" style="grid-template-columns:minmax(0,1fr) auto"><div><p class="mono" style="color:var(--lime);margin:0 0 8px">■ ${esc(meDoc.role||'Team')}</p><h2>Hi ${esc(meDoc.name.split(' ')[0])}, here is your ${esc(mLabel(month))}</h2><div style="color:var(--mute2)">${s.d} of ${s.t} pieces done · ${g[0][1].length} late · ${g[1][1].length} due today</div>${nxt?`<div style="margin-top:10px;color:#fff">Next up: <b>${esc(nxt.title)}</b> <span style="color:var(--lime)">${esc(fmtD(nxt.due))}, ${esc(t12(nxt.dueTime||closeOf(nxt.due)))}</span></div>`:''}<div class="bar" style="margin-top:14px;border-color:#2b2f1d;background:#1B1E10"><i style="width:${s.p}%"></i></div></div><strong class="px" style="font-size:clamp(64px,12vw,110px);color:var(--lime);position:relative;z-index:1">${s.p}%</strong></div>
-  ${tiles()}
+  $('#v-mine').innerHTML=`<div class="hero" style="grid-template-columns:minmax(0,1fr) auto"><div><p class="mono" style="color:var(--lime);margin:0 0 8px">■ ${esc(meDoc.role||'Team')}</p><h2>Hi ${esc(meDoc.name.split(' ')[0])}, here is your ${esc(mLabel(month))}</h2><div style="color:var(--mute2)">${s.d} of ${s.t} pieces done · ${g[0][1].length} late · ${g[1][1].length} due today</div>${nxt?`<div style="margin-top:10px;color:#fff">Next up: <b>${esc(nxt.title)}</b> <span style="color:var(--lime)">${esc(fmtD(nxt.due))}, ${esc(t12(nxt.dueTime||closeOf(nxt.due)))}</span></div>`:''}<div class="bar" style="margin-top:14px;border-color:#2b2f1d;background:#1B1E10"><i style="width:${s.p}%"></i></div></div><strong class="px" style="font-size:clamp(64px,12vw,110px);color:var(--lime);position:relative;z-index:1">${s.p}%</strong></div>
   ${g.map(([name,list],i)=>list.length?`<div class="grp"><span class="${i===0?'late':''}">${esc(name)} <span class="mono mut">${list.length}</span></span></div><ul class="tasks">${list.sort(order).map(item).join('')}</ul>`:'').join('')||`<p class="mut" style="font-size:18px;margin-top:20px">No tasks assigned to you yet.</p>`}`;
 }
 
