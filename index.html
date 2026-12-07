@@ -306,7 +306,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').then
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;$('#installBtn').hidden=false});
 $('#installBtn').addEventListener('click',async()=>{if(!installEv)return;installEv.prompt();await installEv.userChoice.catch(()=>{});installEv=null;$('#installBtn').hidden=true});
 
-let me='',meDoc=null,members={},clients={},tasks=[],recs={},plan={},notifs=[],acts=[],month=thisMonth,tab=ls('bz_tab')||'',busy=new Set(),editing='',flt={q:'',c:'',w:'',k:'',s:''},delArm='',unsubs=[],actUnsub=null,firstMode=false,claiming=false,openTask='',cmUnsub=null,comments=[],seenAt=Date.now(),recDone=false;
+let me='',meDoc=null,members={},clients={},tasks=[],recs={},plan={},notifs=[],acts=[],month=thisMonth,tab=ls('bz_tab')||'',busy=new Set(),editing='',flt={q:'',c:'',w:'',k:'',s:''},delArm='',unsubs=[],actUnsub=null,firstMode=false,claiming=false,openTask='',cmUnsub=null,comments=[],seenAt=Date.now(),recDone=false,dispatches=[],dspUnsub=null,dsp={};
 const admin=()=>!!meDoc?.admin;
 const memberList=()=>Object.entries(members).map(([id,u])=>({id,...u})).sort((a,b)=>(b.admin-a.admin)||(a.order??9)-(b.order??9)||a.name.localeCompare(b.name));
 const clientList=()=>Object.entries(clients).map(([id,c])=>({id,...c})).sort((a,b)=>(a.order??99)-(b.order??99)||a.name.localeCompare(b.name));
@@ -371,12 +371,13 @@ function start(user,retry=0){
     for(const n of notifs)if(!n.read&&n.at>seenAt){toast(n.text);chime();if(document.hidden)sysNotify('Buzzstride',n.text,'n-'+n.id)}seenAt=Math.max(seenAt,...notifs.map(n=>n.at),0);bell()},()=>{}));
   subActs();
 }
-function subActs(){if(actUnsub)actUnsub();actUnsub=onSnapshot(query(collection(db,'acts'),where('month','==',month)),s=>{acts=s.docs.map(d=>d.data());if(tab==='dash')render()},()=>{});unsubs.push(()=>actUnsub&&actUnsub())}
+function subDsp(){if(dspUnsub)dspUnsub();dspUnsub=onSnapshot(query(collection(db,'dispatch'),where('month','==',month)),s=>{dispatches=s.docs.map(d=>({id:d.id,...d.data()}));if(tab==='dash')render();if(openTask)drawSheet()},()=>{});unsubs.push(()=>dspUnsub&&dspUnsub())}
+function subActs(){subDsp();if(actUnsub)actUnsub();actUnsub=onSnapshot(query(collection(db,'acts'),where('month','==',month)),s=>{acts=s.docs.map(d=>d.data());if(tab==='dash')render()},()=>{});unsubs.push(()=>actUnsub&&actUnsub())}
 
 /* recurring tasks: today's copy is made by the reminder robot, and by an admin's app as a backup */
-async function makeRecurring(){if(recDone||!admin()||!tasks.length&&!Object.keys(recs).length)return;const t=todayS(),dw=new Date().getDay();if(!OFFICE[dw])return;
+async function makeRecurring(){if(recDone||!admin()||!tasks.length&&!Object.keys(recs).length)return;const t=todayS(),dw=new Date().getDay();if(!OFFICE[dw])return;const os=officeNow();if(!(os.open||os.before))return;
   const todo=Object.entries(recs).filter(([id,r])=>(r.freq!=='weekly'||+r.dow===dw)&&!tasks.some(x=>x.id===`r_${id}_${t}`));if(!Object.keys(recs).length)return;recDone=true;
-  for(const [id,r] of todo){try{await setDoc(doc(db,'tasks',`r_${id}_${t}`),{client:r.client,cat:r.cat,title:r.title,who:r.who,target:+r.target||1,doneN:0,status:'todo',due:t,dueTime:r.time||OFFICE[dw][1],month:t.slice(0,7),created:Date.now(),rec:id,priority:r.priority||'normal'});notify(r.who,`New for today: ${r.title}`,`r_${id}_${t}`,'assign')}catch(e){}}}
+  for(const [id,r] of todo){try{await setDoc(doc(db,'tasks',`r_${id}_${t}`),{client:r.client,cat:r.cat,title:r.title,who:r.who,target:+r.target||1,doneN:0,status:'todo',due:t,dueTime:((r.time||'16:00')>OFFICE[dw][1]?OFFICE[dw][1]:(r.time||'16:00')),month:t.slice(0,7),created:Date.now(),rec:id,priority:r.priority||'normal'});notify(r.who,`New for today: ${r.title}`,`r_${id}_${t}`,'assign')}catch(e){}}}
 
 /* in-app reminder while the app is open (works even without push) */
 setInterval(()=>{if(!meDoc)return;const now=Date.now();for(const t of tasks){if(t.who!==me||t.status==='done')continue;const at=dueAt(t);if(at===null)continue;const left=at-now,k='bzr_'+t.id+'_'+t.due+(t.dueTime||'');
@@ -420,7 +421,7 @@ function render(){
   const keep=document.activeElement?.id;({dash,mine,all,manage,team,guide})[tab]();
   if(keep&&tab==='all'&&keep==='fq'){const q=$('#fq');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
   const v=$('#v-'+tab);if(lastTab!==tab){v.querySelectorAll(':scope>*').forEach(x=>x.classList.add('rv'));lastTab=tab}
-  if(openTask)drawSheet();
+  if(openTask&&!$('#sheet').contains(document.activeElement))drawSheet();
 }
 
 function dash(){
@@ -447,6 +448,7 @@ function dash(){
     <div class="card"><p class="mono mut" style="margin:0 0 6px">■ Team</p><h2>Who has done what</h2>${people.length?people.map(x=>`<div class="mrow"><div><b>${esc(x.m.name)}</b><small>${x.open} open${x.late?` · <span class="late">${x.late} late</span>`:''}${x.ontime!==null?` · ${x.ontime}% on time`:''}</small></div><div class="bar"><i style="width:${x.s.p}%"></i></div><div class="num"><span class="px">${x.s.p}%</span><small class="mut"> ${x.s.d}/${x.s.t}</small></div></div>`).join(''):'<p class="mut">No team tasks this month.</p>'}</div>
     <div class="card"><p class="mono mut" style="margin:0 0 6px">■ Live</p><h2>Latest work</h2>${recent.length?`<ul class="feed">${recent.map(a=>{const t=tasks.find(x=>x.id===a.taskId);return `<li>${logo(a.client)}<span><b>${esc(members[a.by]?.name||a.by)}</b> ${a.kind==='done'?'finished':'did '+a.n+' of'} ${esc(t?.title||catName(a.cat))} <span class="mut">· ${esc(ago(a.at))}</span></span></li>`}).join('')}</ul>`:'<p class="mut">No work logged this month yet.</p>'}</div>
   </div>
+  ${parcelCard()}
   <div class="card" style="margin-top:18px"><p class="mono mut" style="margin:0 0 6px">■ Pace</p><h2>Pieces finished each working day</h2>
     <div class="chart">${days.map(([d,v])=>`<div class="${d===T?'td':''}" title="${esc(fmtD(d))}: ${v}"><em>${v||''}</em><i style="height:${Math.round(v/mx*100)}%"></i></div>`).join('')}</div>
     <div class="chartx">${days.map(([d])=>`<span>${+d.slice(8)}</span>`).join('')}</div></div>
@@ -458,6 +460,14 @@ function dash(){
   <div style="margin-top:20px"><button id="csv">Download ${esc(mLabel(month))} report (CSV)</button></div>`;
 }
 
+function parcelCard(){const T=todayS(),pc=[...new Set([...Object.values(recs).filter(r=>r.cat==='del').map(r=>r.client),...dispatches.map(d=>d.client)])];if(!pc.length&&!dispatches.length)return '';
+  const tot=c=>dispatches.filter(d=>d.client===c).reduce((a,d)=>a+(+d.count||0),0),codT=c=>dispatches.filter(d=>d.client===c).reduce((a,d)=>a+(+d.cod||0),0);
+  const last=[...dispatches].sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at).slice(0,8);
+  return `<div class="card" style="margin-top:18px"><p class="mono mut" style="margin:0 0 6px">■ Dispatch</p><h2>Parcels sent</h2>
+  <div class="clients" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))">${pc.map(c=>{const td=dispatches.find(d=>d.id===`${T}_${c}`);return `<div class="cc" style="gap:6px"><header>${logo(c,'')}<b>${esc(clientName(c))}</b></header>
+   <div style="display:flex;justify-content:space-between;align-items:end"><div><span class="mono mut" style="font-size:10px">Today</span><div class="px" style="font-size:44px">${td?td.count:'–'}</div></div><div style="text-align:right"><span class="mono mut" style="font-size:10px">${esc(mLabel(month))}</span><div class="px" style="font-size:30px">${tot(c)}</div>${codT(c)?`<small class="mut">COD Rs ${codT(c).toLocaleString('en-PK')}</small>`:''}</div></div>
+   ${td?`<small class="mut">by ${esc(members[td.by]?.name||td.by)} · ${esc(ago(td.at))}</small>`:`<small class="${new Date().getHours()>=16?'late':'mut'}">No report yet today</small>`}</div>`}).join('')}</div>
+  ${last.length?`<ul class="feed" style="margin-top:12px">${last.map(d=>`<li>${logo(d.client)}<span><b>${esc(fmtD(d.date))}</b> · ${d.count} parcels${d.cod?` · COD Rs ${d.cod.toLocaleString('en-PK')}`:''} <span class="mut">· ${esc(members[d.by]?.name||d.by)}</span></span>${d.taskId?`<button data-open="${esc(d.taskId)}" style="margin-left:auto;min-height:36px">View</button>`:''}</li>`).join('')}</ul>`:''}</div>`}
 function item(t){
   const u=units(t),a=admin(),can=a||t.who===me,armed=delArm===t.id;
   return `<li class="task ${esc(t.status)} ${t.priority==='high'?'hi':''}" data-id="${esc(t.id)}">
@@ -467,7 +477,7 @@ function item(t){
     ${t.note?`<div class="mut" style="font-size:14px;margin-top:6px">${esc(t.note)}</div>`:''}
     ${u.tg>1?`<div class="cnt">${can?'<button data-act="dec" aria-label="One less">−</button>':''}<span class="px">${u.n}/${u.tg}</span>${can?'<button data-act="inc" aria-label="One more">+</button>':''}<div class="mini"><i style="width:${pct(u.n,u.tg)}%"></i></div></div>`:''}
   </div>
-  <div class="acts">${can&&t.status==='todo'?'<button data-act="start">Start</button>':''}<button data-open="${esc(t.id)}">Open</button>${a?`<button data-act="edit">Edit</button><button data-act="del">${armed?'Tap again to delete':'Delete'}</button>`:''}</div></li>`;
+  <div class="acts">${can&&t.status==='todo'?'<button data-act="start">Start</button>':''}<button data-open="${esc(t.id)}" ${t.cat==='del'?'class="go"':''}>${t.cat==='del'?'Parcel report':'Open'}</button>${a?`<button data-act="edit">Edit</button><button data-act="del">${armed?'Tap again to delete':'Delete'}</button>`:''}</div></li>`;
 }
 const order=(a,b)=>((a.status==='done')-(b.status==='done'))||((b.priority==='high')-(a.priority==='high'))||(dueAt(a)??9e15)-(dueAt(b)??9e15)||(clients[a.client]?.order??99)-(clients[b.client]?.order??99)||catIx(a.cat)-catIx(b.cat)||String(a.title).localeCompare(String(b.title));
 
@@ -597,6 +607,36 @@ function openSheet(id){openTask=id;$('#sheet').hidden=false;document.body.style.
   cmUnsub=onSnapshot(collection(db,'tasks',id,'comments'),s=>{comments=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.at-b.at);drawSheet()},()=>{});drawSheet()}
 function closeSheet(){openTask='';$('#sheet').hidden=true;document.body.style.overflow='';if(cmUnsub){cmUnsub();cmUnsub=null}}
 const linkify=s=>esc(s).replace(/https:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
+/* ---------- parcel reports: count, list, COD, photo scan ---------- */
+const HEAD=/^(s\.?\s?no|sr\.?|sl\.?|#|name|consignee|customer|date|total|city|tracking|cn\b|cod|amount|page|load ?sheet|courier|postex|tcs|shipper|signature|rider)\b/i;
+function parseList(txt){return String(txt||'').split('\n').map(x=>x.replace(/\s+/g,' ').trim()).filter(x=>x.length>=4&&/[a-z0-9]/i.test(x)&&!HEAD.test(x))}
+const codOf=l=>{const m=l.match(/(?<![\d])(\d{1,3}(?:,\d{3})+|\d{3,6})(?:\s*\/-)?\s*$/);return m?+m[1].replace(/,/g,''):0};
+let tessP=null;function tess(){return tessP||(tessP=new Promise((r,j)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';sc.onload=()=>r(window.Tesseract);sc.onerror=()=>{tessP=null;j()};document.head.appendChild(sc)}))}
+async function prepImg(file){const url=URL.createObjectURL(file);try{const img=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=url});
+  const k=Math.min(1,2000/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);const x=c.getContext('2d');x.filter='grayscale(1) contrast(1.6)';x.drawImage(img,0,0,c.width,c.height);return c}finally{URL.revokeObjectURL(url)}}
+async function scanList(file){dsp.busy=true;dsp.prog=0;drawSheet();
+  try{const T=await tess();const c=await prepImg(file);const r=await T.recognize(c,'eng',{logger:m=>{if(m.status==='recognizing text'){const p=$('#ocrP');if(p)p.textContent=Math.round(m.progress*100)+'%'}}});
+    const lines=parseList(r.data.text);dsp.text=(dsp.text?dsp.text.trim()+'\n':'')+lines.join('\n');toast(lines.length?`Found ${lines.length} lines. Check them and fix any mistakes.`:'Could not find a list in this photo. Try a clearer, straight photo.')}
+  catch(e){toast('Could not read the photo. Try again with good light, or type the list.')}
+  dsp.busy=false;drawSheet()}
+function dspBlock(t,can){const day=t.due||todayS(),rep=dispatches.find(d=>d.id===`${day}_${t.client}`);if(dsp.task!==t.id)dsp={task:t.id,text:'',n:''};
+  const items=parseList(dsp.text),cod=items.reduce((a,l)=>a+codOf(l),0);
+  return `<div class="card" style="margin:14px 0;padding:16px;border-color:var(--ink)"><p class="mono mut" style="margin:0 0 6px">■ Parcel report · ${esc(fmtD(day))}</p>
+  ${rep?`<div class="cm" style="background:#F7FADB"><b>Sent by ${esc(members[rep.by]?.name||rep.by)} · ${esc(ago(rep.at))}</b><p><span class="px" style="font-size:34px">${rep.count}</span> parcels${rep.cod?` · COD Rs ${rep.cod.toLocaleString('en-PK')}`:''}</p>${rep.items?.length?`<details><summary>See the list (${rep.items.length})</summary><ol style="font-size:14px;padding-inline-start:20px">${rep.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ol></details>`:''}</div>`:''}
+  ${can?`<p class="mut" style="font-size:14px;margin:6px 0">${rep?'Send again to replace the report.':'Before 4 PM (1 PM on Friday): take a photo of today’s parcel list, or type the list, then send.'}</p>
+   <label class="go" style="display:inline-flex;cursor:pointer;margin:4px 0 10px">${dsp.busy?'Reading photo… <span id="ocrP">0%</span>':'Scan list photo'}<input type="file" accept="image/*" capture="environment" id="dspPhoto" hidden ${dsp.busy?'disabled':''}></label>
+   <textarea id="dspText" rows="8" placeholder="One parcel per line, e.g.&#10;Ayesha Khan · Lahore · 1850&#10;Bilal · Multan · 2400" style="font-size:15px">${esc(dsp.text)}</textarea>
+   <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px"><span><b id="dspCount">${items.length}</b> parcels in the list${cod?` · COD Rs <b id="dspCod">${cod.toLocaleString('en-PK')}</b>`:''}</span>
+   <label style="font-size:13px;color:var(--mute);display:flex;gap:6px;align-items:center">or total number<input id="dspN" type="number" min="0" max="2000" value="${esc(dsp.n)}" style="width:100px"></label></div>
+   <button class="go" id="dspSend" style="margin-top:12px">Send parcel report</button>`:''}</div>`}
+async function sendDispatch(){const t=tasks.find(x=>x.id===openTask);if(!t)return;const items=parseList(dsp.text),count=items.length||Math.max(0,+dsp.n||0);
+  if(!count){toast('Add the parcel list or the total number first.');return}
+  const cod=items.reduce((a,l)=>a+codOf(l),0),day=t.due||todayS(),b=$('#dspSend');if(b)b.disabled=true;
+  try{await setDoc(doc(db,'dispatch',`${day}_${t.client}`),{client:t.client,date:day,month:day.slice(0,7),by:me,count,cod,items:items.slice(0,500),at:Date.now(),taskId:t.id});
+    if(t.status!=='done'&&await write(t.id,{status:'done',doneN:units(t).tg,doneAt:Date.now(),by:me})){chime('done');logAct(t,1,'done')}
+    memberList().filter(m=>m.admin&&m.id!==me).forEach(m=>notify(m.id,`${meDoc.name}: ${count} ${clientName(t.client)} parcels sent today${cod?` · COD Rs ${cod.toLocaleString('en-PK')}`:''}`,t.id,'dispatch'));
+    dsp={task:t.id,text:'',n:''};toast('Parcel report sent');drawSheet()}
+  catch(e){toast('Could not send. Check your internet.');if(b)b.disabled=false}}
 function drawSheet(){const t=tasks.find(x=>x.id===openTask);if(!t){closeSheet();return}const u=units(t),can=admin()||t.who===me;
   $('#sheetIn').innerHTML=`<button class="x" id="sx" aria-label="Close">Close</button>
   <p class="mono mut" style="margin:6px 0 8px">■ ${esc(catName(t.cat))}</p>
@@ -605,6 +645,7 @@ function drawSheet(){const t=tasks.find(x=>x.id===openTask);if(!t){closeSheet();
   ${t.note?`<div class="cm" style="margin-top:14px"><b>Brief</b><p>${linkify(t.note)}</p></div>`:''}
   <div class="card" style="margin:14px 0;padding:14px"><div class="cnt" style="margin:0">${can&&u.tg>1?'<button data-sact="dec">−</button>':''}<span class="px">${u.n}/${u.tg}</span>${can&&u.tg>1?'<button data-sact="inc">+</button>':''}<div class="mini"><i style="width:${pct(u.n,u.tg)}%"></i></div></div>
    ${can?`<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">${t.status==='todo'?'<button data-sact="start">Start</button>':''}<button class="go" data-sact="toggle">${t.status==='done'?'Mark not done':'Mark done'}</button></div>`:''}</div>
+  ${t.cat==='del'?dspBlock(t,can):''}
   <h3 style="margin:18px 0 8px">Comments</h3>
   ${comments.map(c=>`<div class="cm"><b>${esc(members[c.by]?.name||c.by)}</b> <small>${esc(ago(c.at))}</small><p>${linkify(c.text)}</p></div>`).join('')||'<p class="mut">No comments yet. Ask a question or share a link to your work.</p>'}
   <form id="cmf" style="display:grid;gap:8px;margin-top:10px"><textarea name="text" rows="3" maxlength="1000" required placeholder="Write a comment or paste a Drive / Canva link"></textarea><button class="go" type="submit" style="justify-self:start">Send</button></form>`}
@@ -637,6 +678,7 @@ document.addEventListener('click',async e=>{
   if(e.target.id==='sndDone'){setTimeout(()=>chime('done'),60);return}
   if(e.target.id==='sndTog'){ls('bz_sound',soundOn()?'0':'1');guide();if(soundOn())setTimeout(()=>chime(),60);return}
   const op=e.target.closest('[data-open]');if(op){openSheet(op.dataset.open);return}
+  if(e.target.id==='dspSend'){sendDispatch();return}
   const sa=e.target.closest('[data-sact]');if(sa){taskAct(openTask,sa.dataset.sact);return}
   const act=e.target.closest('[data-act]');
   if(act){const id=act.closest('.task').dataset.id,a=act.dataset.act;
@@ -687,12 +729,15 @@ document.addEventListener('submit',async e=>{
   btn.disabled=false;
 });
 document.addEventListener('input',e=>{
+  if(e.target.id==='dspText'){dsp.text=e.target.value;const it=parseList(dsp.text);const c=$('#dspCount');if(c)c.textContent=it.length;const cd=$('#dspCod');if(cd)cd.textContent=it.reduce((a,l)=>a+codOf(l),0).toLocaleString('en-PK');return}
+  if(e.target.id==='dspN'){dsp.n=e.target.value;return}
   if(e.target.id==='fq'){flt.q=e.target.value;all();const q=$('#fq');q.focus();q.setSelectionRange(q.value.length,q.value.length)}
   if(e.target.id==='ufName'){const u=$('#ufUser');if(u&&!u.dataset.touched)u.value=uname(e.target.value.split(' ')[0])}
   if(e.target.id==='ufUser')e.target.dataset.touched=1;
 });
 document.addEventListener('change',async e=>{
   if(e.target.id==='month'){month=e.target.value;subActs();render()}
+  if(e.target.id==='dspPhoto'&&e.target.files[0]){scanList(e.target.files[0]);return}
   if(e.target.dataset.f){flt[e.target.dataset.f]=e.target.value;all()}
   if(e.target.name==='due'&&e.target.closest('#tf')){const tt=e.target.form.dueTime;if(tt)tt.value=closeOf(workDay(e.target.value))}
   if(e.target.dataset.logo&&e.target.files[0]){try{await updateDoc(doc(db,'clients',e.target.dataset.logo),{logo:await shrink(e.target.files[0])});toast('Logo updated')}catch(err){toast('Could not update logo.')}}

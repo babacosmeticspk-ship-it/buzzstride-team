@@ -58,6 +58,11 @@ service cloud.firestore {
       allow create: if member() && request.resource.data.by == uname();
       allow delete: if isAdmin();
     }
+    match /dispatch/{id} {
+      allow read: if member();
+      allow create, update: if member() && request.resource.data.by == uname();
+      allow delete: if isAdmin();
+    }
     match /tokens/{u} {
       allow read, write: if member() && uname() == u;
     }

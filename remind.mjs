@@ -38,7 +38,7 @@ let made = 0;
 if (office) for (const r of (await db.collection('recurring').get()).docs) {
   const x = r.data(); if (x.freq === 'weekly' && Number(x.dow) !== dow) continue;
   const ref = db.doc(`tasks/r_${r.id}_${today}`); if ((await ref.get()).exists) continue;
-  await ref.set({ client: x.client, cat: x.cat, title: x.title, who: x.who, target: Number(x.target) || 1, doneN: 0, status: 'todo', due: today, dueTime: x.time || office[1], month: today.slice(0, 7), created: Date.now(), rec: r.id, priority: x.priority || 'normal' });
+  await ref.set({ client: x.client, cat: x.cat, title: x.title, who: x.who, target: Number(x.target) || 1, doneN: 0, status: 'todo', due: today, dueTime: ((x.time || '16:00') > office[1] ? office[1] : (x.time || '16:00')), month: today.slice(0, 7), created: Date.now(), rec: r.id, priority: x.priority || 'normal' });
   made++; await note(x.who, `New for today: ${x.title}`, ref.id, 'assign');
 }
 const open = (await db.collection('tasks').where('status', 'in', ['todo', 'doing']).get()).docs.map(d => ({ id: d.id, ref: d.ref, ...d.data() }));
