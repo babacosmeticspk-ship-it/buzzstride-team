@@ -702,7 +702,7 @@ async function notify(to,text,taskId,kind){if(!to||to===me)return;try{await addD
 async function logAct(t,n,kind){try{await addDoc(collection(db,'acts'),{by:me,taskId:t.id,client:t.client,cat:t.cat,n,kind,at:Date.now(),day:todayS(),month:todayS().slice(0,7)})}catch(e){}}
 
 /* ---------- sign in ---------- */
-function setMode(first){firstMode=first;$('#p2Wrap').hidden=!first;$('#lMode').textContent=first?'■ First time':'■ Sign in';$('#lTitle').textContent=first?'Set your password':'Welcome back';
+function setMode(first){firstMode=first;$('#p2Wrap').hidden=!first;$('#lTitle').textContent=first?'Set your password':'Welcome back';
   $('#lSub').textContent=first?'Enter the username Hamza gave you and choose a password (at least 6 characters).':'Use the username Hamza gave you.';
   $('#loginBtn').textContent=first?'Create my password':'Sign in';$('#modeBtn').textContent=first?'Already set a password? Sign in':'First time here? Set your password';
   $('#loginForm').password.autocomplete=first?'new-password':'current-password';$('#loginErr').textContent=''}
