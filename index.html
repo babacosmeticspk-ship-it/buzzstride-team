@@ -61,6 +61,37 @@ input,select,textarea{background:rgba(255,255,255,.7)}
 .sheet>div{background:rgba(243,245,234,.86)!important;-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
 .task.done{background:rgba(250,251,244,.5)!important}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.card,.cc,.task,.note,.np,.cm{background:#fff!important}}
+/* ===== 3D depth ===== */
+main.wrap{perspective:1600px}
+.card,.cc,.task,.hero{transform-style:preserve-3d;transition:transform .7s var(--ease),box-shadow .7s var(--ease)}
+.card,.cc,.task{box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 2px 4px rgba(9,11,3,.04),0 14px 28px rgba(9,11,3,.07),0 34px 60px -24px rgba(9,11,3,.22)!important}
+.tilted{box-shadow:inset 0 1px 0 #fff,0 6px 10px rgba(9,11,3,.06),0 28px 50px rgba(9,11,3,.12),0 50px 90px -30px rgba(9,11,3,.3)!important}
+.hero{box-shadow:0 34px 70px -18px rgba(9,11,3,.5),inset 0 1px 0 rgba(209,251,1,.3)!important}
+.hero .ring{transform:translateZ(50px)}.hero h2,.hero p{transform:translateZ(34px)}.kpis{transform:translateZ(22px)}.cc header{transform:translateZ(24px)}.task .chk{transform:translateZ(18px)}
+.ring svg{filter:drop-shadow(0 10px 18px rgba(209,251,1,.25))}
+.go{box-shadow:0 5px 0 #000,0 12px 22px rgba(9,11,3,.28);transition:transform .15s ease,box-shadow .15s ease,background .45s var(--ease)}
+.go:active{transform:translateY(4px)!important;box-shadow:0 1px 0 #000,0 4px 8px rgba(9,11,3,.2)}
+.chk{box-shadow:0 4px 0 var(--ink),0 8px 14px rgba(9,11,3,.15);transition:transform .15s,box-shadow .15s}
+.chk:active{transform:translateZ(18px) translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.task.done .chk{box-shadow:0 2px 0 var(--ink),0 0 18px rgba(209,251,1,.8)}
+.tabs button{box-shadow:0 3px 0 rgba(9,11,3,.12),0 6px 12px rgba(9,11,3,.06);transition:transform .15s,box-shadow .15s}
+.tabs button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(9,11,3,.12)}
+.tabs button[aria-pressed=true]{box-shadow:0 4px 0 #000,0 10px 18px rgba(9,11,3,.3)}
+.lg{box-shadow:0 8px 16px rgba(9,11,3,.22),0 0 0 1.5px rgba(255,255,255,.95)!important}
+.bar{box-shadow:inset 0 2px 4px rgba(9,11,3,.18)}
+.bar i,.cnt .mini i{background:linear-gradient(180deg,#EEFF7A 0%,#D1FB01 45%,#AFD600 100%)!important;box-shadow:inset 0 -2px 0 rgba(0,0,0,.12),0 0 12px rgba(209,251,1,.55)}
+.kpi{box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 10px 20px rgba(0,0,0,.25)}
+.px{text-shadow:0 2px 0 rgba(9,11,3,.12)}.hero .px,.ring strong{text-shadow:0 3px 0 #000,0 0 22px rgba(209,251,1,.45)}
+@media (hover:none){.task:active,.cc:active{transform:scale(.985) translateZ(-6px)}}
+/* floating 3D shapes behind the app */
+.scene{position:fixed;inset:0;z-index:-1;pointer-events:none;perspective:900px;overflow:hidden}
+.cube{position:absolute;transform-style:preserve-3d;animation:spin 28s linear infinite}
+.cube span{position:absolute;inset:0;border:1.5px solid rgba(9,11,3,.16);background:linear-gradient(135deg,rgba(209,251,1,.35),rgba(255,255,255,.15));border-radius:10px}
+.cube span:nth-child(1){transform:rotateY(0deg) translateZ(var(--h))}.cube span:nth-child(2){transform:rotateY(90deg) translateZ(var(--h))}.cube span:nth-child(3){transform:rotateY(180deg) translateZ(var(--h))}
+.cube span:nth-child(4){transform:rotateY(270deg) translateZ(var(--h))}.cube span:nth-child(5){transform:rotateX(90deg) translateZ(var(--h))}.cube span:nth-child(6){transform:rotateX(-90deg) translateZ(var(--h))}
+@keyframes spin{from{transform:rotateX(0) rotateY(0) rotateZ(0)}to{transform:rotateX(360deg) rotateY(360deg) rotateZ(180deg)}}
+.orb{position:absolute;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0%,#F4FFB8 18%,#D1FB01 48%,#8FB300 100%);box-shadow:inset -14px -18px 30px rgba(9,11,3,.25),0 30px 60px rgba(143,179,0,.35);animation:bob 9s ease-in-out infinite alternate;opacity:.75}
+@keyframes bob{to{transform:translateY(-28px) rotate(8deg)}}
 /* people strip, chat, attendance */
 .people{display:flex;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none;padding:2px 0 10px}
 .av{position:relative;flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:var(--ink);background:rgba(255,255,255,.7);border:1.5px solid rgba(255,255,255,.9);box-shadow:0 4px 12px rgba(9,11,3,.08);cursor:pointer;padding:0;min-height:0}
@@ -87,6 +118,13 @@ input,select,textarea{background:rgba(255,255,255,.7)}
 </head>
 <body>
 <div class="grain" aria-hidden="true"></div>
+<div class="scene" aria-hidden="true">
+ <div class="cube" style="--h:45px;width:90px;height:90px;top:14%;right:6%"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+ <div class="cube" style="--h:28px;width:56px;height:56px;bottom:10%;left:4%;animation-duration:36s;animation-direction:reverse"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+ <div class="cube" style="--h:18px;width:36px;height:36px;top:58%;right:14%;animation-duration:20s"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+ <div class="orb" style="width:120px;height:120px;top:40%;left:-30px"></div>
+ <div class="orb" style="width:60px;height:60px;bottom:6%;right:28%;animation-duration:7s"></div>
+</div>
 
 <style>
 .loader{position:fixed;inset:0;background:var(--ink);display:grid;place-content:center;text-align:center;gap:6px;z-index:40;transition:opacity .6s var(--ease)}
@@ -341,6 +379,13 @@ const uname=s=>String(s).trim().toLowerCase().replace(/[^a-z0-9._-]/g,'');
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function officeNow(){const d=new Date(),o=OFFICE[d.getDay()];if(!o)return{open:false,o};const n=d.getHours()*60+d.getMinutes(),[a,b]=o.map(x=>{const[h,m]=x.split(':').map(Number);return h*60+m});return{open:n>=a&&n<b,o,before:n<a}}
 
+/* 3D tilt that follows the mouse (computers only) */
+if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(prefers-reduced-motion:reduce)').matches){let cur=null;
+  const reset=()=>{if(cur){cur.style.transform='';cur.classList.remove('tilted');cur=null}};
+  document.addEventListener('pointermove',e=>{const el=e.target.closest&&e.target.closest('.card,.cc,.task,.hero');if(cur&&cur!==el)reset();if(!el||el.closest('.sheet,.chatwrap'))return;
+    cur=el;el.classList.add('tilted');const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5,m=Math.min(7,2600/r.width);
+    el.style.transform=`rotateX(${(-y*m).toFixed(2)}deg) rotateY(${(x*m).toFixed(2)}deg) translateZ(8px)`},{passive:true});
+  document.addEventListener('pointerout',e=>{if(!e.relatedTarget)reset()});addEventListener('scroll',reset,{passive:true})}
 /* loader */
 let ldDone=false;{let p=0;const t=setInterval(()=>{p=Math.min(ldDone?100:92,p+Math.ceil((100-p)/9));$('#ldp').textContent=p+'%';if(p>=100){clearInterval(t);const l=$('#loader');l.style.opacity=0;setTimeout(()=>l.remove(),600)}},60)}
 $('#mq').innerHTML=Array(2).fill('Built for tomorrow <span class="o">Shape what\'s next</span> Creatives <span class="o">UGC</span> AI videos <span class="o">Planning</span> Delivery <span class="o">Buzzstride</span>').join(' ');
