@@ -6,7 +6,6 @@ service cloud.firestore {
     function myDoc() { return /databases/$(database)/documents/members/$(uname()); }
     function member() { return signedIn() && exists(myDoc()) && get(myDoc()).data.uid == request.auth.uid; }
     function isAdmin() { return member() && get(myDoc()).data.admin == true; }
-    // Before setup is locked, the first seed (team, clients, first plan) can be written once.
     function open() { return !exists(/databases/$(database)/documents/meta/setup); }
 
     match /meta/{id} {
@@ -30,11 +29,37 @@ service cloud.firestore {
       allow read: if member();
       allow write: if isAdmin() || open();
     }
+    match /recurring/{id} {
+      allow read: if member();
+      allow write: if isAdmin();
+    }
     match /tasks/{id} {
       allow read: if member();
       allow create, delete: if isAdmin() || open();
+      // Team members may only move their own task forward: progress, status and comment count.
       allow update: if isAdmin() || (member() && resource.data.who == uname()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'doneN', 'doneAt', 'by']));
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'doneN', 'doneAt', 'by', 'lastAct', 'cc']))
+        || (member() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cc', 'lastAct']));
+      match /comments/{c} {
+        allow read: if member();
+        allow create: if member() && request.resource.data.by == uname();
+        allow delete: if isAdmin();
+      }
+    }
+    match /notifs/{id} {
+      allow read: if member() && (resource.data.to == uname() || isAdmin());
+      allow create: if member();
+      allow update: if member() && resource.data.to == uname()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
+      allow delete: if isAdmin() || (member() && resource.data.to == uname());
+    }
+    match /acts/{id} {
+      allow read: if member();
+      allow create: if member() && request.resource.data.by == uname();
+      allow delete: if isAdmin();
+    }
+    match /tokens/{u} {
+      allow read, write: if member() && uname() == u;
     }
   }
 }
