@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090B03">
+<title>Buzzstride Team Board</title>
+<link rel="icon" href="logo-round.png">
+<link rel="apple-touch-icon" href="logo.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400;500;600;700;800&family=Jersey+10&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Buzzstride house style, taken from buzzstridedigital.com:
+   ink #090B03, lime #D1FB01, paper #F3F5EA, line #E9ECDE, mute #A8AB9C / #64675A, deep #1B1E10 / #13150B
+   type: Jersey 10 (pixel display), Epilogue (headings/body), Space Mono (small labels)
+   motion: cubic-bezier(.16,1,.3,1), grain drift, tilted marquee band, pill buttons with lime arrow dot */
+:root{--ink:#090B03;--lime:#D1FB01;--paper:#F3F5EA;--line:#E9ECDE;--mute:#64675A;--mute2:#A8AB9C;--deep:#1B1E10;--deep2:#13150B;--red:#E5482A;--ease:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Epilogue,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;padding:0 18px;font-weight:600;transition:background .45s var(--ease),color .45s var(--ease),transform .6s var(--ease)}
+button:hover{background:var(--ink);color:var(--lime)}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.55;cursor:wait}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+input,select,textarea{font-size:16px;min-height:46px;border:1.5px solid var(--line);border-radius:14px;background:#fff;padding:9px 14px;width:100%;transition:border-color .3s}
+input:focus,select:focus,textarea:focus{border-color:var(--ink)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.mono{font-family:"Space Mono",monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.px{font-family:"Jersey 10",monospace;font-weight:400;letter-spacing:.01em;line-height:.9}
+h2{font-size:24px;line-height:1.1;letter-spacing:-.03em;margin:0 0 14px;font-weight:700}
+.mut{color:var(--mute)}
+[hidden]{display:none!important}
+.go{display:inline-flex;align-items:center;gap:10px;background:var(--ink);color:#fff;border-color:var(--ink);padding:0 6px 0 20px}
+.go::after{content:"→";display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--lime);color:var(--ink);font-weight:700;transition:transform .6s var(--ease)}
+.go:hover{background:var(--ink);color:#fff}.go:hover::after{transform:rotate(-45deg)}
+.lime-btn{background:var(--lime);border-color:var(--lime);color:var(--ink)}
+.grain{position:fixed;inset:-50%;pointer-events:none;z-index:50;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain 1.2s steps(5) infinite}
+@keyframes grain{0%,100%{transform:translate(0,0)}20%{transform:translate(-4%,3%)}40%{transform:translate(3%,-5%)}60%{transform:translate(-6%,-2%)}80%{transform:translate(5%,4%)}}
+@keyframes up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+.rv{animation:up .9s var(--ease) both}
+.rv:nth-child(2){animation-delay:.07s}.rv:nth-child(3){animation-delay:.14s}.rv:nth-child(4){animation-delay:.21s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<style>
+.loader{position:fixed;inset:0;background:var(--ink);display:grid;place-content:center;text-align:center;gap:6px;z-index:40;transition:opacity .6s var(--ease)}
+.loader .bars{display:flex;gap:7px;align-items:flex-end;justify-content:center;height:56px}
+.loader .bars i{width:13px;background:var(--lime);border-radius:3px;transform:skewX(-18deg);animation:bar 1s var(--ease) infinite alternate}
+.loader .bars i:nth-child(1){height:40%}.loader .bars i:nth-child(2){height:70%;animation-delay:.12s}.loader .bars i:nth-child(3){height:100%;animation-delay:.24s}
+@keyframes bar{to{opacity:.35}}
+.loader b{font-size:84px;color:var(--lime)}
+.loader .mono{color:var(--mute2)}
+</style>
+<div class="loader" id="loader"><div class="bars"><i></i><i></i><i></i></div><b class="px" id="ldp">0%</b><span class="mono">Shaping what's next</span></div>
+
+<style>
+.login{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);background:var(--lime)}
+.login .art{padding:clamp(28px,5vw,64px);display:flex;flex-direction:column;justify-content:space-between;gap:30px;position:relative;overflow:hidden}
+.login .art h1{font-size:clamp(64px,10vw,150px);margin:0;color:var(--ink)}
+.login .art .logo img{height:40px}
+.login .tag{border:1.5px solid var(--ink);padding:12px 16px;max-width:360px;font-size:15px;background:var(--lime)}
+.login .panel{background:var(--ink);color:#F3F5EA;display:grid;place-items:center;padding:28px 20px}
+.login form{width:min(380px,100%);display:grid;gap:12px}
+.login form label{display:grid;gap:6px;color:var(--mute2)}
+.login input{background:var(--deep);border-color:#2b2f1d;color:#fff}
+.login input:focus{border-color:var(--lime)}
+.login .go{background:var(--lime);color:var(--ink);border-color:var(--lime);justify-content:space-between}
+.login .go::after{background:var(--ink);color:var(--lime)}
+.switch{background:none;border:0;color:var(--lime);padding:0;min-height:36px;text-decoration:underline;text-underline-offset:4px;font-weight:500;justify-self:start}
+.switch:hover{background:none;color:#fff}
+.err{color:#FF8A6B;font-size:14px;min-height:1.2em}
+.sq{position:absolute;width:12px;height:12px;background:var(--ink)}
+@media(max-width:760px){.login{grid-template-columns:1fr}.login .art{min-height:42vh}}
+</style>
+<div id="loginView" class="login" hidden>
+  <div class="art">
+    <span class="sq" style="top:18%;right:12%"></span><span class="sq" style="top:62%;right:30%"></span><span class="sq" style="bottom:12%;left:46%"></span>
+    <div class="logo"><img src="logo-round.png" alt="Buzzstride"></div>
+    <div><p class="mono" style="margin:0 0 10px">Creative &amp; digital agency · Team</p><h1 class="px">TEAM<br>BOARD</h1></div>
+    <div class="tag">Every task, every client, every stride. Tick your work off here and the whole team sees it move.</div>
+  </div>
+  <div class="panel">
+    <form id="loginForm" autocomplete="on">
+      <p class="mono" style="color:var(--lime);margin:0" id="lMode">■ Sign in</p>
+      <h2 style="font-size:30px;color:#fff;margin:0" id="lTitle">Welcome back</h2>
+      <p style="margin:0 0 6px;color:var(--mute2)" id="lSub">Use the username Hamza gave you.</p>
+      <label>Username<input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="30"></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password" required minlength="6"></label>
+      <label id="p2Wrap" hidden>Type the password again<input name="password2" type="password" autocomplete="new-password" minlength="6"></label>
+      <div class="err" id="loginErr" role="alert"></div>
+      <button class="go" type="submit" id="loginBtn">Sign in</button>
+      <button class="switch" type="button" id="modeBtn">First time here? Set your password</button>
+    </form>
+  </div>
+</div>
+
+<style>
+.top{background:var(--ink);color:#F3F5EA;position:sticky;top:0;z-index:20}
+.top .wrap{display:flex;align-items:center;gap:10px;padding-block:10px;flex-wrap:wrap}
+.top .logo{display:flex;align-items:center;gap:10px;margin-right:auto}
+.top .logo img{width:40px;height:40px}
+.top .logo b{font-size:19px;letter-spacing:-.03em;font-weight:800}.top .logo small{display:block;color:var(--mute2);line-height:1}
+.top select{width:auto;background:var(--deep);color:#fff;border-color:#2b2f1d;border-radius:999px;min-height:42px}
+.top button{border-color:#2b2f1d;color:#fff;min-height:42px}
+.top button:hover{background:var(--lime);color:var(--ink)}
+.band{background:var(--lime);border-block:1.5px solid var(--ink);transform:rotate(-1.2deg);margin:14px -10px 6px;overflow:hidden;white-space:nowrap}
+.band div{display:inline-flex;gap:28px;padding:8px 0;animation:mq 26s linear infinite;font-weight:800;font-size:22px;letter-spacing:-.02em;text-transform:uppercase}
+.band span.o{color:transparent;-webkit-text-stroke:1.2px var(--ink)}
+@keyframes mq{to{transform:translateX(-50%)}}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-block:14px;scrollbar-width:none}
+.tabs button{flex:none;border-color:var(--line);background:#fff;font-weight:500}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--lime);border-color:var(--ink)}
+.note{background:#fff;border:1.5px solid var(--ink);border-radius:14px;padding:12px 16px;margin:6px 0 14px}
+</style>
+<div id="appView" hidden>
+<header class="top"><div class="wrap">
+  <div class="logo"><img src="logo-round.png" alt=""><div><b>buzzstride</b><small class="mono" style="font-size:10px">Team board</small></div></div>
+  <select id="month" aria-label="Month"></select>
+  <button id="signout">Sign out</button>
+</div></header>
+<div class="band" aria-hidden="true"><div id="mq"></div></div>
+<div class="wrap">
+  <nav class="tabs" id="tabs">
+    <button data-tab="dash">Dashboard</button>
+    <button data-tab="mine">My tasks</button>
+    <button data-tab="all">All tasks</button>
+    <button data-tab="manage">Tasks &amp; plan</button>
+    <button data-tab="team">Team &amp; clients</button>
+  </nav>
+  <div id="status" class="note" hidden></div>
+</div>
+
+<style>
+.hero{background:var(--ink);color:#F3F5EA;border-radius:26px;padding:clamp(20px,3.4vw,40px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border:30px solid #1B1E10;border-radius:50%}
+.ring{position:relative;width:min(230px,48vw);aspect-ratio:1;z-index:1}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .arc{transition:stroke-dashoffset 1.6s var(--ease)}
+.ring div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring strong{font-size:clamp(64px,10vw,92px);color:var(--lime)}
+.ring span{color:var(--mute2)}
+.hero h2{font-size:clamp(26px,3.6vw,42px);text-wrap:balance;letter-spacing:-.04em;margin-bottom:8px;position:relative;z-index:1}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:20px;position:relative;z-index:1}
+.kpi{border:1.5px solid #2b2f1d;border-radius:16px;padding:12px 14px;transition:border-color .4s var(--ease),transform .6s var(--ease)}
+.kpi:hover{border-color:var(--lime);transform:translateY(-3px)}
+.kpi b{display:block;font-size:46px}.kpi span{color:var(--mute2)}
+.kpi.bad b{color:#FF8A6B}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:18px}
+.card{background:#fff;border:1.5px solid var(--line);border-radius:22px;padding:20px;transition:border-color .4s var(--ease)}
+.card:hover{border-color:var(--ink)}
+.mrow{display:grid;grid-template-columns:9em minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.mrow:last-child{border:0}
+.mrow small{display:block;color:var(--mute);font-size:13px;line-height:1.25}
+.bar{height:16px;background:var(--paper);border-radius:99px;overflow:hidden;border:1.5px solid var(--ink)}
+.bar i{display:block;height:100%;background:var(--lime);border-right:1.5px solid var(--ink);transition:width 1.4s var(--ease)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.num .px{font-size:30px}
+.clients{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.cc{background:#fff;border:1.5px solid var(--line);border-radius:22px;padding:16px;display:grid;gap:10px;transition:transform .6s var(--ease),border-color .4s}
+.cc:hover{transform:translateY(-4px);border-color:var(--ink)}
+.cc header{display:flex;align-items:center;gap:12px}
+.cc header b{flex:1;font-size:17px;line-height:1.2}
+.cc header .px{font-size:40px}
+.lg{width:44px;height:44px;border-radius:13px;object-fit:cover;flex:none;display:grid;place-items:center;background:var(--lime);font-weight:800;box-shadow:0 0 0 1.5px var(--line)}
+.lg.s{width:28px;height:28px;border-radius:8px}
+.lg.l{width:58px;height:58px;border-radius:17px}
+.catrow{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:13px}
+.catrow .bar{height:10px;border-width:1px}
+.feed{list-style:none;margin:0;padding:0}.feed li{padding:10px 0;border-bottom:1px solid var(--line);font-size:15px;display:flex;gap:10px;align-items:center}.feed li:last-child{border:0}
+@media(max-width:760px){.hero{grid-template-columns:1fr;justify-items:center;text-align:center}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}}
+</style>
+<main class="wrap" style="padding-bottom:70px">
+  <section id="v-dash" hidden></section>
+  <section id="v-mine" hidden></section>
+  <section id="v-all" hidden></section>
+  <section id="v-manage" hidden></section>
+  <section id="v-team" hidden></section>
+</main>
+</div>
+
+<style>
+.tasks{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:10px}
+.task{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:14px;align-items:start;background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:14px;transition:border-color .4s var(--ease),transform .6s var(--ease)}
+.task:hover{border-color:var(--ink)}
+.task.done{background:#FAFBF4}
+.task.done .tt{text-decoration:line-through;color:var(--mute)}
+.chk{width:48px;height:48px;padding:0;border-radius:14px;font-size:24px;font-weight:800;border:2px solid var(--ink)}
+.task.done .chk{background:var(--lime);color:var(--ink);animation:pop .6s var(--ease)}
+.task.doing .chk{border-style:dashed}
+@keyframes pop{40%{transform:scale(1.18)}}
+.tt{font-weight:700;line-height:1.3;font-size:17px;letter-spacing:-.01em}
+.meta{font-size:13px;color:var(--mute);margin-top:6px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.chip{border-radius:99px;padding:2px 10px;font-size:12px;font-weight:600;color:var(--ink);background:var(--line);border:1px solid var(--ink)}
+.c-cre{background:var(--lime)}.c-ugc{background:#BFE7FF}.c-ai{background:#FFD8F0}.c-plan{background:#FFE6A8}.c-acc{background:#D9F5DD}.c-del{background:#E6DEFF}
+.late{color:var(--red);font-weight:600}
+.cnt{display:flex;align-items:center;gap:8px;margin-top:10px}.cnt button{width:44px;padding:0}.cnt span{min-width:3.4em;text-align:center;font-size:26px}
+.cnt .mini{flex:1;height:10px;background:var(--paper);border:1px solid var(--ink);border-radius:9px;overflow:hidden}.cnt .mini i{display:block;height:100%;background:var(--lime);transition:width 1s var(--ease)}
+.acts{display:flex;flex-direction:column;gap:6px}.acts button{font-size:14px;min-height:40px}
+.grp{margin:22px 0 10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.grp>span{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
+.filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.form label{font-size:13px;color:var(--mute);display:grid;gap:5px;font-weight:500}
+.form .wide{grid-column:span 2}
+.lrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.lrow>div{flex:1}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:999px;padding:12px 20px;z-index:60;max-width:92vw;border:1.5px solid var(--lime);animation:up .5s var(--ease)}
+@media(max-width:600px){.filters{grid-template-columns:1fr 1fr}.task{grid-template-columns:48px minmax(0,1fr)}.acts{grid-column:2;flex-direction:row;flex-wrap:wrap}.form{grid-template-columns:1fr}.form .wide{grid-column:auto}.mrow{grid-template-columns:6.5em minmax(0,1fr) auto}}
+</style>
+<div id="toast" class="toast" hidden role="status"></div>
+
+<script type="module">
+import {FB_CONFIG} from './config.js';
+import {initializeApp,getApps,getApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,setPersistence,browserLocalPersistence} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {getFirestore,collection,doc,onSnapshot,setDoc,updateDoc,deleteDoc,writeBatch} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+const app=initializeApp(FB_CONFIG),auth=getAuth(app),db=getFirestore(app);
+setPersistence(auth,browserLocalPersistence).catch(()=>{});
+const DOMAIN='@buzzstride.team';
+const CATS=[{k:'cre',n:'Social creatives'},{k:'ugc',n:'UGC videos'},{k:'ai',n:'AI videos'},{k:'plan',n:'Planning & scheduling'},{k:'acc',n:'Payments & invoices'},{k:'del',n:'Parcels & delivery'}];
+const PLAN_DEF={cre:12,ugc:4,ai:4,plan:1,acc:1,del:0};
+const catName=k=>(CATS.find(c=>c.k===k)||{n:k}).n;
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const D=new Date(),today=`${D.getFullYear()}-${pad(D.getMonth()+1)}-${pad(D.getDate())}`,thisMonth=today.slice(0,7);
+const MS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const mLabel=m=>{const[y,mm]=m.split('-');return new Date(+y,+mm-1,1).toLocaleString('en',{month:'long',year:'numeric'})};
+const fmtD=d=>{const p=String(d).split('-');return p.length===3?`${+p[2]} ${MS[+p[1]-1]}`:''};
+const lastDay=m=>{const[y,mm]=m.split('-');return `${m}-${pad(new Date(+y,+mm,0).getDate())}`};
+const ago=t=>{const s=(Date.now()-t)/1000;if(s<3600)return Math.max(1,Math.round(s/60))+' min ago';if(s<86400)return Math.round(s/3600)+' h ago';return Math.round(s/86400)+' d ago'};
+const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'x';
+const uname=s=>String(s).trim().toLowerCase().replace(/[^a-z0-9._-]/g,'');
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+
+/* loader: count up like the website, then fade */
+let ldDone=false;{let p=0;const t=setInterval(()=>{p=Math.min(ldDone?100:92,p+Math.ceil((100-p)/9));$('#ldp').textContent=p+'%';if(p>=100){clearInterval(t);const l=$('#loader');l.style.opacity=0;setTimeout(()=>l.remove(),600)}},60)}
+$('#mq').innerHTML=Array(2).fill('Built for tomorrow <span class="o">Shape what\'s next</span> Creatives <span class="o">UGC</span> AI videos <span class="o">Planning</span> Delivery <span class="o">Buzzstride</span>').join(' ');
+
+let me='',meDoc=null,members={},clients={},tasks=[],plan={},month=thisMonth,tab=ls('bz_tab')||'',busy=new Set(),editing='',showDone=false,flt={c:'',w:'',k:'',s:''},delArm='',unsubs=[],firstMode=false;
+const admin=()=>!!meDoc?.admin;
+const memberList=()=>Object.entries(members).map(([id,u])=>({id,...u})).sort((a,b)=>(b.admin-a.admin)||(a.order??9)-(b.order??9)||a.name.localeCompare(b.name));
+const clientList=()=>Object.entries(clients).map(([id,c])=>({id,...c})).sort((a,b)=>(a.order??99)-(b.order??99)||a.name.localeCompare(b.name));
+const clientName=id=>clients[id]?.name||id;
+const pct=(d,t)=>t?Math.round(d/t*100):0;
+const units=t=>{const tg=Math.max(1,+t.target||1);return{tg,n:t.status==='done'?tg:Math.min(tg,Math.max(0,+t.doneN||0))}};
+function sum(L){let d=0,t=0;for(const x of L){const u=units(x);t+=u.tg;d+=u.n}return{d,t,p:pct(d,t)}}
+const inMonth=()=>tasks.filter(t=>t.month===month);
+const isLate=t=>t.status!=='done'&&t.due&&t.due<today;
+const safeSrc=s=>/^(data:image\/|lg-[a-z0-9-]+\.png$)/.test(String(s||''))?s:'';
+const logo=(id,cls='s')=>{const c=clients[id],src=safeSrc(c?.logo);return src?`<img class="lg ${cls}" src="${esc(src)}" alt="">`:`<span class="lg ${cls}">${esc((c?.name||'?').slice(0,1))}</span>`};
+function toast(m){const e=$('#toast');e.textContent=m;e.hidden=false;e.style.animation='none';e.offsetHeight;e.style.animation='';clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3200)}
+function status(m){const e=$('#status');e.textContent=m||'';e.hidden=!m}
+const show=v=>{['loginView','appView'].forEach(k=>$('#'+k).hidden=k!==v);ldDone=true};
+
+/* ---------- sign in / first-time password ---------- */
+function setMode(first){firstMode=first;$('#p2Wrap').hidden=!first;$('#lMode').textContent=first?'■ First time':'■ Sign in';$('#lTitle').textContent=first?'Set your password':'Welcome back';
+  $('#lSub').textContent=first?'Enter the username Hamza gave you and choose a password (at least 6 characters).':'Use the username Hamza gave you.';
+  $('#loginBtn').textContent=first?'Create my password':'Sign in';$('#modeBtn').textContent=first?'Already set a password? Sign in':'First time here? Set your password';
+  $('#loginForm').password.autocomplete=first?'new-password':'current-password';$('#loginErr').textContent=''}
+$('#modeBtn').addEventListener('click',()=>setMode(!firstMode));
+$('#loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target,u=uname(f.username.value),p=f.password.value,btn=$('#loginBtn'),er=$('#loginErr');er.textContent='';
+  if(!u){er.textContent='Enter your username.';return}
+  if(firstMode&&p!==f.password2.value){er.textContent='The two passwords do not match.';return}
+  btn.disabled=true;
+  try{
+    if(firstMode){const cr=await createUserWithEmailAndPassword(auth,u+DOMAIN,p);
+      try{await updateDoc(doc(db,'members',u),{uid:cr.user.uid})}catch(x){await cr.user.delete().catch(()=>{});throw{code:'no-member'}}}
+    else await signInWithEmailAndPassword(auth,u+DOMAIN,p);
+    f.reset();
+  }catch(err){const c=err.code||'';er.textContent=c==='no-member'?'This username is not on the team list. Ask Hamza.':c==='auth/email-already-in-use'?'This username already has a password. Sign in instead.':/invalid|wrong|not-found|credential/.test(c)?'Wrong username or password.':c==='auth/weak-password'?'Password must be at least 6 characters.':c==='auth/too-many-requests'?'Too many tries. Wait a minute and try again.':'Could not connect. Check your internet.'}
+  btn.disabled=false});
+$('#signout').addEventListener('click',()=>signOut(auth));
+
+onAuthStateChanged(auth,user=>{
+  unsubs.forEach(u=>u());unsubs=[];members={};clients={};tasks=[];meDoc=null;
+  if(!user){setMode(false);show('loginView');return}
+  me=user.email.split('@')[0];show('appView');status('Loading…');
+  const err=()=>status('Your login is not active. Ask Hamza to check the team list.');
+  unsubs.push(onSnapshot(collection(db,'members'),s=>{members={};s.forEach(d=>members[d.id]=d.data());meDoc=members[me]||null;status(meDoc?'':'Your login is not active. Ask Hamza.');render()},err));
+  unsubs.push(onSnapshot(collection(db,'clients'),s=>{clients={};s.forEach(d=>clients[d.id]=d.data());render()},()=>{}));
+  unsubs.push(onSnapshot(collection(db,'tasks'),s=>{tasks=s.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{}));
+  unsubs.push(onSnapshot(doc(db,'config','plan'),s=>{plan=s.data()||{}},()=>{}));
+});
+
+/* ---------- views ---------- */
+function months(){const s=new Set([thisMonth,month]);const[y,m]=thisMonth.split('-').map(Number);const n=new Date(y,m,1);s.add(`${n.getFullYear()}-${pad(n.getMonth()+1)}`);tasks.forEach(t=>t.month&&s.add(t.month));
+  $('#month').innerHTML=[...s].sort().reverse().map(m=>`<option value="${esc(m)}"${m===month?' selected':''}>${esc(mLabel(m))}</option>`).join('')}
+let lastTab='';
+function render(){
+  if(!meDoc)return;const a=admin();
+  if(!tab||(['dash','manage','team'].includes(tab)&&!a))tab=a?'dash':'mine';
+  document.querySelectorAll('#tabs button').forEach(b=>{const k=b.dataset.tab;b.hidden=['dash','manage','team'].includes(k)&&!a;b.setAttribute('aria-pressed',k===tab)});
+  ['dash','mine','all','manage','team'].forEach(k=>$('#v-'+k).hidden=k!==tab);
+  $('#signout').textContent=`${meDoc.name.split(' ')[0]} · Sign out`;
+  months();({dash,mine,all,manage,team})[tab]();
+  const v=$('#v-'+tab);if(lastTab!==tab){v.querySelectorAll(':scope>*').forEach(x=>x.classList.add('rv'));lastTab=tab}
+}
+
+function dash(){
+  const L=inMonth(),s=sum(L),done=L.filter(t=>t.status==='done').length,doing=L.filter(t=>t.status==='doing').length,late=L.filter(isLate).length;
+  const C=2*Math.PI*52,off=C*(1-s.p/100);
+  const people=memberList().map(m=>({m,s:sum(L.filter(t=>t.who===m.id)),n:L.filter(t=>t.who===m.id).length})).filter(x=>x.n||!x.m.admin);
+  const cids=[...new Set([...clientList().map(c=>c.id),...L.map(t=>t.client)])];
+  const recent=L.filter(t=>t.status==='done'&&t.doneAt).sort((a,b)=>b.doneAt-a.doneAt).slice(0,8);
+  const lateL=L.filter(isLate).sort((a,b)=>a.due<b.due?-1:1).slice(0,8);
+  $('#v-dash').innerHTML=`
+  <div class="hero">
+    <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#1B1E10" stroke-width="13"/><circle class="arc" cx="60" cy="60" r="52" fill="none" stroke="#D1FB01" stroke-width="13" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off}"/></svg><div><strong class="px">${s.p}%</strong><span class="mono">complete</span></div></div>
+    <div><p class="mono" style="color:var(--lime);margin:0 0 8px">■ ${esc(mLabel(month))}</p><h2>${L.length?`${s.d} of ${s.t} deliverables done this month`:`No tasks for ${esc(mLabel(month))} yet`}</h2>
+      <div style="color:var(--mute2)">${L.length?`${cids.length} clients · ${memberList().length} people on the team`:'Open “Tasks & plan” and press “Create monthly plan”.'}</div>
+      <div class="kpis"><div class="kpi"><b class="px">${L.length}</b><span>tasks</span></div><div class="kpi"><b class="px">${done}</b><span>done</span></div><div class="kpi"><b class="px">${doing}</b><span>in progress</span></div><div class="kpi ${late?'bad':''}"><b class="px">${late}</b><span>late</span></div></div>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card"><p class="mono mut" style="margin:0 0 6px">■ Team</p><h2>Who has done what</h2>${people.length?people.map(x=>`<div class="mrow"><div><b>${esc(x.m.name)}</b><small>${esc(x.m.role||'')}</small></div><div class="bar"><i style="width:${x.s.p}%"></i></div><div class="num"><span class="px">${x.s.p}%</span><small class="mut"> ${x.s.d}/${x.s.t}</small></div></div>`).join(''):'<p class="mut">No team tasks this month.</p>'}</div>
+    <div class="card"><p class="mono mut" style="margin:0 0 6px">■ Live</p><h2>Recently completed</h2>${recent.length?`<ul class="feed">${recent.map(t=>`<li>${logo(t.client)}<span><b>${esc(members[t.by||t.who]?.name||'Someone')}</b> finished ${esc(t.title)} <span class="mut">· ${esc(ago(t.doneAt))}</span></span></li>`).join('')}</ul>`:'<p class="mut">Nothing finished this month yet.</p>'}</div>
+  </div>
+  <p class="mono mut" style="margin:28px 0 10px">■ Clients</p>
+  <div class="clients">${cids.map(c=>{const CL=L.filter(t=>t.client===c),cs=sum(CL);const cats=CATS.filter(k=>CL.some(t=>t.cat===k.k));
+    return `<article class="cc"><header>${logo(c,'l')}<b>${esc(clientName(c))}</b><span class="px">${CL.length?cs.p+'%':'–'}</span></header>
+    ${cats.map(k=>{const p=sum(CL.filter(t=>t.cat===k.k)).p;return `<div class="catrow"><span>${esc(k.n)}</span><div class="bar"><i style="width:${p}%"></i></div><span class="num">${p}%</span></div>`}).join('')||'<span class="mut" style="font-size:14px">No tasks this month</span>'}</article>`}).join('')}</div>
+  ${lateL.length?`<div class="card" style="margin-top:18px"><h2>Late tasks</h2><ul class="feed">${lateL.map(t=>`<li>${logo(t.client)}<span><b class="late">${esc(fmtD(t.due))}</b> ${esc(t.title)} <span class="mut">· ${esc(members[t.who]?.name||'Unassigned')}</span></span></li>`).join('')}</ul></div>`:''}`;
+}
+
+function item(t){
+  const u=units(t),a=admin(),can=a||t.who===me,armed=delArm===t.id;
+  return `<li class="task ${esc(t.status)}" data-id="${esc(t.id)}">
+  <button class="chk" data-act="toggle" ${can?'':'disabled'} aria-label="${t.status==='done'?'Mark not done':'Mark done'}">${t.status==='done'?'✓':''}</button>
+  <div><div class="tt">${esc(t.title)}</div>
+    <div class="meta"><span class="chip c-${esc(t.cat)}">${esc(catName(t.cat))}</span>${logo(t.client)}<span>${esc(clientName(t.client))}</span><span>· ${esc(members[t.who]?.name||'Unassigned')}</span>${t.due?`<span class="${isLate(t)?'late':''}">· due ${esc(fmtD(t.due))}${isLate(t)?' (late)':''}</span>`:''}</div>
+    ${t.note?`<div class="mut" style="font-size:14px;margin-top:6px">${esc(t.note)}</div>`:''}
+    ${u.tg>1?`<div class="cnt">${can?'<button data-act="dec" aria-label="One less">−</button>':''}<span class="px">${u.n}/${u.tg}</span>${can?'<button data-act="inc" aria-label="One more">+</button>':''}<div class="mini"><i style="width:${pct(u.n,u.tg)}%"></i></div></div>`:''}
+  </div>
+  <div class="acts">${can&&t.status==='todo'?'<button data-act="start">Start</button>':''}${a?`<button data-act="edit">Edit</button><button data-act="del">${armed?'Tap again to delete':'Delete'}</button>`:''}</div></li>`;
+}
+const order=(a,b)=>({doing:0,todo:1,done:2}[a.status]-{doing:0,todo:1,done:2}[b.status])||String(a.due||'9').localeCompare(String(b.due||'9'));
+
+function mine(){
+  const L=inMonth().filter(t=>t.who===me),s=sum(L),V=L.filter(t=>showDone||t.status!=='done').sort(order);
+  const groups=[...new Set(V.map(t=>t.client))];
+  $('#v-mine').innerHTML=`<div class="hero" style="grid-template-columns:minmax(0,1fr) auto"><div><p class="mono" style="color:var(--lime);margin:0 0 8px">■ ${esc(meDoc.role||'Team')}</p><h2>Hi ${esc(meDoc.name.split(' ')[0])}, here is your ${esc(mLabel(month))}</h2><div style="color:var(--mute2)">${s.d} of ${s.t} done · ${L.filter(isLate).length} late</div><div class="bar" style="margin-top:14px;border-color:#2b2f1d;background:#1B1E10"><i style="width:${s.p}%"></i></div></div><strong class="px" style="font-size:clamp(64px,12vw,110px);color:var(--lime);position:relative;z-index:1">${s.p}%</strong></div>
+  <label style="display:flex;gap:10px;align-items:center;margin:16px 0 4px"><input type="checkbox" id="sd" style="width:22px;min-height:22px"${showDone?' checked':''}> Show finished tasks</label>
+  ${V.length?groups.map(g=>`<div class="grp"><span>${logo(g)}${esc(clientName(g))}</span><span class="px" style="font-size:28px">${sum(L.filter(t=>t.client===g)).p}%</span></div><ul class="tasks">${V.filter(t=>t.client===g).map(item).join('')}</ul>`).join(''):`<p class="mut" style="font-size:18px">${L.length?'All done for this month. Great work.':'No tasks assigned to you this month yet.'}</p>`}`;
+}
+
+function all(){
+  const L=inMonth(),cids=[...new Set([...clientList().map(c=>c.id),...L.map(t=>t.client)])];
+  const V=L.filter(t=>(!flt.c||t.client===flt.c)&&(!flt.w||t.who===flt.w)&&(!flt.k||t.cat===flt.k)&&(!flt.s||t.status===flt.s)).sort(order);
+  const opt=(v,l,cur)=>`<option value="${esc(v)}"${v===cur?' selected':''}>${esc(l)}</option>`;
+  $('#v-all').innerHTML=`<div class="filters">
+   <select data-f="c" aria-label="Client">${opt('','All clients',flt.c)}${cids.map(c=>opt(c,clientName(c),flt.c)).join('')}</select>
+   <select data-f="w" aria-label="Member">${opt('','Everyone',flt.w)}${memberList().map(m=>opt(m.id,m.name,flt.w)).join('')}</select>
+   <select data-f="k" aria-label="Type">${opt('','All types',flt.k)}${CATS.map(c=>opt(c.k,c.n,flt.k)).join('')}</select>
+   <select data-f="s" aria-label="Status">${opt('','Any status',flt.s)}${opt('todo','To do',flt.s)}${opt('doing','In progress',flt.s)}${opt('done','Done',flt.s)}</select></div>
+   <p class="mut" style="margin:0 0 10px">${V.length} tasks · ${sum(V).p}% complete</p>
+   <ul class="tasks">${V.map(item).join('')}</ul>`;
+}
+
+function manage(){
+  const t=editing?tasks.find(x=>x.id===editing):null,cl=clientList(),ms=memberList();
+  const opt=(v,l,cur)=>`<option value="${esc(v)}"${v===cur?' selected':''}>${esc(l)}</option>`;
+  $('#v-manage').innerHTML=`
+  <div class="card"><p class="mono mut" style="margin:0 0 6px">■ ${t?'Edit':'New'}</p><h2>${t?'Edit task':'Add a task'}</h2>
+   <form id="tf" class="form">
+    <label>Client<select name="client" required>${cl.map(c=>opt(c.id,c.name,t?.client)).join('')}</select></label>
+    <label>Type<select name="cat">${CATS.map(c=>opt(c.k,c.n,t?.cat)).join('')}</select></label>
+    <label>Assign to<select name="who">${ms.map(m=>opt(m.id,m.name,t?.who)).join('')}</select></label>
+    <label class="wide">Task<input name="title" required maxlength="140" placeholder="e.g. 3 Parlor Pack posters for wedding season" value="${esc(t?.title||'')}"></label>
+    <label>How many pieces<input name="target" type="number" min="1" max="500" value="${esc(t?.target||1)}"></label>
+    <label class="wide">Note (optional)<input name="note" maxlength="200" value="${esc(t?.note||'')}"></label>
+    <label>Due date<input name="due" type="date" value="${esc(t?.due||lastDay(month))}"></label>
+    <div style="display:flex;gap:8px;align-items:end;grid-column:1/-1"><button class="go" type="submit">${t?'Save changes':'Add task'}</button>${t?'<button type="button" id="cancel">Cancel</button>':''}</div>
+   </form></div>
+  <div class="card" style="margin-top:18px"><p class="mono mut" style="margin:0 0 6px">■ One click</p><h2>Create monthly plan</h2>
+   <p class="mut" style="margin-top:-6px">Makes one task per client for each type below. Set pieces to 0 to skip a type. Tasks that already exist for that month are left alone.</p>
+   <div class="form">
+    ${CATS.map(c=>`<label>${esc(c.n)}: pieces per client<input type="number" min="0" max="500" data-pn="${c.k}" value="${esc(plan[c.k]?.n??PLAN_DEF[c.k])}"></label><label class="wide">Assigned to<select data-pw="${c.k}">${ms.map(m=>opt(m.id,m.name,plan[c.k]?.who)).join('')}</select></label>`).join('')}
+    <label>Month<input type="month" id="pm" value="${esc(month)}"></label>
+    <div style="display:flex;align-items:end;grid-column:span 2"><button class="go" id="gen" type="button">Create plan for ${cl.length} clients</button></div>
+   </div></div>`;
+}
+
+function team(){
+  const ms=memberList(),cl=clientList();
+  $('#v-team').innerHTML=`<div class="grid2" style="margin-top:0">
+  <div class="card"><p class="mono mut" style="margin:0 0 6px">■ People</p><h2>Team</h2>
+   ${ms.map(m=>`<div class="lrow"><div><b>${esc(m.name)}</b>${m.admin?' <span class="chip c-cre">Admin</span>':''}<div class="mut" style="font-size:14px">${esc(m.role||'Team member')}</div><div class="mono mut" style="font-size:11px;margin-top:2px">@${esc(m.id)} · ${m.uid?'password set':'waiting for first sign-in'}</div></div>${m.id!==me?`<button data-rmu="${esc(m.id)}">${delArm==='u'+m.id?'Tap again to remove':'Remove'}</button>`:''}</div>`).join('')}
+   <h2 style="margin-top:22px;font-size:19px">Add a member</h2>
+   <form id="uf" class="form" style="grid-template-columns:1fr 1fr" autocomplete="off">
+    <label>Full name<input name="name" required maxlength="40"></label>
+    <label>Username<input name="username" required maxlength="30" autocapitalize="none" spellcheck="false" placeholder="e.g. sana"></label>
+    <label style="grid-column:1/-1">Role and work<input name="role" maxlength="80" placeholder="e.g. Creatives · posters and reels"></label>
+    <label style="display:flex;gap:8px;align-items:center;grid-column:1/-1"><input type="checkbox" name="admin" style="width:20px;min-height:20px">Admin (sees the dashboard and manages everything)</label>
+    <button class="go" type="submit" style="grid-column:1/-1;justify-self:start">Add member</button>
+   </form>
+   <p class="mut" style="font-size:14px">Give the new person their username. On first visit they tap “First time here?” and choose their own password. To reset someone, remove them and add them again with a new username.</p></div>
+  <div class="card"><p class="mono mut" style="margin:0 0 6px">■ Brands</p><h2>Clients</h2>
+   ${cl.map(c=>`<div class="lrow">${logo(c.id,'')}<div><b>${esc(c.name)}</b></div><label class="mut" style="font-size:14px;cursor:pointer;text-decoration:underline">Change logo<input type="file" accept="image/*" data-logo="${esc(c.id)}" hidden></label><button data-rmc="${esc(c.id)}">${delArm==='c'+c.id?'Tap again':'Remove'}</button></div>`).join('')}
+   <h2 style="margin-top:22px;font-size:19px">Add a client</h2>
+   <form id="cf" class="form" style="grid-template-columns:1fr">
+    <label>Company name<input name="name" required maxlength="60"></label>
+    <label>Logo<input name="logo" type="file" accept="image/*"></label>
+    <button class="go" type="submit" style="justify-self:start">Add client</button>
+   </form></div></div>`;
+}
+
+/* ---------- actions ---------- */
+async function shrink(file){const url=URL.createObjectURL(file);try{const img=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=url});
+  const S=200,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');const k=Math.max(S/img.width,S/img.height);const w=img.width*k,h=img.height*k;x.drawImage(img,(S-w)/2,(S-h)/2,w,h);return c.toDataURL('image/jpeg',.88)}finally{URL.revokeObjectURL(url)}}
+async function write(id,patch){
+  if(busy.has(id))return;busy.add(id);
+  try{await updateDoc(doc(db,'tasks',id),patch)}catch(e){toast(e.code==='permission-denied'?'You can only update your own tasks.':'Could not save. Check your internet.')}
+  finally{busy.delete(id)}
+}
+document.addEventListener('click',async e=>{
+  const tb=e.target.closest('#tabs button');if(tb){tab=tb.dataset.tab;ls('bz_tab',tab);delArm='';render();return}
+  const act=e.target.closest('[data-act]');
+  if(act){const id=act.closest('.task').dataset.id,t=tasks.find(x=>x.id===id);if(!t)return;const u=units(t),a=act.dataset.act;
+    if(a!=='del')delArm='';
+    if(a==='toggle')write(id,t.status==='done'?{status:u.tg>1?'doing':'todo',doneN:u.tg>1?u.tg-1:0,doneAt:null}:{status:'done',doneN:u.tg,doneAt:Date.now(),by:me});
+    if(a==='inc'){const n=u.n+1;write(id,n>=u.tg?{doneN:u.tg,status:'done',doneAt:Date.now(),by:me}:{doneN:n,status:'doing'})}
+    if(a==='dec'){const n=Math.max(0,u.n-1);write(id,{doneN:n,status:n?'doing':'todo',doneAt:null})}
+    if(a==='start')write(id,{status:'doing'});
+    if(a==='edit'){editing=id;tab='manage';render();scrollTo(0,0)}
+    if(a==='del'){if(delArm===id){delArm='';try{await deleteDoc(doc(db,'tasks',id));toast('Task deleted')}catch(err){toast('Could not delete.')}}else{delArm=id;render()}}
+    return}
+  if(e.target.id==='cancel'){editing='';render()}
+  const ru=e.target.closest('[data-rmu]');if(ru){const id=ru.dataset.rmu;if(delArm!=='u'+id){delArm='u'+id;render();return}delArm='';try{await deleteDoc(doc(db,'members',id));toast('Member removed')}catch(err){toast('Could not remove.')}}
+  const rc=e.target.closest('[data-rmc]');if(rc){const id=rc.dataset.rmc;if(delArm!=='c'+id){delArm='c'+id;render();return}delArm='';try{await deleteDoc(doc(db,'clients',id));toast('Client removed')}catch(err){toast('Could not remove.')}}
+  if(e.target.id==='gen'){const b=e.target,m=$('#pm').value||month,p={};CATS.forEach(c=>p[c.k]={n:Math.max(0,+document.querySelector(`[data-pn=${c.k}]`).value||0),who:document.querySelector(`[data-pw=${c.k}]`).value});
+    b.disabled=true;let made=0;
+    try{const batch=writeBatch(db);for(const c of clientList())for(const k of CATS){if(!p[k.k].n)continue;const id=`${m}_${c.id}_${k.k}`;if(tasks.some(t=>t.id===id))continue;
+      batch.set(doc(db,'tasks',id),{client:c.id,cat:k.k,title:`${k.n}, ${mLabel(m)}`,who:p[k.k].who,target:p[k.k].n,doneN:0,status:'todo',due:lastDay(m),month:m,created:Date.now()});made++}
+      batch.set(doc(db,'config','plan'),p);await batch.commit();month=m;toast(made?`${made} tasks created`:'Plan already exists for this month')}
+    catch(err){toast('Could not create the plan.')}
+    b.disabled=false;render()}
+});
+document.addEventListener('submit',async e=>{
+  const f=e.target;if(!['tf','uf','cf'].includes(f.id))return;e.preventDefault();const btn=f.querySelector('[type=submit]');btn.disabled=true;
+  try{
+    if(f.id==='tf'){const due=f.due.value||lastDay(month);
+      const data={client:f.client.value,cat:f.cat.value,who:f.who.value,title:f.title.value.trim(),note:f.note.value.trim(),target:Math.max(1,+f.target.value||1),due,month:due.slice(0,7)};
+      if(editing){await updateDoc(doc(db,'tasks',editing),data);editing='';toast('Task updated')}
+      else{await setDoc(doc(collection(db,'tasks')),{...data,doneN:0,status:'todo',created:Date.now()});toast('Task added')}}
+    if(f.id==='uf'){const u=uname(f.username.value);if(!u)throw{msg:'Enter a username (letters and numbers).'};
+      if(members[u])throw{msg:'That username is already on the team.'};
+      await setDoc(doc(db,'members',u),{name:f.name.value.trim(),role:f.role.value.trim(),admin:f.admin.checked,uid:'',order:memberList().length+1});
+      toast(`@${u} added. They set their own password on first visit.`)}
+    if(f.id==='cf'){const name=f.name.value.trim(),file=f.logo.files[0];const data={name,order:clientList().length+1};if(file)data.logo=await shrink(file);
+      await setDoc(doc(db,'clients',slug(name)),data);toast('Client added')}
+    f.reset();render();
+  }catch(err){toast(err.msg||'Could not save.')}
+  btn.disabled=false;
+});
+document.addEventListener('change',async e=>{
+  if(e.target.id==='month'){month=e.target.value;render()}
+  if(e.target.id==='sd'){showDone=e.target.checked;mine()}
+  if(e.target.dataset.f){flt[e.target.dataset.f]=e.target.value;all()}
+  if(e.target.dataset.logo&&e.target.files[0]){try{await updateDoc(doc(db,'clients',e.target.dataset.logo),{logo:await shrink(e.target.files[0])});toast('Logo updated')}catch(err){toast('Could not update logo.')}}
+});
+</script>
+</body>
+</html>

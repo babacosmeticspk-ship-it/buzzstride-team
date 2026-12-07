@@ -1,0 +1,40 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null && request.auth.token.email != null; }
+    function uname() { return request.auth.token.email.split('@')[0]; }
+    function myDoc() { return /databases/$(database)/documents/members/$(uname()); }
+    function member() { return signedIn() && exists(myDoc()) && get(myDoc()).data.uid == request.auth.uid; }
+    function isAdmin() { return member() && get(myDoc()).data.admin == true; }
+    // Before setup is locked, the first seed (team, clients, first plan) can be written once.
+    function open() { return !exists(/databases/$(database)/documents/meta/setup); }
+
+    match /meta/{id} {
+      allow read: if true;
+      allow create: if open();
+      allow update, delete: if isAdmin();
+    }
+    match /members/{u} {
+      allow read: if member();
+      allow create, delete: if isAdmin() || open();
+      // A person claims their own username once, by setting uid to their own login.
+      allow update: if isAdmin() || (signedIn() && uname() == u && resource.data.uid == ''
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uid']));
+    }
+    match /clients/{id} {
+      allow read: if member();
+      allow write: if isAdmin() || open();
+    }
+    match /config/{id} {
+      allow read: if member();
+      allow write: if isAdmin() || open();
+    }
+    match /tasks/{id} {
+      allow read: if member();
+      allow create, delete: if isAdmin() || open();
+      allow update: if isAdmin() || (member() && resource.data.who == uname()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'doneN', 'doneAt', 'by']));
+    }
+  }
+}
