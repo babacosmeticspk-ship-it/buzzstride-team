@@ -224,6 +224,78 @@ button:active{transition-duration:.08s}
  .sheet{align-items:flex-end}
  .sheet>div{width:100%!important;height:92vh!important;border-radius:26px 26px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))!important;animation:sheetUp .45s var(--ease)!important}
 }
+
+.cbar .go{padding:0 18px 0 14px}.cbar .go::after{display:none}
+@media(max-width:760px){
+ .top .wrap{flex-wrap:nowrap!important}
+ .top .logo{margin-right:auto;min-width:0}
+ #month{min-height:40px;font-size:14px;padding:0 28px 0 12px;max-width:150px}
+ .bell{flex:none;width:44px;height:44px}
+ .hero,.hero *,.cc,.cc *,.card,.task,.task *{transform:none!important;transform-style:flat!important}
+ .hero::after{opacity:.35}
+ .kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ .kpi{padding:8px 6px!important;border-radius:14px}.kpi b{font-size:24px!important}.kpi span{font-size:11px}
+ .card .clients{grid-template-columns:1fr 1fr!important}
+ .card .clients .cc{padding:12px!important}
+ .card .clients .cc header b{font-size:14px}
+ .cbar .go{min-height:44px}
+}
+
+/* ===== Samsung Health style home ===== */
+body{background:#F2F4EC!important}
+body::before{opacity:.45!important}
+.shtop{margin:4px 2px 14px}.shtop small{color:var(--mute);font-size:14px;font-weight:600}
+.shtop h1{margin:2px 0 0;font-size:clamp(30px,5vw,40px);letter-spacing:-.02em;line-height:1.05}
+.sh{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.shc{all:unset;box-sizing:border-box;display:block;background:#fff!important;border-radius:26px;padding:18px 18px 16px;color:var(--ink);
+ box-shadow:0 1px 2px rgba(9,11,3,.04),0 10px 30px -16px rgba(9,11,3,.18);transition:transform .2s var(--ease),box-shadow .2s;min-width:0;position:relative}
+button.shc{cursor:pointer;text-align:left;width:100%}
+button.shc:hover{box-shadow:0 1px 2px rgba(9,11,3,.04),0 18px 36px -16px rgba(9,11,3,.26)}
+button.shc:active{transform:scale(.98)}
+button.shc:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.shc.big,.shc.wide{grid-column:span 2}
+.shc.wide{grid-column:1/-1}
+.shh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.shh b{font-size:17px;font-weight:700}.shh svg{width:18px;height:18px;color:var(--mute)}
+.stat{font-family:Epilogue,sans-serif;font-weight:800;font-size:38px;line-height:1;letter-spacing:-.02em}
+.stat small{font-size:14px;font-weight:600;color:var(--mute);margin-left:5px;letter-spacing:0}
+.stat.bad{color:var(--red)}.stat.hot{color:#4C7DFF}
+.sub{margin:8px 0 0;color:var(--mute);font-size:14px}.sub.one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rwrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+.rings{width:150px;height:150px}
+.leg{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.leg li{display:grid;grid-template-columns:10px minmax(0,1fr);column-gap:8px;align-items:center}
+.leg i{width:10px;height:10px;border-radius:50%}.leg span{font-size:13px;color:var(--mute)}
+.leg b{grid-column:2;font-family:Epilogue,sans-serif;font-size:24px;font-weight:800;line-height:1.05}
+.leg b small{font-size:13px;color:var(--mute);font-weight:600;margin-left:2px}
+.av{display:flex;margin-top:12px}.av span{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;background:#ECEEE4;color:var(--mute);border:2px solid #fff;margin-right:-6px}
+.av span.in{background:var(--lime);color:var(--ink)}
+.ctiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.ct{all:unset;box-sizing:border-box;cursor:pointer;display:grid;justify-items:center;text-align:center;gap:4px;padding:14px 8px 12px;border-radius:20px;background:#F6F7F1;transition:transform .2s var(--ease),background .2s;min-height:44px}
+.ct:hover{background:#EEF2DF}.ct:active{transform:scale(.97)}.ct:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.ctl{position:relative;width:64px;height:64px;display:grid;place-items:center;margin-bottom:4px}
+.ctl .lg{width:44px;height:44px;border-radius:13px;box-shadow:none}
+.ctl .mr{position:absolute;inset:0;width:64px;height:64px}
+.ct b{font-size:14px;line-height:1.2}.ct small{font-size:12px;color:var(--mute)}
+.wbars{display:flex;align-items:flex-end;gap:10px;height:120px;margin-top:14px}
+.wbars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.wbars i{display:block;width:100%;max-width:34px;border-radius:10px;background:#E4E8D6}
+.wbars div.td i{background:linear-gradient(180deg,#E9FF5C,#9CC400)}
+.wbars em{font-style:normal;font-size:12px;font-weight:700}.wbars small{font-size:12px;color:var(--mute);font-weight:600}
+.shc .mrow{padding:8px 0}.shc .num b{font-family:Epilogue,sans-serif;font-weight:800}
+.shc .feed li{font-size:14px}
+#v-dash>.card{margin-top:14px}
+@media(max-width:760px){
+ .sh{grid-template-columns:1fr 1fr;gap:12px}
+ .shc{border-radius:24px;padding:16px 16px 14px}
+ .shc.big{grid-column:1/-1}
+ .rings{width:128px;height:128px}
+ .stat{font-size:34px}
+ .ctiles{grid-template-columns:1fr 1fr 1fr;gap:8px}
+ .ct{padding:12px 4px 10px;border-radius:18px}.ct b{font-size:12px}.ct small{font-size:11px}
+ .ctl,.ctl .mr{width:56px;height:56px}.ctl .lg{width:38px;height:38px;border-radius:11px}
+ .people,.hours{display:none!important}
+}
 @keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
 </style>
 </head>
@@ -498,7 +570,7 @@ const svgI=(k,sw=2)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
 function tileH(go,icon,title,sub,p,dark){const C=2*Math.PI*29,off=C*(1-(p||0)/100);return `<button class="tile" data-go="${go}"><div class="ico">${p!=null?`<svg class="rg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="none" stroke="#EEF2E2" stroke-width="4"/><circle cx="32" cy="32" r="29" fill="none" stroke="#090B03" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off}"/></svg>`:''}<span class="${dark?'dk':''}">${svgI(icon)}</span></div><b>${esc(title)}</b><small>${esc(sub)}</small></button>`}
 function tiles(){const mineT=tasks.filter(t=>t.who===me&&t.month===month),ms=sum(mineT),open=mineT.filter(t=>t.status!=='done').length,unr=Object.keys(rooms).filter(unread).length,on=memberList().filter(m=>presence(m.id)==='on').length,T=todayS(),pt=dispatches.filter(d=>d.date===T).reduce((a,d)=>a+(+d.count||0),0),myAtt=todayAtt(me);
   return `<div class="tiles">${tileH('mine','list','My tasks',`${open} open · ${ms.p}% done`,ms.p)}${tileH('chat','chat','Chat',unr?`${unr} new message${unr>1?'s':''}`:'Team and direct',null,true)}${tileH('att','cal','Attendance',myAtt?`In at ${hm(myAtt.in)} · ${on} online`:`${on} online now`,Math.round(on/Math.max(1,memberList().length)*100))}${admin()?tileH('dash-parcels','box','Parcels today',pt?`${pt} sent today`:'No report yet',null,true):tileH('all','team','All tasks','See the whole team',null,true)}</div>`}
-function bnav(){const b=$('#bnav');if(!b)return;const home=admin()?'dash':'mine',map={home:[home,'home','Home'],all:['all','list','Tasks'],chat:['chat','chat','Chat'],att:['att','cal','Attendance'],more:['more','more','More']};const unr=Object.keys(rooms).filter(unread).length;
+function bnav(){const b=$('#bnav');if(!b)return;const home=admin()?'dash':'mine',map={home:[home,'home','Home'],all:['all','list','Tasks'],chat:['chat','chat','Chat'],att:['att','cal','Check-in'],more:['more','more','More']};const unr=Object.keys(rooms).filter(unread).length;
   b.querySelectorAll('button').forEach(x=>{const [t,ic,lb]=map[x.dataset.go];x.innerHTML=svgI(ic,x.classList.contains('mid')?2.4:2)+(x.classList.contains('mid')?'':`<small>${lb}</small>`)+(x.dataset.go==='chat'&&unr?`<b>${unr}</b>`:'');x.setAttribute('aria-pressed',tab===t||(x.dataset.go==='home'&&tab==='client')||(x.dataset.go==='more'&&['manage','team','guide','more'].includes(tab)))})}
 function more(){const a=admin(),it=[...(a?[['manage','plan','Tasks & plan','Add tasks, monthly plan, repeating jobs'],['team','team','Team & clients','People, invites, logos']]:[]),['all','list','All tasks','Search and filter'],['guide','book','Guide','How the board works']];
   $('#v-more').innerHTML=`<div class="hello"><small>${esc(meDoc.name)} · ${esc(meDoc.role||'')}</small><h1>More</h1></div><div class="tiles">${it.map(([t,i,n,d],k)=>tileH(t,i,n,d,null,k%2==1)).join('')}<button class="tile" id="signout2"><div class="ico"><span class="dk">${svgI('out')}</span></div><b>Sign out</b><small>${esc(me)}</small></button></div>`}
@@ -702,41 +774,48 @@ function render(){
   if(openTask&&!$('#sheet').contains(document.activeElement))drawSheet();
 }
 
+function rings(vals){const R=[52,38,24];return `<svg viewBox="0 0 120 120" class="rings" aria-hidden="true">${vals.map((v,i)=>{const r=R[i],C=2*Math.PI*r;return `<circle cx="60" cy="60" r="${r}" fill="none" stroke="${v.c}" stroke-opacity=".14" stroke-width="11"/><circle cx="60" cy="60" r="${r}" fill="none" stroke="${v.c}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-Math.min(100,Math.max(0,v.p))/100)}" transform="rotate(-90 60 60)"/>`}).join('')}</svg>`}
+function mring(p,c='#9CC400'){const r=20,C=2*Math.PI*r;return `<svg viewBox="0 0 48 48" class="mr" aria-hidden="true"><circle cx="24" cy="24" r="${r}" fill="none" stroke="${c}" stroke-opacity=".15" stroke-width="5"/><circle cx="24" cy="24" r="${r}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p/100)}" transform="rotate(-90 24 24)"/></svg>`}
+const RC={a:'#9CC400',b:'#090B03',c:'#4C7DFF'};
+const shh=(t,go)=>`<div class="shh"><b>${esc(t)}</b>${go?svgI('next',2.2):''}</div>`;
+function headH(title){const d=new Date();return `<div class="shtop"><small>${DAYN[d.getDay()]}, ${d.getDate()} ${MS[d.getMonth()]}</small><h1>${esc(title)}</h1></div>`}
+function weekBars(filterBy){const T=todayS(),per={};for(const a of acts)if(!filterBy||a.by===filterBy)per[a.day]=(per[a.day]||0)+(+a.n||0);
+  const days=[];const d=new Date();for(let k=0;days.length<7&&k<20;k++){const ds=dStr(d);if(OFFICE[d.getDay()])days.unshift([ds,Math.max(0,per[ds]||0)]);d.setDate(d.getDate()-1)}
+  const mx=Math.max(1,...days.map(x=>x[1])),tot=days.reduce((x,y)=>x+y[1],0);
+  return {tot,html:`<div class="wbars">${days.map(([ds,v])=>`<div class="${ds===T?'td':''}"><em>${v||''}</em><i style="height:${Math.max(4,Math.round(v/mx*100))}%"></i><small>${DAYN[dObj(ds).getDay()].slice(0,1)}</small></div>`).join('')}</div>`}}
 function dash(){
-  const L=inMonth(),s=sum(L),done=L.filter(t=>t.status==='done').length,doing=L.filter(t=>t.status==='doing').length,late=L.filter(isLate).length;
-  const C=2*Math.PI*52,off=C*(1-s.p/100),T=todayS();
-  const dueToday=tasks.filter(t=>t.due===T&&t.status!=='done');
-  const people=memberList().map(m=>{const M=L.filter(t=>t.who===m.id),D=M.filter(t=>t.status==='done'),ont=D.filter(t=>t.doneAt&&dueAt(t)&&t.doneAt<=dueAt(t)).length;return{m,s:sum(M),n:M.length,late:M.filter(isLate).length,ontime:D.length?pct(ont,D.length):null,open:M.filter(t=>t.status!=='done').length}}).filter(x=>x.n||!x.m.admin);
+  const L=inMonth(),s=sum(L),T=todayS(),late=L.filter(isLate).length,lateAll=tasks.filter(isLate).length;
+  const dueT=tasks.filter(t=>t.due===T),dueDone=dueT.filter(t=>t.status==='done').length,tp=dueT.length?pct(dueDone,dueT.length):0;
+  const ms=memberList().filter(m=>!m.admin),here=ms.filter(m=>todayAtt(m.id)).length,ap=ms.length?pct(here,ms.length):0;
+  const unr=Object.keys(rooms).filter(unread).length,lastMsg=Object.values(rooms).map(r=>r.last).filter(Boolean).sort((a,b)=>b.at-a.at)[0];
+  const pT=dispatches.filter(d=>d.date===T).reduce((a,d)=>a+(+d.count||0),0),pM=dispatches.reduce((a,d)=>a+(+d.count||0),0);
+  const people=memberList().map(m=>{const M=L.filter(t=>t.who===m.id);return{m,s:sum(M),n:M.length,late:M.filter(isLate).length,open:M.filter(t=>t.status!=='done').length}}).filter(x=>x.n||!x.m.admin);
   const cids=[...new Set([...clientList().map(c=>c.id),...L.map(t=>t.client)])];
-  const recent=[...acts].filter(a=>a.n>0).sort((a,b)=>b.at-a.at).slice(0,10);
-  const lateL=tasks.filter(isLate).sort((a,b)=>dueAt(a)-dueAt(b)).slice(0,10);
-  /* pieces finished per working day this month */
-  const [yy,mm]=month.split('-').map(Number),nd=new Date(yy,mm,0).getDate(),per={};for(const a of acts)per[a.day]=(per[a.day]||0)+(+a.n||0);
-  const days=[];for(let i=1;i<=nd;i++){const ds=`${month}-${pad(i)}`;if(OFFICE[dObj(ds).getDay()])days.push([ds,Math.max(0,per[ds]||0)])}
-  const mx=Math.max(1,...days.map(d=>d[1]));
-  $('#v-dash').innerHTML=`
-  <div class="hero">
-    <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#1B1E10" stroke-width="13"/><circle class="arc" cx="60" cy="60" r="52" fill="none" stroke="#D1FB01" stroke-width="13" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off}"/></svg><div><strong class="px">${s.p}%</strong><span class="mono">complete</span></div></div>
-    <div><p class="mono" style="color:var(--lime);margin:0 0 8px">■ ${esc(mLabel(month))}</p><h2>${L.length?`${s.d} of ${s.t} deliverables done this month`:`No tasks for ${esc(mLabel(month))} yet`}</h2>
-      <div style="color:var(--mute2)">${L.length?`${cids.length} clients · ${memberList().length} people · ${dueToday.length} due today`:'Open “Tasks & plan” and press “Create monthly plan”.'}</div>
-      <div class="kpis"><div class="kpi"><b class="px">${L.length}</b><span>tasks</span></div><div class="kpi"><b class="px">${done}</b><span>done</span></div><div class="kpi"><b class="px">${doing}</b><span>in progress</span></div><div class="kpi ${late?'bad':''}"><b class="px">${late}</b><span>late</span></div></div>
-    </div>
-  </div>
-  <div class="grid2">
-    <div class="card"><p class="mono mut" style="margin:0 0 6px">■ Team</p><h2>Who has done what</h2>${people.length?people.map(x=>`<div class="mrow"><div><b>${esc(x.m.name)}</b><small>${x.open} open${x.late?` · <span class="late">${x.late} late</span>`:''}${x.ontime!==null?` · ${x.ontime}% on time`:''}</small></div><div class="bar"><i style="width:${x.s.p}%"></i></div><div class="num"><span class="px">${x.s.p}%</span><small class="mut"> ${x.s.d}/${x.s.t}</small></div></div>`).join(''):'<p class="mut">No team tasks this month.</p>'}</div>
-    <div class="card"><p class="mono mut" style="margin:0 0 6px">■ Live</p><h2>Latest work</h2>${recent.length?`<ul class="feed">${recent.map(a=>{const t=tasks.find(x=>x.id===a.taskId);return `<li>${logo(a.client)}<span><b>${esc(members[a.by]?.name||a.by)}</b> ${a.kind==='done'?'finished':'did '+a.n+' of'} ${esc(t?.title||catName(a.cat))} <span class="mut">· ${esc(ago(a.at))}</span></span></li>`}).join('')}</ul>`:'<p class="mut">No work logged this month yet.</p>'}</div>
+  const recent=[...acts].filter(a=>a.n>0).sort((a,b)=>b.at-a.at).slice(0,6);
+  const lateL=tasks.filter(isLate).sort((a,b)=>dueAt(a)-dueAt(b)).slice(0,6);
+  const wk=weekBars();
+  $('#v-dash').innerHTML=`${headH('Buzzstride')}
+  <div class="sh">
+   <button class="shc big" data-go="all" data-flt="">
+     ${shh('Team progress',1)}
+     <div class="rwrap">${rings([{p:s.p,c:RC.a},{p:tp,c:RC.b},{p:ap,c:RC.c}])}
+      <ul class="leg"><li><i style="background:${RC.a}"></i><span>This month</span><b>${s.d}<small>/${s.t} pieces</small></b></li>
+      <li><i style="background:${RC.b}"></i><span>Due today</span><b>${dueDone}<small>/${dueT.length} done</small></b></li>
+      <li><i style="background:${RC.c}"></i><span>Present</span><b>${here}<small>/${ms.length} people</small></b></li></ul></div>
+   </button>
+   <button class="shc" data-go="all" data-flt="late">${shh('Late',1)}<div class="stat ${lateAll?'bad':''}">${lateAll}<small>tasks</small></div><p class="sub">${lateAll?'Need attention now':'Everything on time'}</p></button>
+   <button class="shc" data-go="att">${shh('Check-in',1)}<div class="stat">${here}<small>/${ms.length}</small></div><div class="av">${ms.slice(0,6).map(m=>`<span class="${todayAtt(m.id)?'in':''}" title="${esc(m.name)}">${esc(m.name.split(' ').map(x=>x[0]).join('').slice(0,2))}</span>`).join('')}</div></button>
+   <button class="shc" data-go="dash-parcels">${shh('Parcels today',1)}<div class="stat">${pT}<small>sent</small></div><p class="sub">${pM} this month</p></button>
+   <button class="shc" data-go="chat">${shh('Chat',1)}<div class="stat ${unr?'hot':''}">${unr}<small>unread</small></div><p class="sub one">${lastMsg?esc((members[lastMsg.by]?.name||'').split(' ')[0]+': '+(lastMsg.text||'')):'No messages yet'}</p></button>
+   <div class="shc wide">${shh('Clients')}<div class="ctiles">${cids.map(c=>{const CL=L.filter(t=>t.client===c),cs=sum(CL),op=CL.filter(t=>t.status!=='done').length;
+      return `<button class="ct" data-client="${esc(c)}" aria-label="Open ${esc(clientName(c))}"><span class="ctl">${logo(c,'')}${CL.length?mring(cs.p):''}</span><b>${esc(clientName(c))}</b><small>${CL.length?`${cs.p}% · ${op} open`:'No tasks'}</small></button>`}).join('')}</div></div>
+   <button class="shc wide" data-go="all" data-flt="">${shh('This week',1)}<div class="stat">${wk.tot}<small>pieces finished</small></div>${wk.html}</button>
+   <div class="shc wide">${shh('Team')}${people.length?people.map(x=>`<div class="mrow"><div><b>${esc(x.m.name)}</b><small>${x.open} open${x.late?` · <span class="late">${x.late} late</span>`:''}</small></div><div class="bar"><i style="width:${x.s.p}%"></i></div><div class="num"><b>${x.s.p}%</b></div></div>`).join(''):'<p class="mut">No team tasks this month.</p>'}</div>
+   ${lateL.length?`<div class="shc wide">${shh('Late tasks')}<ul class="feed">${lateL.map(t=>`<li>${logo(t.client)}<span><b class="tt" data-open="${esc(t.id)}">${esc(t.title)}</b> <span class="mut">· ${esc(members[t.who]?.name||'Unassigned')} · ${esc(fmtD(t.due))}</span></span></li>`).join('')}</ul></div>`:''}
+   <div class="shc wide">${shh('Latest work')}${recent.length?`<ul class="feed">${recent.map(a=>{const t=tasks.find(x=>x.id===a.taskId);return `<li>${logo(a.client)}<span><b>${esc(members[a.by]?.name||a.by)}</b> ${a.kind==='done'?'finished':'did '+a.n+' of'} ${esc(t?.title||catName(a.cat))} <span class="mut">· ${esc(ago(a.at))}</span></span></li>`}).join('')}</ul>`:'<p class="mut">No work logged this month yet.</p>'}</div>
   </div>
   ${parcelCard()}
-  <div class="card" style="margin-top:18px"><p class="mono mut" style="margin:0 0 6px">■ Pace</p><h2>Pieces finished each working day</h2>
-    <div class="chart">${days.map(([d,v])=>`<div class="${d===T?'td':''}" title="${esc(fmtD(d))}: ${v}"><em>${v||''}</em><i style="height:${Math.round(v/mx*100)}%"></i></div>`).join('')}</div>
-    <div class="chartx">${days.map(([d])=>`<span>${+d.slice(8)}</span>`).join('')}</div></div>
-  ${lateL.length?`<div class="card" style="margin-top:18px;border-color:var(--red)"><p class="mono late" style="margin:0 0 6px">■ Needs attention</p><h2>Late tasks</h2><ul class="feed">${lateL.map(t=>`<li>${logo(t.client)}<span><b class="tt" data-open="${esc(t.id)}">${esc(t.title)}</b> <span class="mut">· ${esc(members[t.who]?.name||'Unassigned')} · ${esc(fmtD(t.due))}</span></span></li>`).join('')}</ul></div>`:''}
-  <p class="mono mut" style="margin:28px 0 10px">■ Clients</p>
-  <div class="clients">${cids.map(c=>{const CL=L.filter(t=>t.client===c),cs=sum(CL);const cats=CATS.filter(k=>CL.some(t=>t.cat===k.k));
-    const op=CL.filter(t=>t.status!=='done').length,lt=CL.filter(isLate).length;
-    return `<article class="cc link" data-client="${esc(c)}" tabindex="0" role="button" aria-label="Open ${esc(clientName(c))}"><header>${logo(c,'l')}<b>${esc(clientName(c))}<small class="ccsub">${CL.length?`${cats.length} work type${cats.length==1?'':'s'} · ${op} open${lt?` · <span class="late">${lt} late</span>`:''}`:'No tasks this month'}</small></b><span class="px">${CL.length?cs.p+'%':'–'}</span><span class="chev" aria-hidden="true">${svgI('next')}</span></header><div class="bar ccmini"><i style="width:${cs.p}%"></i></div>
-    ${cats.map(k=>{const p=sum(CL.filter(t=>t.cat===k.k)).p;return `<div class="catrow" data-cc="${k.k}"><span>${esc(k.n)}</span><div class="bar"><i style="width:${p}%"></i></div><span class="num">${p}%</span></div>`}).join('')||'<span class="mut" style="font-size:14px">No tasks this month</span>'}</article>`}).join('')}</div>
-  <div style="margin-top:20px"><button id="csv">Download ${esc(mLabel(month))} report (CSV)</button></div>`;
+  <div style="margin-top:18px"><button id="csv">Download ${esc(mLabel(month))} report (CSV)</button></div>`;
 }
 
 function clientView(){
@@ -800,7 +879,18 @@ function mine(){
   const all=tasks.filter(t=>t.who===me),L=all.filter(t=>t.month===month),s=sum(L),open=all.filter(t=>t.status!=='done');
   const g=[['Late',open.filter(isLate)],['Today',open.filter(t=>t.due===T&&!isLate(t))],['This week',open.filter(t=>t.due>T&&t.due<=W)],['Later this month',open.filter(t=>t.due>W&&t.month===month)],['Done',L.filter(t=>t.status==='done')]];
   const nxt=open.filter(t=>!isLate(t)).sort(order)[0];
-  $('#v-mine').innerHTML=`<div class="hero" style="grid-template-columns:minmax(0,1fr) auto"><div><p class="mono" style="color:var(--lime);margin:0 0 8px">■ ${esc(meDoc.role||'Team')}</p><h2>Hi ${esc(meDoc.name.split(' ')[0])}, here is your ${esc(mLabel(month))}</h2><div style="color:var(--mute2)">${s.d} of ${s.t} pieces done · ${g[0][1].length} late · ${g[1][1].length} due today</div>${nxt?`<div style="margin-top:10px;color:#fff">Next up: <b>${esc(nxt.title)}</b> <span style="color:var(--lime)">${esc(fmtD(nxt.due))}, ${esc(t12(nxt.dueTime||closeOf(nxt.due)))}</span></div>`:''}<div class="bar" style="margin-top:14px;border-color:#2b2f1d;background:#1B1E10"><i style="width:${s.p}%"></i></div></div><strong class="px" style="font-size:clamp(64px,12vw,110px);color:var(--lime);position:relative;z-index:1">${s.p}%</strong></div>
+  const dueT=all.filter(t=>t.due===T),dd=dueT.filter(t=>t.status==='done').length,D=L.filter(t=>t.status==='done'),ont=D.filter(t=>t.doneAt&&dueAt(t)&&t.doneAt<=dueAt(t)).length,op=D.length?pct(ont,D.length):100,ma=todayAtt(me),wb=weekBars(me),unr=Object.keys(rooms).filter(unread).length;
+  $('#v-mine').innerHTML=`${headH('Hi '+meDoc.name.split(' ')[0])}
+  <div class="sh">
+   <div class="shc big">${shh('My '+mLabel(month))}<div class="rwrap">${rings([{p:s.p,c:RC.a},{p:dueT.length?pct(dd,dueT.length):0,c:RC.b},{p:op,c:RC.c}])}
+     <ul class="leg"><li><i style="background:${RC.a}"></i><span>This month</span><b>${s.d}<small>/${s.t} pieces</small></b></li><li><i style="background:${RC.b}"></i><span>Due today</span><b>${dd}<small>/${dueT.length} done</small></b></li><li><i style="background:${RC.c}"></i><span>On time</span><b>${op}<small>%</small></b></li></ul></div>
+     ${nxt?`<p class="sub" style="margin-top:12px">Next up: <b>${esc(nxt.title)}</b> · ${esc(fmtD(nxt.due))}, ${esc(t12(nxt.dueTime||closeOf(nxt.due)))}</p>`:''}</div>
+   <div class="shc"> ${shh('Late')}<div class="stat ${g[0][1].length?'bad':''}">${g[0][1].length}<small>tasks</small></div><p class="sub">${g[0][1].length?'Finish these first':'All on time'}</p></div>
+   <div class="shc">${shh('Today')}<div class="stat">${g[1][1].length}<small>to do</small></div><p class="sub">${g[2][1].length} more this week</p></div>
+   <button class="shc" data-go="att">${shh('Check-in',1)}<div class="stat" style="font-size:26px">${ma?t12(new Date(ma.in||ma.last).toTimeString().slice(0,5)):'Not yet'}</div><p class="sub">${ma?(ma.out&&ma.out>=ma.last-1000?'Checked out':'You are in'):'Tap to check in'}</p></button>
+   <button class="shc" data-go="chat">${shh('Chat',1)}<div class="stat ${unr?'hot':''}">${unr}<small>unread</small></div><p class="sub">Team and direct</p></button>
+   <div class="shc wide">${shh('This week')}<div class="stat">${wb.tot}<small>pieces you finished</small></div>${wb.html}</div>
+  </div>
   ${g.map(([name,list],i)=>list.length?`<div class="grp"><span class="${i===0?'late':''}">${esc(name)} <span class="mono mut">${list.length}</span></span></div><ul class="tasks">${list.sort(order).map(item).join('')}</ul>`:'').join('')||`<p class="mut" style="font-size:18px;margin-top:20px">No tasks assigned to you yet.</p>`}`;
 }
 
@@ -997,7 +1087,7 @@ document.addEventListener('click',async e=>{
   const cct=e.target.closest('[data-ccat]');if(cct){ccat=cct.dataset.ccat;history.replaceState({bz:1,tab,curC,ccat},'');render();setTimeout(()=>$('#ctl')?.scrollIntoView({behavior:'smooth',block:'start'}),30);return}
   if(e.target.closest('[data-back]')){if(history.state?.bz&&history.length>1&&history.state.tab==='client')history.back();else{tab=admin()?'dash':'mine';render()}return}
   const af=e.target.closest('[data-addfor]');if(af){preC=af.dataset.addfor;preK=ccat;editing='';tab='manage';history.pushState({bz:1,tab,curC,ccat},'');render();scrollTo({top:0,behavior:'smooth'});return}
-  const go=e.target.closest('[data-go]');if(go){let t=go.dataset.go;if(t==='home')t=admin()?'dash':'mine';if(t==='dash-parcels'){tab='dash';render();setTimeout(()=>{const c=[...document.querySelectorAll('#v-dash .card')].find(x=>x.textContent.includes('Parcels sent'));c&&c.scrollIntoView({behavior:'smooth',block:'center'})},50);return}
+  const go=e.target.closest('[data-go]');if(go){let t=go.dataset.go;if(go.dataset.flt!==undefined){flt={q:'',c:'',w:'',k:'',s:go.dataset.flt}}if(t==='home')t=admin()?'dash':'mine';if(t==='dash-parcels'){tab='dash';render();setTimeout(()=>{const c=[...document.querySelectorAll('#v-dash .card')].find(x=>x.textContent.includes('Parcels sent'));c&&c.scrollIntoView({behavior:'smooth',block:'center'})},50);return}
     if(t==='chat')chatOpen=innerWidth>700;if(t!=='manage'){preC='';preK=''}const nav=t!==tab;tab=t;ls('bz_tab',tab);delArm='';if(nav)history.pushState({bz:1,tab,curC,ccat},'');render();scrollTo({top:0,behavior:'smooth'});return}
   if(e.target.closest('#signout2')){signOut(auth);return}
   const dm=e.target.closest('[data-dm]');if(dm){if(dm.dataset.dm===me){tab='att';render()}else openRoom(dmId(me,dm.dataset.dm));return}
