@@ -578,7 +578,9 @@ input,textarea{caret-color:var(--ink)}
 .form label{font-size:13px;color:var(--mute);display:grid;gap:5px;font-weight:500}
 .form .wide{grid-column:span 2}.form .full{grid-column:1/-1}
 .lrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.lrow>div{flex:1}
+.lrow>div{flex:1 1 220px;min-width:0}
+.lrow>button{flex:none}
+@media(max-width:520px){.lrow>div{flex-basis:100%}.lrow>button{flex:1 1 0;min-height:44px}}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:999px;padding:12px 20px;z-index:60;max-width:92vw;border:1.5px solid var(--lime);animation:up .5s var(--ease)}
 .sheet{position:fixed;inset:0;z-index:45;background:#090b03aa;display:flex;justify-content:flex-end}
 .sheet>div{background:var(--paper);width:min(560px,100%);height:100%;overflow:auto;padding:22px;animation:slide .6s var(--ease)}
