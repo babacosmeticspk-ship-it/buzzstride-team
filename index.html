@@ -345,7 +345,8 @@ function item(t){
   </div>
   <div class="acts">${can&&t.status==='todo'?'<button data-act="start">Start</button>':''}${a?`<button data-act="edit">Edit</button><button data-act="del">${armed?'Tap again to delete':'Delete'}</button>`:''}</div></li>`;
 }
-const order=(a,b)=>({doing:0,todo:1,done:2}[a.status]-{doing:0,todo:1,done:2}[b.status])||String(a.due||'9').localeCompare(String(b.due||'9'));
+const catIx=k=>{const i=CATS.findIndex(c=>c.k===k);return i<0?99:i};
+const order=(a,b)=>((a.status==='done')-(b.status==='done'))||String(a.due||'9').localeCompare(String(b.due||'9'))||(clients[a.client]?.order??99)-(clients[b.client]?.order??99)||catIx(a.cat)-catIx(b.cat)||String(a.title).localeCompare(String(b.title));
 
 function mine(){
   const L=inMonth().filter(t=>t.who===me),s=sum(L),V=L.filter(t=>showDone||t.status!=='done').sort(order);
