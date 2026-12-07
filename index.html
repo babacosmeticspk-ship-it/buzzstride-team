@@ -15,7 +15,7 @@
    ink #090B03, lime #D1FB01, paper #F3F5EA, line #E9ECDE, mute #A8AB9C / #64675A, deep #1B1E10 / #13150B
    type: Jersey 10 (pixel display), Epilogue (headings/body), Space Mono (small labels)
    motion: cubic-bezier(.16,1,.3,1), grain drift, tilted marquee band, pill buttons with lime arrow dot */
-:root{--ink:#090B03;--lime:#D1FB01;--paper:#F3F5EA;--line:#E9ECDE;--mute:#64675A;--mute2:#A8AB9C;--deep:#1B1E10;--deep2:#13150B;--red:#E5482A;--ease:cubic-bezier(.16,1,.3,1)}
+:root{--ink:#090B03;--lime:#D1FB01;--paper:#F3F5EA;--line:#E9ECDE;--mute:#64675A;--mute2:#A8AB9C;--deep:#1B1E10;--deep2:#13150B;--red:#E5482A;--red-t:#B3301A;--ease:cubic-bezier(.16,1,.3,1)}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Epilogue,system-ui,sans-serif;overflow-x:clip}
@@ -42,7 +42,7 @@ h2{font-size:24px;line-height:1.1;letter-spacing:-.03em;margin:0 0 14px;font-wei
 @keyframes up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
 .rv{animation:up .9s var(--ease) both}
 .rv:nth-child(2){animation-delay:.07s}.rv:nth-child(3){animation-delay:.14s}.rv:nth-child(4){animation-delay:.21s}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important;transition-property:opacity,color,background-color,border-color,box-shadow!important;transition-duration:.15s!important}}
 /* ===== Glass look ===== */
 body{background:#EEF1E3}
 body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:
@@ -103,16 +103,16 @@ main.wrap{perspective:1600px}
 .room{display:flex;gap:10px;align-items:center;text-align:left;border-radius:16px;padding:8px 10px;min-height:54px;background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.8);width:100%}
 .room[aria-pressed=true]{background:var(--ink);color:#fff}
 .room small{display:block;font-weight:400;font-size:12px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
-.room b.un{margin-left:auto;background:var(--lime);color:var(--ink);border-radius:99px;font-size:11px;padding:1px 7px}
+.room b.un{margin-left:auto;background:var(--lime);color:var(--ink);border-radius:99px;font-size:12px;padding:1px 7px}
 .thread{display:flex;flex-direction:column;min-height:62vh}
 .msgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:6px 2px 10px;max-height:60vh}
 .msg{max-width:78%;padding:8px 12px;border-radius:16px 16px 16px 4px;background:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.9);font-size:15px;align-self:flex-start;overflow-wrap:anywhere;white-space:pre-wrap}
 .msg.me{align-self:flex-end;background:var(--ink);color:#fff;border-radius:16px 16px 4px 16px;border-color:var(--ink)}
-.msg small{display:block;font-size:11px;opacity:.6;margin-top:2px}
+.msg small{display:block;font-size:12px;opacity:.6;margin-top:2px}
 .msg b{display:block;font-size:12px;margin-bottom:2px}
 .send{display:flex;gap:8px}.send textarea{flex:1;min-height:46px;resize:none}
 .att td.s{font-weight:700}.st{border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700;white-space:nowrap}
-.st.on{background:#D7F7DC}.st.in{background:#E6EAD2}.st.late{background:#FFE1D6;color:#9B2A10}.st.ab{background:#F2F2F2;color:#888}.st.out{background:#E8E2FF}.st.off{background:#F7F7F2;color:#999}
+.st.on{background:#D7F7DC}.st.in{background:#E6EAD2}.st.late{background:#FFE1D6;color:#9B2A10}.st.ab{background:#F2F2F2;color:#5E5E5E}.st.out{background:#E8E2FF}.st.off{background:#F7F7F2;color:#666}
 @media(max-width:700px){.chatwrap{grid-template-columns:1fr}.chatwrap.open .rooms{display:none}.chatwrap:not(.open) .thread{display:none}}
 
 
@@ -219,7 +219,7 @@ button:active{transition-duration:.08s}
  .card{padding:16px!important;border-radius:22px!important}
  .bnav{left:10px;right:10px;padding:6px 4px;border-radius:24px}
  .bnav button{width:auto!important;min-width:60px;height:52px!important;grid-template-rows:auto auto;gap:2px;align-content:center}
- .bnav button small{font-size:11px;font-weight:600;line-height:1;letter-spacing:.01em}
+ .bnav button small{font-size:12px;font-weight:600;line-height:1;letter-spacing:.01em}
  .bnav .mid{min-width:58px}
  .sheet{align-items:flex-end}
  .sheet>div{width:100%!important;height:92vh!important;border-radius:26px 26px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))!important;animation:sheetUp .45s var(--ease)!important}
@@ -235,7 +235,7 @@ button:active{transition-duration:.08s}
  .hero,.hero *,.cc,.cc *,.card,.task,.task *{transform:none!important;transform-style:flat!important}
  .hero::after{opacity:.35}
  .kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important}
- .kpi{padding:8px 6px!important;border-radius:14px}.kpi b{font-size:24px!important}.kpi span{font-size:11px}
+ .kpi{padding:8px 6px!important;border-radius:14px}.kpi b{font-size:24px!important}.kpi span{font-size:12px}
  .card .clients{grid-template-columns:1fr 1fr!important}
  .card .clients .cc{padding:12px!important}
  .card .clients .cc header b{font-size:14px}
@@ -260,7 +260,7 @@ button.shc:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .shh b{font-size:17px;font-weight:700}.shh svg{width:18px;height:18px;color:var(--mute)}
 .stat{font-family:Epilogue,sans-serif;font-weight:800;font-size:38px;line-height:1;letter-spacing:-.02em}
 .stat small{font-size:14px;font-weight:600;color:var(--mute);margin-left:5px;letter-spacing:0}
-.stat.bad{color:var(--red)}.stat.hot{color:#4C7DFF}
+.stat.bad{color:var(--red-t)}.stat.hot{color:#4C7DFF}
 .sub{margin:8px 0 0;color:var(--mute);font-size:14px}.sub.one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rwrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
 .rings{width:150px;height:150px}
@@ -269,7 +269,7 @@ button.shc:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .leg i{width:10px;height:10px;border-radius:50%}.leg span{font-size:13px;color:var(--mute)}
 .leg b{grid-column:2;font-family:Epilogue,sans-serif;font-size:24px;font-weight:800;line-height:1.05}
 .leg b small{font-size:13px;color:var(--mute);font-weight:600;margin-left:2px}
-.avs{display:flex;margin-top:12px}.avs span{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;background:#ECEEE4;color:var(--mute);border:2px solid #fff;margin-right:-6px}
+.avs{display:flex;margin-top:12px}.avs span{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:#ECEEE4;color:var(--mute);border:2px solid #fff;margin-right:-6px}
 .avs span.in{background:var(--lime);color:var(--ink)}
 .ctiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .ct{all:unset;box-sizing:border-box;cursor:pointer;display:grid;justify-items:center;text-align:center;gap:4px;padding:14px 8px 12px;border-radius:20px;background:#F6F7F1;transition:transform .2s var(--ease),background .2s;min-height:44px}
@@ -293,7 +293,7 @@ button.shc:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
  .rings{width:128px;height:128px}
  .stat{font-size:34px}
  .ctiles{grid-template-columns:1fr 1fr 1fr;gap:8px}
- .ct{padding:12px 4px 10px;border-radius:18px}.ct b{font-size:12px}.ct small{font-size:11px}
+ .ct{padding:12px 4px 10px;border-radius:18px}.ct b{font-size:12px}.ct small{font-size:12px}
  .ctl,.ctl .mr{width:56px;height:56px}.ctl .lg{width:38px;height:38px;border-radius:11px}
  .people,.hours{display:none!important}
 }
@@ -347,6 +347,20 @@ button.shc:hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 #fff,0 0 0 
 .task.done .chk{background:radial-gradient(120% 120% at 30% 15%,#3A3F2A,#141709 60%,#090B03)!important;color:var(--lime)!important}
 .task.done .chk .ci{display:none}.task.done .chk .cd{display:block;opacity:1!important}
 .task.doing .chk{outline:2.5px dashed rgba(9,11,3,.45);outline-offset:3px}
+
+/* ===== Audit fixes (Impeccable) ===== */
+.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px;padding:0 4px;border-radius:12px}
+.tscroll table{min-width:520px}
+.tscroll:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.tscroll th:first-child,.tscroll td:first-child{position:sticky;left:0;background:#fff;z-index:1}
+.task,.cm,.note{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:linear-gradient(180deg,#fff,#FBFCF8)!important}
+.task.done{background:#F7F8F2!important}
+.go::after{content:""!important;background:var(--lime) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23090B03' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center/18px no-repeat!important}
+.login .go::after{background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23D1FB01' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center/18px no-repeat!important}
+::selection{background:var(--lime);color:var(--ink)}
+html{scrollbar-color:#C9CEB6 transparent}
+input,textarea{caret-color:var(--ink)}
+@media(pointer:coarse){.acts button,.cnt button,.task .chk{min-height:44px;min-width:44px}.clink{min-height:32px}}
 @keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
 </style>
 </head>
@@ -393,7 +407,7 @@ button.shc:hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 #fff,0 0 0 
   </div>
   <div class="panel">
     <form id="loginForm" autocomplete="on">
-      <p class="mono" style="color:var(--lime);margin:0" id="lMode">■ Sign in</p>
+      
       <h2 style="font-size:30px;color:#fff;margin:0" id="lTitle">Welcome back</h2>
       <p style="margin:0 0 6px;color:var(--mute2)" id="lSub">Use the username Hamza gave you.</p>
       <label>Username<input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="30"></label>
@@ -416,7 +430,7 @@ button.shc:hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 #fff,0 0 0 
 .top button{border-color:#2b2f1d;color:#fff;min-height:42px}
 .top button:hover{background:var(--lime);color:var(--ink)}
 .bell{position:relative;width:44px;padding:0}
-.bell b{position:absolute;top:-4px;right:-4px;background:var(--lime);color:var(--ink);border-radius:99px;font-size:11px;min-width:19px;height:19px;display:grid;place-items:center;padding:0 4px}
+.bell b{position:absolute;top:-4px;right:-4px;background:var(--lime);color:var(--ink);border-radius:99px;font-size:12px;min-width:19px;height:19px;display:grid;place-items:center;padding:0 4px}
 .band{background:var(--lime);border-block:1.5px solid var(--ink);transform:rotate(-1.2deg);margin:14px -10px 6px;overflow:hidden;white-space:nowrap}
 .band div{display:inline-flex;gap:28px;padding:8px 0;animation:mq 26s linear infinite;font-weight:800;font-size:22px;letter-spacing:-.02em;text-transform:uppercase}
 .band span.o{color:transparent;-webkit-text-stroke:1.2px var(--ink)}
@@ -497,7 +511,7 @@ button.shc:hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 #fff,0 0 0 
 .chart i{display:block;width:100%;background:var(--lime);border:1.5px solid var(--ink);border-bottom:0;border-radius:6px 6px 0 0;min-height:2px;transition:height 1.2s var(--ease)}
 .chart div.td i{background:var(--ink)}
 .chart small{font-size:10px;color:var(--mute);line-height:1}
-.chart em{font-style:normal;font-size:11px;font-weight:700}
+.chart em{font-style:normal;font-size:12px;font-weight:700}
 .chartx{display:flex;gap:4px}.chartx span{flex:1;text-align:center;font-size:10px;color:var(--mute);min-width:0;overflow:hidden}
 @media(max-width:760px){.hero{grid-template-columns:1fr;justify-items:center;text-align:center}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}.chart em{display:none}}
 </style>
@@ -539,14 +553,14 @@ button.shc:hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 #fff,0 0 0 
 .chip{border-radius:99px;padding:2px 10px;font-size:12px;font-weight:600;color:var(--ink);background:var(--line);border:1px solid var(--ink);white-space:nowrap}
 .c-cre{background:var(--lime)}.c-ugc{background:#BFE7FF}.c-ai{background:#FFD8F0}.c-plan{background:#FFE6A8}.c-acc{background:#D9F5DD}.c-del{background:#E6DEFF}
 .when{font-weight:600;color:var(--ink);white-space:nowrap}
-.late{color:var(--red)!important;font-weight:700}
+.late{color:var(--red-t)!important;font-weight:700}
 .soon{color:#B86E00!important;font-weight:700}
 .cnt{display:flex;align-items:center;gap:8px;margin-top:10px}.cnt button{width:44px;padding:0}.cnt span{min-width:3.4em;text-align:center;font-size:26px}
 .cnt .mini{flex:1;height:10px;background:var(--paper);border:1px solid var(--ink);border-radius:9px;overflow:hidden}.cnt .mini i{display:block;height:100%;background:var(--lime);transition:width 1s var(--ease)}
 .acts{display:flex;flex-direction:column;gap:6px}.acts button{font-size:14px;min-height:40px}
 .grp{margin:24px 0 10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .grp>span{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
-.grp .mono{font-size:11px}
+.grp .mono{font-size:12px}
 .filters{display:grid;grid-template-columns:2fr repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
 .form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .form label{font-size:13px;color:var(--mute);display:grid;gap:5px;font-weight:500}
@@ -764,15 +778,15 @@ function attStatus(u,day){const a=att.find(x=>x.id===`${day}_${u}`),wd=OFFICE[dO
   return late?{k:'late',t:'Late'}:{k:'in',t:'On time'}}
 function attView(){const T=todayS(),a=admin(),ms=a?memberList():memberList().filter(m=>m.id===me),mine=todayAtt(me);
   const days=[];{const d=dObj(thisMonth+'-01');while(dStr(d)<=T){days.push(dStr(d));d.setDate(d.getDate()+1)}}const wds=days.filter(d=>OFFICE[dObj(d).getDay()]);
-  $('#v-att').innerHTML=`<div class="hero" style="grid-template-columns:minmax(0,1fr) auto"><div><p class="mono" style="color:var(--lime);margin:0 0 8px">■ ${esc(fmtD(T))}</p><h2>${mine?`You came in at ${esc(hm(mine.in))}`:'Not checked in yet'}</h2><div style="color:var(--mute2)">Opening the app checks you in. Office: ${OFFICE[new Date().getDay()]?esc(t12(OFFICE[new Date().getDay()][0])+' to '+t12(OFFICE[new Date().getDay()][1])):'closed today'}. After 9:15 AM counts as late.</div></div>
+  $('#v-att').innerHTML=`<div class="hero" style="grid-template-columns:minmax(0,1fr) auto"><div><h2>${mine?`You came in at ${esc(hm(mine.in))}`:'Not checked in yet'}</h2><div style="color:var(--mute2)">Opening the app checks you in. Office: ${OFFICE[new Date().getDay()]?esc(t12(OFFICE[new Date().getDay()][0])+' to '+t12(OFFICE[new Date().getDay()][1])):'closed today'}. After 9:15 AM counts as late.</div></div>
    <div style="display:grid;gap:8px;position:relative;z-index:1">${mine&&!(mine.out&&mine.out>=mine.last-1000)?'<button class="go" id="checkout" style="background:var(--lime);color:var(--ink)">Check out</button>':'<button class="go" id="checkin" style="background:var(--lime);color:var(--ink)">Check in</button>'}</div></div>
-  <div class="card" style="margin-top:18px"><p class="mono mut" style="margin:0 0 6px">■ Today</p><h2>${a?'Who is here':'My day'}</h2>
-   <table class="stack att"><thead><tr><th>Name</th><th>Status</th><th>Came in</th><th>Last seen</th><th>Left</th></tr></thead><tbody>
-   ${ms.map(m=>{const r=todayAtt(m.id),s=attStatus(m.id,T);return `<tr><td><b>${esc(m.name)}</b></td><td class="s"><span class="st ${s.k}">${esc(s.t)}</span></td><td>${r?esc(hm(r.in)):'–'}</td><td>${r?esc(ago(r.last)):'–'}</td><td>${r&&r.out?esc(hm(r.out)):'–'}</td></tr>`}).join('')}</tbody></table></div>
-  <div class="card" style="margin-top:18px"><p class="mono mut" style="margin:0 0 6px">■ ${esc(mLabel(thisMonth))}</p><h2>Month so far · ${wds.length} working days</h2>
-   <table class="stack att"><thead><tr><th>Name</th><th>Present</th><th>On time</th><th>Late</th><th>Absent</th><th>Avg. arrival</th></tr></thead><tbody>
+  <div class="card" style="margin-top:18px"><h2>${a?'Who is here':'My day'}</h2>
+   <div class="tscroll" role="region" aria-label="Attendance table" tabindex="0"><table class="stack att"><thead><tr><th>Name</th><th>Status</th><th>Came in</th><th>Last seen</th><th>Left</th></tr></thead><tbody>
+   ${ms.map(m=>{const r=todayAtt(m.id),s=attStatus(m.id,T);return `<tr><td><b>${esc(m.name)}</b></td><td class="s"><span class="st ${s.k}">${esc(s.t)}</span></td><td>${r?esc(hm(r.in)):'–'}</td><td>${r?esc(ago(r.last)):'–'}</td><td>${r&&r.out?esc(hm(r.out)):'–'}</td></tr>`}).join('')}</tbody></table></div></div>
+  <div class="card" style="margin-top:18px"><h2>Month so far · ${wds.length} working days</h2>
+   <div class="tscroll" role="region" aria-label="Attendance table" tabindex="0"><table class="stack att"><thead><tr><th>Name</th><th>Present</th><th>On time</th><th>Late</th><th>Absent</th><th>Avg. arrival</th></tr></thead><tbody>
    ${ms.map(m=>{let pr=0,lt=0,ab=0,sum=0;for(const d of wds){const s=attStatus(m.id,d);if(s.k==='ab')ab++;else if(s.k!=='off'){pr++;if(s.k==='late'||s.t.includes('late'))lt++;const r=att.find(x=>x.id===`${d}_${m.id}`);if(r){const x=new Date(r.in);sum+=x.getHours()*60+x.getMinutes()}}}
-     const av=pr?Math.round(sum/pr):0;return `<tr><td><b>${esc(m.name)}</b></td><td>${pr}</td><td>${pr-lt}</td><td>${lt?`<span class="late">${lt}</span>`:0}</td><td>${ab?`<span class="late">${ab}</span>`:0}</td><td>${pr?esc(t12(pad(Math.floor(av/60))+':'+pad(av%60))):'–'}</td></tr>`}).join('')}</tbody></table>
+     const av=pr?Math.round(sum/pr):0;return `<tr><td><b>${esc(m.name)}</b></td><td>${pr}</td><td>${pr-lt}</td><td>${lt?`<span class="late">${lt}</span>`:0}</td><td>${ab?`<span class="late">${ab}</span>`:0}</td><td>${pr?esc(t12(pad(Math.floor(av/60))+':'+pad(av%60))):'–'}</td></tr>`}).join('')}</tbody></table></div>
    <p class="mut" style="font-size:13px;margin-bottom:0">Attendance started on 7 Dec 2026, so days before that show as absent.</p></div>`}
 
 /* ---------- chat ---------- */
@@ -886,7 +900,7 @@ function clientView(){
   <div class="cbar"><button class="back" data-back aria-label="Back to clients">${svgI('back',2.4)}<span>Clients</span></button>${a?`<button class="go" data-addfor="${esc(c)}">${svgI('plus',2.4)}<span>Add task</span></button>`:''}</div>
   <div class="hero chero">
     <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#1B1E10" stroke-width="13"/><circle class="arc" cx="60" cy="60" r="52" fill="none" stroke="#D1FB01" stroke-width="13" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off}"/></svg><div><strong class="px">${s.p}%</strong><span class="mono">complete</span></div></div>
-    <div><div class="cname">${logo(c,'l')}<div><p class="mono" style="color:var(--lime);margin:0 0 4px">■ ${esc(mLabel(month))}</p><h2 style="margin:0">${esc(clientName(c))}</h2></div></div>
+    <div><div class="cname">${logo(c,'l')}<div><h2 style="margin:0">${esc(clientName(c))}</h2></div></div>
       <div style="color:var(--mute2);margin-top:10px">${L.length?`${s.d} of ${s.t} pieces done · ${cats.length} work type${cats.length==1?'':'s'}`:'No tasks for this client this month.'}</div>
       <div class="kpis"><div class="kpi"><b class="px">${L.length}</b><span>tasks</span></div><div class="kpi"><b class="px">${done}</b><span>done</span></div><div class="kpi"><b class="px">${open}</b><span>open</span></div><div class="kpi ${late?'bad':''}"><b class="px">${late}</b><span>late</span></div></div>
     </div>
@@ -909,7 +923,7 @@ addEventListener('popstate',e=>{const st=e.state;if(!$('#sheet').hidden)closeShe
 function parcelCard(){const T=todayS(),pc=[...new Set([...Object.values(recs).filter(r=>r.cat==='del').map(r=>r.client),...dispatches.map(d=>d.client)])];if(!pc.length&&!dispatches.length)return '';
   const tot=c=>dispatches.filter(d=>d.client===c).reduce((a,d)=>a+(+d.count||0),0),codT=c=>dispatches.filter(d=>d.client===c).reduce((a,d)=>a+(+d.cod||0),0);
   const last=[...dispatches].sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at).slice(0,8);
-  return `<div class="card" style="margin-top:18px"><p class="mono mut" style="margin:0 0 6px">■ Dispatch</p><h2>Parcels sent</h2>
+  return `<div class="card" style="margin-top:18px"><h2>Parcels sent</h2>
   <div class="clients" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))">${pc.map(c=>{const td=dispatches.find(d=>d.id===`${T}_${c}`);return `<div class="cc" style="gap:6px"><header>${logo(c,'')}<b>${esc(clientName(c))}</b></header>
    <div style="display:flex;justify-content:space-between;align-items:end"><div><span class="mono mut" style="font-size:10px">Today</span><div class="px" style="font-size:44px">${td?td.count:'–'}</div></div><div style="text-align:right"><span class="mono mut" style="font-size:10px">${esc(mLabel(month))}</span><div class="px" style="font-size:30px">${tot(c)}</div>${codT(c)?`<small class="mut">COD Rs ${codT(c).toLocaleString('en-PK')}</small>`:''}</div></div>
    ${td?`<small class="mut">by ${esc(members[td.by]?.name||td.by)} · ${esc(ago(td.at))}</small>`:`<small class="${new Date().getHours()>=16?'late':'mut'}">No report yet today</small>`}</div>`}).join('')}</div>
@@ -964,7 +978,7 @@ function manage(){
   const t=editing?tasks.find(x=>x.id===editing):null,cl=clientList(),ms=memberList();
   const dDue=t?.due||(month===thisMonth?workDay(todayS()):lastWorkDay(month));
   $('#v-manage').innerHTML=`
-  <div class="card"><p class="mono mut" style="margin:0 0 6px">■ ${t?'Edit':'New'}</p><h2>${t?'Edit task':'Add a task'}</h2>
+  <div class="card"><h2>${t?'Edit task':'Add a task'}</h2>
    <form id="tf" class="form">
     <label>Client<select name="client" required>${cl.map(c=>opt(c.id,c.name,t?.client||preC)).join('')}</select></label>
     <label>Type<select name="cat">${CATS.map(c=>opt(c.k,c.n,t?.cat||preK)).join('')}</select></label>
@@ -978,7 +992,7 @@ function manage(){
     <p class="mut full" style="margin:0;font-size:13px">Deadlines follow office hours: Mon–Thu and Sat until 4 PM, Fri until 1 PM. Sunday dates move to Saturday.</p>
     <div style="display:flex;gap:8px;align-items:end" class="full"><button class="go" type="submit">${t?'Save changes':'Add task'}</button>${t?'<button type="button" id="cancel">Cancel</button>':''}</div>
    </form></div>
-  <div class="card" style="margin-top:18px"><p class="mono mut" style="margin:0 0 6px">■ Every day or every week</p><h2>Repeating tasks</h2>
+  <div class="card" style="margin-top:18px"><h2>Repeating tasks</h2>
    <p class="mut" style="margin-top:-6px">For daily work like packing and dispatching parcels. A fresh copy appears each working day (or on the chosen weekday) at 9 AM.</p>
    ${Object.entries(recs).map(([id,r])=>`<div class="lrow">${logo(r.client)}<div><b>${esc(r.title)}</b><div class="mut" style="font-size:13px">${esc(members[r.who]?.name||r.who)} · ${r.freq==='weekly'?'every '+esc(DAYN[+r.dow]):'every working day'} · by ${esc(t12(r.time||'16:00'))} · ${esc(r.target||1)} piece(s)</div></div><button data-rmr="${esc(id)}">${delArm==='r'+id?'Tap again':'Remove'}</button></div>`).join('')||'<p class="mut">None yet.</p>'}
    <form id="rf" class="form" style="margin-top:12px">
@@ -991,7 +1005,7 @@ function manage(){
     <label>Finish by<input name="time" type="time" min="09:00" max="16:00" step="900" value="13:00"></label>
     <div style="display:flex;align-items:end"><button class="go" type="submit">Add repeating task</button></div>
    </form></div>
-  <div class="card" style="margin-top:18px"><p class="mono mut" style="margin:0 0 6px">■ One click</p><h2>Create monthly plan</h2>
+  <div class="card" style="margin-top:18px"><h2>Create monthly plan</h2>
    <p class="mut" style="margin-top:-6px">Makes one task per client for each type below, due on the last working day of the month. Set pieces to 0 to skip a type. Tasks that already exist are left alone.</p>
    <div class="form">
     ${CATS.map(c=>`<label>${esc(c.n)}: pieces per client<input type="number" min="0" max="500" data-pn="${c.k}" value="${esc(plan[c.k]?.n??PLAN_DEF[c.k])}"></label><label class="wide">Assigned to<select data-pw="${c.k}">${ms.map(m=>opt(m.id,m.name,plan[c.k]?.who)).join('')}</select></label>`).join('')}
@@ -1004,8 +1018,8 @@ const invite=(id)=>{const m=members[id];return `Assalam o Alaikum ${m?.name||''}
 function team(){
   const ms=memberList(),cl=clientList();
   $('#v-team').innerHTML=`<div class="grid2" style="margin-top:0">
-  <div class="card"><p class="mono mut" style="margin:0 0 6px">■ People</p><h2>Team</h2>
-   ${ms.map(m=>`<div class="lrow"><div><b>${esc(m.name)}</b>${m.admin?' <span class="chip c-cre">Admin</span>':''}<div class="mut" style="font-size:14px">${esc(m.role||'Team member')}</div><div class="mono mut" style="font-size:11px;margin-top:2px">@${esc(m.id)} · ${m.uid?'signed up':'not signed up yet'}</div></div><button data-inv="${esc(m.id)}">Copy invite</button>${m.id!==me?`<button data-rmu="${esc(m.id)}">${delArm==='u'+m.id?'Tap again':'Remove'}</button>`:''}</div>`).join('')}
+  <div class="card"><h2>Team</h2>
+   ${ms.map(m=>`<div class="lrow"><div><b>${esc(m.name)}</b>${m.admin?' <span class="chip c-cre">Admin</span>':''}<div class="mut" style="font-size:14px">${esc(m.role||'Team member')}</div><div class="mono mut" style="font-size:12px;margin-top:2px">@${esc(m.id)} · ${m.uid?'signed up':'not signed up yet'}</div></div><button data-inv="${esc(m.id)}">Copy invite</button>${m.id!==me?`<button data-rmu="${esc(m.id)}">${delArm==='u'+m.id?'Tap again':'Remove'}</button>`:''}</div>`).join('')}
    <h2 style="margin-top:22px;font-size:19px">Add a member</h2>
    <form id="uf" class="form" style="grid-template-columns:1fr 1fr" autocomplete="off">
     <label>Full name<input name="name" id="ufName" required maxlength="40"></label>
@@ -1015,7 +1029,7 @@ function team(){
     <button class="go" type="submit" style="grid-column:1/-1;justify-self:start">Add member</button>
    </form>
    <p class="mut" style="font-size:14px">After adding, press “Copy invite” and send it on WhatsApp. The person chooses their own password. To reset someone's password, remove them and add them again with a new username (e.g. diya2).</p></div>
-  <div class="card"><p class="mono mut" style="margin:0 0 6px">■ Brands</p><h2>Clients</h2>
+  <div class="card"><h2>Clients</h2>
    ${cl.map(c=>`<div class="lrow">${logo(c.id,'')}<div><b>${esc(c.name)}</b></div><label class="mut" style="font-size:14px;cursor:pointer;text-decoration:underline">Change logo<input type="file" accept="image/*" data-logo="${esc(c.id)}" hidden></label><button data-rmc="${esc(c.id)}">${delArm==='c'+c.id?'Tap again':'Remove'}</button></div>`).join('')}
    <h2 style="margin-top:22px;font-size:19px">Add a client</h2>
    <form id="cf" class="form" style="grid-template-columns:1fr">
@@ -1027,7 +1041,7 @@ function team(){
 
 function guide(){
   $('#v-guide').innerHTML=`<div class="grid2" style="margin-top:0">
-  <div class="card guide"><p class="mono mut" style="margin:0 0 6px">■ For the team</p><h2>How to use the board</h2>
+  <div class="card guide"><h2>How to use the board</h2>
    <div class="ur">
    <h3>پہلی بار</h3><ol>
    <li>حمزہ صاحب آپ کو WhatsApp پر لنک اور آپ کا یوزر نیم بھیجیں گے۔</li>
@@ -1045,11 +1059,11 @@ function guide(){
    <li>صبح 9 بجے دن کا خلاصہ آتا ہے۔</li>
    <li>ڈیڈلائن سے ایک گھنٹہ پہلے یاد دہانی آتی ہے۔</li>
    <li>ڈیڈلائن گزر جائے تو آپ کو اور حمزہ صاحب کو اطلاع جاتی ہے۔</li></ol></div></div>
-  <div class="card guide"><p class="mono mut" style="margin:0 0 6px">■ Sound</p><h2>Buzzstride bell</h2>
+  <div class="card guide"><h2>Buzzstride bell</h2>
    <p class="mut" style="margin-top:-6px">The app rings its own bell for new tasks, comments and deadlines, and a short “done” sound when you finish a task.</p>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="go" id="sndTest">Play the bell</button><button id="sndDone">Play “done”</button><button id="sndTog">${soundOn()?'Sound is on · turn off':'Sound is off · turn on'}</button></div>
    <p class="mut" style="font-size:13px;margin-bottom:0">When the app is closed, the phone plays its normal notification sound.</p></div>
-  <div class="card guide"><p class="mono mut" style="margin:0 0 6px">■ Office hours</p><h2>When reminders come</h2>
+  <div class="card guide"><h2>When reminders come</h2>
    <ol><li>Monday to Thursday and Saturday: 9 AM to 4 PM.</li><li>Friday: 9 AM to 1 PM.</li><li>Sunday: off. No reminders, and no deadlines on Sunday.</li><li>If no time is set, a task is due at closing time on its due day.</li></ol>
    <h3>For Hamza (admin)</h3><ol>
    <li>New person: Team &amp; clients → Add member → Copy invite → send on WhatsApp.</li>
@@ -1096,7 +1110,7 @@ async function sendDispatch(){const t=tasks.find(x=>x.id===openTask);if(!t)retur
   catch(e){toast('Could not send. Check your internet.');if(b)b.disabled=false}}
 function drawSheet(){const t=tasks.find(x=>x.id===openTask);if(!t){closeSheet();return}const u=units(t),can=admin()||t.who===me;
   $('#sheetIn').innerHTML=`<button class="x" id="sx" aria-label="Close">Close</button>
-  <p class="mono mut" style="margin:6px 0 8px">■ ${esc(catName(t.cat))}</p>
+  
   <h2 style="font-size:26px">${t.priority==='high'?'<span class="chip" style="background:#FFD5CC">Urgent</span> ':''}${esc(t.title)}</h2>
   <div class="meta" style="font-size:14px">${logo(t.client)}<b>${esc(clientName(t.client))}</b><span>· ${esc(members[t.who]?.name||'Unassigned')}</span>${whenTxt(t)}</div>
   ${t.note?`<div class="cm" style="margin-top:14px"><b>Brief</b><p>${linkify(t.note)}</p></div>`:''}
