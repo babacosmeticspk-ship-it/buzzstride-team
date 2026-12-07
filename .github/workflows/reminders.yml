@@ -1,0 +1,29 @@
+name: Reminders
+on:
+  schedule:
+    # Every 15 minutes, 9:00 to 16:45 Pakistan time (04:00–11:45 UTC), Monday to Saturday
+    - cron: '*/15 4-11 * * 1-6'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Run even outside office hours (test)'
+        default: '0'
+permissions:
+  contents: read
+  actions: write
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install firebase-admin@12 --no-save --no-package-lock
+      - run: node remind.mjs
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          FORCE: ${{ github.event.inputs.force }}
+      # Keeps the schedule alive: GitHub pauses scheduled jobs after 60 quiet days.
+      - uses: liskin/gh-workflow-keepalive@v1
