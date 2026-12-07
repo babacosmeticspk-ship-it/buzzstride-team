@@ -43,6 +43,46 @@ h2{font-size:24px;line-height:1.1;letter-spacing:-.03em;margin:0 0 14px;font-wei
 .rv{animation:up .9s var(--ease) both}
 .rv:nth-child(2){animation-delay:.07s}.rv:nth-child(3){animation-delay:.14s}.rv:nth-child(4){animation-delay:.21s}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* ===== Glass look ===== */
+body{background:#EEF1E3}
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:
+ radial-gradient(38% 32% at 12% 18%,#D1FB0180,transparent 70%),
+ radial-gradient(34% 30% at 88% 12%,#C9F2FF99,transparent 70%),
+ radial-gradient(40% 36% at 78% 82%,#E9FF8A88,transparent 70%),
+ radial-gradient(36% 34% at 18% 86%,#FFFFFFcc,transparent 70%);filter:blur(8px);animation:drift 26s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(3%,-2%) scale(1.06)}}
+.card,.cc,.task,.note,.lrow-card,.np,.cm{background:rgba(255,255,255,.58)!important;-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border:1px solid rgba(255,255,255,.75)!important;box-shadow:0 10px 30px rgba(9,11,3,.07),inset 0 1px 0 rgba(255,255,255,.8)}
+.card:hover,.cc:hover,.task:hover{border-color:rgba(9,11,3,.35)!important}
+.hero{background:linear-gradient(135deg,rgba(9,11,3,.92),rgba(27,30,16,.86))!important;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 20px 50px rgba(9,11,3,.25);border:1px solid rgba(209,251,1,.15)}
+.kpi{background:rgba(255,255,255,.04);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.top{background:rgba(9,11,3,.82)!important;-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4)}
+.tabs button{background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-color:rgba(255,255,255,.8)}
+input,select,textarea{background:rgba(255,255,255,.7)}
+.sheet>div{background:rgba(243,245,234,.86)!important;-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
+.task.done{background:rgba(250,251,244,.5)!important}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.card,.cc,.task,.note,.np,.cm{background:#fff!important}}
+/* people strip, chat, attendance */
+.people{display:flex;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none;padding:2px 0 10px}
+.av{position:relative;flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:var(--ink);background:rgba(255,255,255,.7);border:1.5px solid rgba(255,255,255,.9);box-shadow:0 4px 12px rgba(9,11,3,.08);cursor:pointer;padding:0;min-height:0}
+.av i{position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-radius:50%;background:#B8BCA8;border:2px solid #fff}
+.av.on i{background:#2FBF4A;box-shadow:0 0 0 3px #2fbf4a33}
+.av.away i{background:#F2B705}
+.chatwrap{display:grid;grid-template-columns:260px minmax(0,1fr);gap:14px;min-height:62vh}
+.rooms{display:grid;gap:6px;align-content:start}
+.room{display:flex;gap:10px;align-items:center;text-align:left;border-radius:16px;padding:8px 10px;min-height:54px;background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.8);width:100%}
+.room[aria-pressed=true]{background:var(--ink);color:#fff}
+.room small{display:block;font-weight:400;font-size:12px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.room b.un{margin-left:auto;background:var(--lime);color:var(--ink);border-radius:99px;font-size:11px;padding:1px 7px}
+.thread{display:flex;flex-direction:column;min-height:62vh}
+.msgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:6px 2px 10px;max-height:60vh}
+.msg{max-width:78%;padding:8px 12px;border-radius:16px 16px 16px 4px;background:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.9);font-size:15px;align-self:flex-start;overflow-wrap:anywhere;white-space:pre-wrap}
+.msg.me{align-self:flex-end;background:var(--ink);color:#fff;border-radius:16px 16px 4px 16px;border-color:var(--ink)}
+.msg small{display:block;font-size:11px;opacity:.6;margin-top:2px}
+.msg b{display:block;font-size:12px;margin-bottom:2px}
+.send{display:flex;gap:8px}.send textarea{flex:1;min-height:46px;resize:none}
+.att td.s{font-weight:700}.st{border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+.st.on{background:#D7F7DC}.st.in{background:#E6EAD2}.st.late{background:#FFE1D6;color:#9B2A10}.st.ab{background:#F2F2F2;color:#888}.st.out{background:#E8E2FF}.st.off{background:#F7F7F2;color:#999}
+@media(max-width:700px){.chatwrap{grid-template-columns:1fr}.chatwrap.open .rooms{display:none}.chatwrap:not(.open) .thread{display:none}}
 </style>
 </head>
 <body>
@@ -139,8 +179,11 @@ h2{font-size:24px;line-height:1.1;letter-spacing:-.03em;margin:0 0 14px;font-wei
     <button data-tab="all">All tasks</button>
     <button data-tab="manage">Tasks &amp; plan</button>
     <button data-tab="team">Team &amp; clients</button>
+    <button data-tab="chat">Chat <b id="chatN" class="chip" style="background:var(--lime);margin-left:4px" hidden></b></button>
+    <button data-tab="att">Attendance</button>
     <button data-tab="guide">Guide</button>
   </nav>
+  <div class="people" id="people"></div>
   <div class="hours" id="hours"></div>
   <div id="status" class="note" hidden></div>
   <div id="pushNote" class="note" hidden></div>
@@ -198,6 +241,8 @@ h2{font-size:24px;line-height:1.1;letter-spacing:-.03em;margin:0 0 14px;font-wei
   <section id="v-all" hidden></section>
   <section id="v-manage" hidden></section>
   <section id="v-team" hidden></section>
+  <section id="v-chat" hidden></section>
+  <section id="v-att" hidden></section>
   <section id="v-guide" hidden></section>
 </main>
 </div>
@@ -259,7 +304,7 @@ h2{font-size:24px;line-height:1.1;letter-spacing:-.03em;margin:0 0 14px;font-wei
 import {FB_CONFIG} from './config.js';
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,setPersistence,browserLocalPersistence} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import {getFirestore,collection,doc,onSnapshot,setDoc,updateDoc,deleteDoc,writeBatch,addDoc,query,where,increment} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import {getFirestore,collection,doc,onSnapshot,setDoc,updateDoc,deleteDoc,writeBatch,addDoc,query,where,increment,orderBy,limit} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 const app=initializeApp(FB_CONFIG),auth=getAuth(app),db=getFirestore(app);
 setPersistence(auth,browserLocalPersistence).catch(()=>{});
@@ -306,7 +351,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').then
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;$('#installBtn').hidden=false});
 $('#installBtn').addEventListener('click',async()=>{if(!installEv)return;installEv.prompt();await installEv.userChoice.catch(()=>{});installEv=null;$('#installBtn').hidden=true});
 
-let me='',meDoc=null,members={},clients={},tasks=[],recs={},plan={},notifs=[],acts=[],month=thisMonth,tab=ls('bz_tab')||'',busy=new Set(),editing='',flt={q:'',c:'',w:'',k:'',s:''},delArm='',unsubs=[],actUnsub=null,firstMode=false,claiming=false,openTask='',cmUnsub=null,comments=[],seenAt=Date.now(),recDone=false,dispatches=[],dspUnsub=null,dsp={};
+let me='',meDoc=null,members={},clients={},tasks=[],recs={},plan={},notifs=[],acts=[],month=thisMonth,tab=ls('bz_tab')||'',busy=new Set(),editing='',flt={q:'',c:'',w:'',k:'',s:''},delArm='',unsubs=[],actUnsub=null,firstMode=false,claiming=false,openTask='',cmUnsub=null,comments=[],seenAt=Date.now(),recDone=false,dispatches=[],dspUnsub=null,dsp={},att=[],attUnsub=null,rooms={},room=ls('bz_room')||'team',msgs=[],msgUnsub=null,reads={},chatOpen=false,firstMsgLoad=true;
 const admin=()=>!!meDoc?.admin;
 const memberList=()=>Object.entries(members).map(([id,u])=>({id,...u})).sort((a,b)=>(b.admin-a.admin)||(a.order??9)-(b.order??9)||a.name.localeCompare(b.name));
 const clientList=()=>Object.entries(clients).map(([id,c])=>({id,...c})).sort((a,b)=>(a.order??99)-(b.order??99)||a.name.localeCompare(b.name));
@@ -370,6 +415,11 @@ function start(user,retry=0){
   unsubs.push(onSnapshot(query(collection(db,'notifs'),where('to','==',me)),s=>{notifs=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.at-a.at);
     for(const n of notifs)if(!n.read&&n.at>seenAt){toast(n.text);chime();if(document.hidden)sysNotify('Buzzstride',n.text,'n-'+n.id)}seenAt=Math.max(seenAt,...notifs.map(n=>n.at),0);bell()},()=>{}));
   subActs();
+  attUnsub=onSnapshot(query(collection(db,'attendance'),where('month','==',thisMonth)),s=>{att=s.docs.map(d=>({id:d.id,...d.data()}));peopleStrip();if(tab==='att')render()},()=>{});unsubs.push(()=>attUnsub&&attUnsub());
+  unsubs.push(onSnapshot(doc(db,'chats','team'),s=>{rooms.team={id:'team',...(s.data()||{})};chatBadge()},()=>{}));
+  unsubs.push(onSnapshot(query(collection(db,'chats'),where('members','array-contains',me)),s=>{for(const d of s.docs)rooms[d.id]={id:d.id,...d.data()};chatBadge();if(tab==='chat')drawRooms()},()=>{}));
+  unsubs.push(onSnapshot(doc(db,'reads',me),s=>{reads=(s.data()||{}).rooms||{};chatBadge()},()=>{}));
+  setTimeout(beat,1500);
 }
 function subDsp(){if(dspUnsub)dspUnsub();dspUnsub=onSnapshot(query(collection(db,'dispatch'),where('month','==',month)),s=>{dispatches=s.docs.map(d=>({id:d.id,...d.data()}));if(tab==='dash')render();if(openTask)drawSheet()},()=>{});unsubs.push(()=>dspUnsub&&dspUnsub())}
 function subActs(){subDsp();if(actUnsub)actUnsub();actUnsub=onSnapshot(query(collection(db,'acts'),where('month','==',month)),s=>{acts=s.docs.map(d=>d.data());if(tab==='dash')render()},()=>{});unsubs.push(()=>actUnsub&&actUnsub())}
@@ -382,7 +432,7 @@ async function makeRecurring(){if(recDone||!admin()||!tasks.length&&!Object.keys
 /* in-app reminder while the app is open (works even without push) */
 setInterval(()=>{if(!meDoc)return;const now=Date.now();for(const t of tasks){if(t.who!==me||t.status==='done')continue;const at=dueAt(t);if(at===null)continue;const left=at-now,k='bzr_'+t.id+'_'+t.due+(t.dueTime||'');
   if(left>0&&left<=60*60e3&&!ls(k)){ls(k,'1');toast(`Due in ${dur(left)}: ${t.title}`);chime();sysNotify('Deadline in '+dur(left),`${t.title} · ${clientName(t.client)}`,'due-'+t.id)}}
-  hours();if(tab==='mine'||tab==='all')render()},60000);
+  hours();peopleStrip();if(tab==='mine'||tab==='all'||tab==='att')render();if(tab==='chat')drawRooms()},60000);
 
 /* ---------- push notifications ---------- */
 function pushPrompt(){const n=$('#pushNote');if(!meDoc||!('Notification' in window)){n.hidden=true;return}
@@ -403,6 +453,65 @@ async function enablePush(){
   }catch(e){toast('Could not turn on reminders. Install the app first, then try again.')}
 }
 
+/* ---------- presence + attendance ---------- */
+const hm=ms=>{const d=new Date(ms);let h=d.getHours();const ap=h>=12?'PM':'AM';h=h%12||12;return `${h}:${pad(d.getMinutes())} ${ap}`};
+const todayAtt=u=>att.find(a=>a.id===`${todayS()}_${u}`);
+function presence(u){const a=todayAtt(u);if(!a)return'off';if(a.out&&a.out>=a.last-1000)return'out';const ago=Date.now()-(a.last||0);return ago<3*60e3?'on':ago<20*60e3?'away':'off'}
+async function beat(){if(!meDoc||document.hidden)return;const T=todayS(),ref=doc(db,'attendance',`${T}_${me}`),now=Date.now(),mine=todayAtt(me);
+  try{if(!mine)await setDoc(ref,{u:me,date:T,month:T.slice(0,7),in:now,last:now,workday:!!OFFICE[new Date().getDay()]});else if(!mine.out||now-mine.out>60e3)await updateDoc(ref,{last:now,...(mine.out?{out:null}:{})})}catch(e){}}
+setInterval(beat,90e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)beat()});
+const initials=n=>String(n||'?').split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase();
+function peopleStrip(){const p=$('#people');if(!p||!meDoc)return;const ms=memberList();const on=ms.filter(m=>presence(m.id)==='on').length;
+  p.innerHTML=`<span class="mono mut" style="font-size:10px;flex:none">${on} online</span>`+ms.map(m=>{const st=presence(m.id);return `<button class="av ${st}" data-dm="${esc(m.id)}" title="${esc(m.name)} · ${st==='on'?'online':st==='away'?'away':st==='out'?'checked out':'offline'}">${esc(initials(m.name))}<i></i></button>`}).join('')}
+function attStatus(u,day){const a=att.find(x=>x.id===`${day}_${u}`),wd=OFFICE[dObj(day).getDay()];
+  if(!wd)return a?{k:'in',t:'Worked on day off'}:{k:'off',t:'Day off'};
+  if(!a){const past=day<todayS()||(day===todayS()&&new Date().getHours()>=10);return past?{k:'ab',t:'Absent'}:{k:'off',t:'Not in yet'}}
+  const d=new Date(a.in),late=d.getHours()*60+d.getMinutes()>9*60+15;
+  if(day===todayS()){const p=presence(u);if(p==='on')return{k:'on',t:late?'Online · came late':'Online'};if(p==='out')return{k:'out',t:'Checked out'}}
+  return late?{k:'late',t:'Late'}:{k:'in',t:'On time'}}
+function attView(){const T=todayS(),a=admin(),ms=a?memberList():memberList().filter(m=>m.id===me),mine=todayAtt(me);
+  const days=[];{const d=dObj(thisMonth+'-01');while(dStr(d)<=T){days.push(dStr(d));d.setDate(d.getDate()+1)}}const wds=days.filter(d=>OFFICE[dObj(d).getDay()]);
+  $('#v-att').innerHTML=`<div class="hero" style="grid-template-columns:minmax(0,1fr) auto"><div><p class="mono" style="color:var(--lime);margin:0 0 8px">■ ${esc(fmtD(T))}</p><h2>${mine?`You came in at ${esc(hm(mine.in))}`:'Not checked in yet'}</h2><div style="color:var(--mute2)">Opening the app checks you in. Office: ${OFFICE[new Date().getDay()]?esc(t12(OFFICE[new Date().getDay()][0])+' to '+t12(OFFICE[new Date().getDay()][1])):'closed today'}. After 9:15 AM counts as late.</div></div>
+   <div style="display:grid;gap:8px;position:relative;z-index:1">${mine&&!(mine.out&&mine.out>=mine.last-1000)?'<button class="go" id="checkout" style="background:var(--lime);color:var(--ink)">Check out</button>':'<button class="go" id="checkin" style="background:var(--lime);color:var(--ink)">Check in</button>'}</div></div>
+  <div class="card" style="margin-top:18px"><p class="mono mut" style="margin:0 0 6px">■ Today</p><h2>${a?'Who is here':'My day'}</h2>
+   <table class="stack att"><thead><tr><th>Name</th><th>Status</th><th>Came in</th><th>Last seen</th><th>Left</th></tr></thead><tbody>
+   ${ms.map(m=>{const r=todayAtt(m.id),s=attStatus(m.id,T);return `<tr><td><b>${esc(m.name)}</b></td><td class="s"><span class="st ${s.k}">${esc(s.t)}</span></td><td>${r?esc(hm(r.in)):'–'}</td><td>${r?esc(ago(r.last)):'–'}</td><td>${r&&r.out?esc(hm(r.out)):'–'}</td></tr>`}).join('')}</tbody></table></div>
+  <div class="card" style="margin-top:18px"><p class="mono mut" style="margin:0 0 6px">■ ${esc(mLabel(thisMonth))}</p><h2>Month so far · ${wds.length} working days</h2>
+   <table class="stack att"><thead><tr><th>Name</th><th>Present</th><th>On time</th><th>Late</th><th>Absent</th><th>Avg. arrival</th></tr></thead><tbody>
+   ${ms.map(m=>{let pr=0,lt=0,ab=0,sum=0;for(const d of wds){const s=attStatus(m.id,d);if(s.k==='ab')ab++;else if(s.k!=='off'){pr++;if(s.k==='late'||s.t.includes('late'))lt++;const r=att.find(x=>x.id===`${d}_${m.id}`);if(r){const x=new Date(r.in);sum+=x.getHours()*60+x.getMinutes()}}}
+     const av=pr?Math.round(sum/pr):0;return `<tr><td><b>${esc(m.name)}</b></td><td>${pr}</td><td>${pr-lt}</td><td>${lt?`<span class="late">${lt}</span>`:0}</td><td>${ab?`<span class="late">${ab}</span>`:0}</td><td>${pr?esc(t12(pad(Math.floor(av/60))+':'+pad(av%60))):'–'}</td></tr>`}).join('')}</tbody></table>
+   <p class="mut" style="font-size:13px;margin-bottom:0">Attendance started on 7 Dec 2026, so days before that show as absent.</p></div>`}
+
+/* ---------- chat ---------- */
+const dmId=(a,b)=>'dm~'+[a,b].sort().join('~');
+const roomName=id=>id==='team'?'Team chat':members[id.split('~').find(x=>x&&x!=='dm'&&x!==me)]?.name||'Chat';
+const unread=id=>{const r=rooms[id];return r?.last&&r.last.by!==me&&r.last.at>(reads[id]||0)};
+function chatBadge(){const n=Object.keys(rooms).filter(unread).length,b=$('#chatN');if(b){b.hidden=!n;b.textContent=n}
+  for(const r of Object.values(rooms)){if(r.last&&r.last.by!==me&&r.last.at>seenAt&&!(tab==='chat'&&room===r.id&&!document.hidden)){toast(`${members[r.last.by]?.name||r.last.by}: ${r.last.text.slice(0,70)}`);chime();if(document.hidden)sysNotify(roomName(r.id),`${members[r.last.by]?.name||''}: ${r.last.text.slice(0,90)}`,'chat-'+r.id)}}
+  seenAt=Math.max(seenAt,...Object.values(rooms).map(r=>r.last?.at||0));if(tab==='chat')drawRooms()}
+function openRoom(id){room=id;ls('bz_room',id);chatOpen=true;msgs=[];if(msgUnsub)msgUnsub();
+  msgUnsub=onSnapshot(query(collection(db,'chats',id,'msgs'),orderBy('at','desc'),limit(150)),s=>{msgs=s.docs.map(d=>({id:d.id,...d.data()})).reverse();drawThread();markRead()},()=>{});
+  if(tab!=='chat'){tab='chat';render()}else chat()}
+function markRead(){if(tab!=='chat'||document.hidden)return;const r=rooms[room];const at=Math.max(r?.last?.at||0,...msgs.map(m=>m.at||0));if(at>(reads[room]||0)){reads[room]=at;setDoc(doc(db,'reads',me),{rooms:{[room]:at}},{merge:true}).catch(()=>{});chatBadge()}}
+function drawRooms(){const el=$('#rooms');if(!el)return;const list=['team',...memberList().filter(m=>m.id!==me).map(m=>dmId(me,m.id))];
+  el.innerHTML=list.map(id=>{const r=rooms[id],other=id==='team'?null:id.split('~').find(x=>x&&x!=='dm'&&x!==me),st=other?presence(other):'';
+   return `<button class="room" data-room="${esc(id)}" aria-pressed="${id===room&&chatOpen}"><span class="av ${st}" style="width:34px;height:34px;pointer-events:none">${id==='team'?'#':esc(initials(members[other]?.name))}${other?'<i></i>':''}</span><span><b>${esc(roomName(id))}</b><small>${r?.last?esc((r.last.by===me?'You: ':'')+r.last.text):(other?(st==='on'?'Online now':'Say hello'):'Everyone')}</small></span>${unread(id)?'<b class="un">new</b>':''}</button>`}).join('')}
+function drawThread(){const el=$('#msgs');if(!el)return;const near=el.scrollHeight-el.scrollTop-el.clientHeight<120;
+  el.innerHTML=msgs.length?msgs.map(m=>`<div class="msg ${m.by===me?'me':''}">${room==='team'&&m.by!==me?`<b>${esc(members[m.by]?.name||m.by)}</b>`:''}${linkify(m.text)}<small>${esc(hm(m.at))}${dObj(todayS()).getTime()>m.at?' · '+esc(fmtD(dStr(new Date(m.at)))):''}</small></div>`).join(''):'<p class="mut" style="margin:auto;text-align:center">No messages yet. Say hello.</p>';
+  if(near||firstMsgLoad){el.scrollTop=el.scrollHeight;firstMsgLoad=false}}
+function chat(){const other=room==='team'?null:room.split('~').find(x=>x&&x!=='dm'&&x!==me);
+  $('#v-chat').innerHTML=`<div class="chatwrap ${chatOpen?'open':''}"><div class="card rooms" id="rooms" style="padding:10px"></div>
+  <div class="card thread"><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><button id="backRooms" style="min-height:36px">‹</button><b style="font-size:18px">${esc(roomName(room))}</b>${other?`<span class="mut" style="font-size:13px">· ${presence(other)==='on'?'online':presence(other)==='away'?'away':'offline'}</span>`:''}</div>
+   <div class="msgs" id="msgs"></div>
+   <form class="send" id="chatF"><textarea name="t" rows="1" maxlength="1500" placeholder="Write a message" required></textarea><button class="go" type="submit">Send</button></form></div></div>`;
+  drawRooms();firstMsgLoad=true;if(!msgUnsub)openRoomSilent();drawThread();markRead()}
+function openRoomSilent(){msgUnsub=onSnapshot(query(collection(db,'chats',room,'msgs'),orderBy('at','desc'),limit(150)),s=>{msgs=s.docs.map(d=>({id:d.id,...d.data()})).reverse();drawThread();markRead()},()=>{})}
+async function sendMsg(text){const at=Date.now(),other=room==='team'?null:room.split('~').find(x=>x&&x!=='dm'&&x!==me);
+  await addDoc(collection(db,'chats',room,'msgs'),{by:me,text,at});
+  await setDoc(doc(db,'chats',room),room==='team'?{team:true,last:{by:me,text:text.slice(0,200),at}}:{members:[me,other].sort(),last:{by:me,text:text.slice(0,200),at}},{merge:true});
+  const to=room==='team'?memberList().map(m=>m.id).filter(u=>u!==me):[other];
+  for(const u of to)if(presence(u)!=='on')notify(u,`${room==='team'?'Team chat · ':''}${meDoc.name}: ${text.slice(0,90)}`,'','chat')}
+
 /* ---------- views ---------- */
 function hours(){const h=$('#hours');if(!h)return;const s=officeNow();const d=new Date().getDay();
   h.innerHTML=`<span class="dot ${s.open?'on':''}"></span><span>${s.o?(s.open?`Office open · closes ${t12(s.o[1])}`:s.before?`Office opens ${t12(s.o[0])}`:'Office closed for today'):'Sunday · office closed'}</span><span class="mono" style="font-size:10px">Mon–Thu, Sat 9–4 · Fri 9–1 · Sun off</span>`}
@@ -415,10 +524,10 @@ function render(){
   if(!meDoc)return;const a=admin();
   if(!tab||(['dash','manage','team'].includes(tab)&&!a))tab=a?'dash':'mine';
   document.querySelectorAll('#tabs button').forEach(b=>{const k=b.dataset.tab;b.hidden=['dash','manage','team'].includes(k)&&!a;b.setAttribute('aria-pressed',k===tab)});
-  ['dash','mine','all','manage','team','guide'].forEach(k=>$('#v-'+k).hidden=k!==tab);
+  ['dash','mine','all','manage','team','chat','att','guide'].forEach(k=>$('#v-'+k).hidden=k!==tab);
   $('#signout').textContent=`${meDoc.name.split(' ')[0]} · Sign out`;
   months();hours();
-  const keep=document.activeElement?.id;({dash,mine,all,manage,team,guide})[tab]();
+  const keep=document.activeElement?.id;({dash,mine,all,manage,team,chat:()=>{if(!$('#chatF'))chat();else{drawRooms()}},att:attView,guide})[tab]();peopleStrip();
   if(keep&&tab==='all'&&keep==='fq'){const q=$('#fq');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
   const v=$('#v-'+tab);if(lastTab!==tab){v.querySelectorAll(':scope>*').forEach(x=>x.classList.add('rv'));lastTab=tab}
   if(openTask&&!$('#sheet').contains(document.activeElement))drawSheet();
@@ -599,7 +708,7 @@ function guide(){
    <li>Each month: Tasks &amp; plan → Create monthly plan (one click for all clients).</li>
    <li>Daily jobs like parcels: Tasks &amp; plan → Repeating tasks.</li>
    <li>Urgent work: add a task with priority “Urgent” and a time today.</li>
-   <li>Dashboard → Download report gives the whole month as a spreadsheet file.</li></ol></div></div>`;
+   <li>Dashboard → Download report gives the whole month as a spreadsheet file.</li><li>Attendance: opening the app checks a person in; the Attendance tab shows who came, when, and who is online now.</li><li>Chat: Team chat for everyone, or tap a person's circle at the top to message them.</li></ol></div></div>`;
 }
 
 /* ---------- task sheet with comments ---------- */
@@ -650,7 +759,7 @@ function drawSheet(){const t=tasks.find(x=>x.id===openTask);if(!t){closeSheet();
   ${comments.map(c=>`<div class="cm"><b>${esc(members[c.by]?.name||c.by)}</b> <small>${esc(ago(c.at))}</small><p>${linkify(c.text)}</p></div>`).join('')||'<p class="mut">No comments yet. Ask a question or share a link to your work.</p>'}
   <form id="cmf" style="display:grid;gap:8px;margin-top:10px"><textarea name="text" rows="3" maxlength="1000" required placeholder="Write a comment or paste a Drive / Canva link"></textarea><button class="go" type="submit" style="justify-self:start">Send</button></form>`}
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'||e.target.id==='sx')closeSheet()});
-addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();$('#np').hidden=true}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();$('#np').hidden=true}if(e.key==='Enter'&&!e.shiftKey&&e.target.closest&&e.target.closest('#chatF')){e.preventDefault();e.target.form.requestSubmit()}});
 
 /* ---------- actions ---------- */
 async function shrink(file){const url=URL.createObjectURL(file);try{const img=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=url});
@@ -668,7 +777,7 @@ async function taskAct(id,a){const t=tasks.find(x=>x.id===id);if(!t)return;const
   if(a==='start')write(id,{status:'doing'});
 }
 document.addEventListener('click',async e=>{
-  const tb=e.target.closest('#tabs button');if(tb){tab=tb.dataset.tab;ls('bz_tab',tab);delArm='';render();return}
+  const tb=e.target.closest('#tabs button');if(tb){tab=tb.dataset.tab;ls('bz_tab',tab);delArm='';if(tab==='chat')chatOpen=innerWidth>700;render();return}
   if(e.target.closest('#bellBtn')){const np=$('#np');np.hidden=!np.hidden;if(!np.hidden)drawNotifs();return}
   if(!e.target.closest('#np')&&!$('#np').hidden)$('#np').hidden=true;
   const nt=e.target.closest('[data-nt]');if(nt){updateDoc(doc(db,'notifs',nt.dataset.nt),{read:true}).catch(()=>{});$('#np').hidden=true;if(nt.dataset.tk&&tasks.some(t=>t.id===nt.dataset.tk))openSheet(nt.dataset.tk);return}
@@ -679,6 +788,11 @@ document.addEventListener('click',async e=>{
   if(e.target.id==='sndTog'){ls('bz_sound',soundOn()?'0':'1');guide();if(soundOn())setTimeout(()=>chime(),60);return}
   const op=e.target.closest('[data-open]');if(op){openSheet(op.dataset.open);return}
   if(e.target.id==='dspSend'){sendDispatch();return}
+  const dm=e.target.closest('[data-dm]');if(dm){if(dm.dataset.dm===me){tab='att';render()}else openRoom(dmId(me,dm.dataset.dm));return}
+  const rm=e.target.closest('[data-room]');if(rm){openRoom(rm.dataset.room);return}
+  if(e.target.id==='backRooms'){chatOpen=false;chat();return}
+  if(e.target.id==='checkout'){try{await updateDoc(doc(db,'attendance',`${todayS()}_${me}`),{out:Date.now(),last:Date.now()});toast('Checked out. See you tomorrow!')}catch(err){toast('Could not check out.')}return}
+  if(e.target.id==='checkin'){const r=todayAtt(me);if(r)await updateDoc(doc(db,'attendance',`${todayS()}_${me}`),{out:null,last:Date.now()}).catch(()=>{});else beat();toast('Checked in');return}
   const sa=e.target.closest('[data-sact]');if(sa){taskAct(openTask,sa.dataset.sact);return}
   const act=e.target.closest('[data-act]');
   if(act){const id=act.closest('.task').dataset.id,a=act.dataset.act;
@@ -706,6 +820,7 @@ document.addEventListener('click',async e=>{
     b.disabled=false;render()}
 });
 document.addEventListener('submit',async e=>{
+  if(e.target.id==='chatF'){e.preventDefault();const ta=e.target.t,txt=ta.value.trim();if(!txt)return;ta.value='';try{await sendMsg(txt)}catch(err){toast('Message not sent. Check your internet.');ta.value=txt}return}
   const f=e.target;if(!['tf','uf','cf','rf','cmf'].includes(f.id))return;e.preventDefault();const btn=f.querySelector('[type=submit]');btn.disabled=true;
   try{
     if(f.id==='tf'){const due=workDay(f.due.value||lastWorkDay(month));const close=closeOf(due);let time=f.dueTime.value||close;if(time>close)time=close;if(time<'09:00')time='09:00';

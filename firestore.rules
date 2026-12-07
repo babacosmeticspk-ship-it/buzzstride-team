@@ -63,6 +63,26 @@ service cloud.firestore {
       allow create, update: if member() && request.resource.data.by == uname();
       allow delete: if isAdmin();
     }
+    match /attendance/{id} {
+      allow read: if member();
+      allow create: if (member() && request.resource.data.u == uname()) || isAdmin();
+      allow update: if (member() && resource.data.u == uname() && request.resource.data.u == uname()) || isAdmin();
+      allow delete: if isAdmin();
+    }
+    match /chats/{room} {
+      allow get: if member() && (room == 'team' || uname() in resource.data.members);
+      allow list: if member() && uname() in resource.data.members;
+      allow create, update: if member() && (room == 'team' || (uname() in request.resource.data.members && request.resource.data.members.size() == 2));
+      allow delete: if isAdmin();
+      match /msgs/{m} {
+        allow read: if member() && (room == 'team' || room.split('~')[1] == uname() || room.split('~')[2] == uname());
+        allow create: if member() && (room == 'team' || room.split('~')[1] == uname() || room.split('~')[2] == uname()) && request.resource.data.by == uname();
+        allow delete: if isAdmin() || (member() && resource.data.by == uname());
+      }
+    }
+    match /reads/{u} {
+      allow read, write: if member() && uname() == u;
+    }
     match /tokens/{u} {
       allow read, write: if member() && uname() == u;
     }
