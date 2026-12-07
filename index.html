@@ -272,24 +272,27 @@ $('#loginForm').addEventListener('submit',async e=>{
   if(firstMode&&p!==f.password2.value){er.textContent='The two passwords do not match.';return}
   btn.disabled=true;
   try{
-    if(firstMode){const cr=await createUserWithEmailAndPassword(auth,u+DOMAIN,p);
-      try{await updateDoc(doc(db,'members',u),{uid:cr.user.uid})}catch(x){await cr.user.delete().catch(()=>{});throw{code:'no-member'}}}
+    if(firstMode){claiming=true;let cr;
+      try{cr=await createUserWithEmailAndPassword(auth,u+DOMAIN,p)}catch(x){claiming=false;throw x}
+      try{await updateDoc(doc(db,'members',u),{uid:cr.user.uid})}catch(x){claiming=false;await cr.user.delete().catch(()=>{});throw{code:'no-member'}}
+      claiming=false;start(cr.user)}
     else await signInWithEmailAndPassword(auth,u+DOMAIN,p);
     f.reset();
   }catch(err){const c=err.code||'';er.textContent=c==='no-member'?'This username is not on the team list. Ask Hamza.':c==='auth/email-already-in-use'?'This username already has a password. Sign in instead.':/invalid|wrong|not-found|credential/.test(c)?'Wrong username or password.':c==='auth/weak-password'?'Password must be at least 6 characters.':c==='auth/too-many-requests'?'Too many tries. Wait a minute and try again.':'Could not connect. Check your internet.'}
   btn.disabled=false});
 $('#signout').addEventListener('click',()=>signOut(auth));
 
-onAuthStateChanged(auth,user=>{
+let claiming=false;
+onAuthStateChanged(auth,user=>{if(claiming)return;if(!user){unsubs.forEach(u=>u());unsubs=[];setMode(false);show('loginView');return}start(user)});
+function start(user,retry=0){
   unsubs.forEach(u=>u());unsubs=[];members={};clients={};tasks=[];meDoc=null;
-  if(!user){setMode(false);show('loginView');return}
   me=user.email.split('@')[0];show('appView');status('Loading…');
-  const err=()=>status('Your login is not active. Ask Hamza to check the team list.');
+  const err=()=>{if(retry<2)setTimeout(()=>start(user,retry+1),1500);else status('Your login is not active. Ask Hamza to check the team list.')};
   unsubs.push(onSnapshot(collection(db,'members'),s=>{members={};s.forEach(d=>members[d.id]=d.data());meDoc=members[me]||null;status(meDoc?'':'Your login is not active. Ask Hamza.');render()},err));
   unsubs.push(onSnapshot(collection(db,'clients'),s=>{clients={};s.forEach(d=>clients[d.id]=d.data());render()},()=>{}));
   unsubs.push(onSnapshot(collection(db,'tasks'),s=>{tasks=s.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{}));
   unsubs.push(onSnapshot(doc(db,'config','plan'),s=>{plan=s.data()||{}},()=>{}));
-});
+}
 
 /* ---------- views ---------- */
 function months(){const s=new Set([thisMonth,month]);const[y,m]=thisMonth.split('-').map(Number);const n=new Date(y,m,1);s.add(`${n.getFullYear()}-${pad(n.getMonth()+1)}`);tasks.forEach(t=>t.month&&s.add(t.month));
