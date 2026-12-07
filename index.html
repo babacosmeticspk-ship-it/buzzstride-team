@@ -229,7 +229,8 @@ button:active{transition-duration:.08s}
 @media(max-width:760px){
  .top .wrap{flex-wrap:nowrap!important}
  .top .logo{margin-right:auto;min-width:0}
- #month{min-height:40px;font-size:14px;padding:0 28px 0 12px;max-width:150px}
+ #month{min-height:40px;font-size:13px;padding:0 26px 0 10px;max-width:none;width:auto;flex:none}
+ .top .logo b{font-size:17px}.top .logo img{width:34px;height:34px}
  .bell{flex:none;width:44px;height:44px}
  .hero,.hero *,.cc,.cc *,.card,.task,.task *{transform:none!important;transform-style:flat!important}
  .hero::after{opacity:.35}
@@ -268,8 +269,8 @@ button.shc:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .leg i{width:10px;height:10px;border-radius:50%}.leg span{font-size:13px;color:var(--mute)}
 .leg b{grid-column:2;font-family:Epilogue,sans-serif;font-size:24px;font-weight:800;line-height:1.05}
 .leg b small{font-size:13px;color:var(--mute);font-weight:600;margin-left:2px}
-.av{display:flex;margin-top:12px}.av span{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;background:#ECEEE4;color:var(--mute);border:2px solid #fff;margin-right:-6px}
-.av span.in{background:var(--lime);color:var(--ink)}
+.avs{display:flex;margin-top:12px}.avs span{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;background:#ECEEE4;color:var(--mute);border:2px solid #fff;margin-right:-6px}
+.avs span.in{background:var(--lime);color:var(--ink)}
 .ctiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .ct{all:unset;box-sizing:border-box;cursor:pointer;display:grid;justify-items:center;text-align:center;gap:4px;padding:14px 8px 12px;border-radius:20px;background:#F6F7F1;transition:transform .2s var(--ease),background .2s;min-height:44px}
 .ct:hover{background:#EEF2DF}.ct:active{transform:scale(.97)}.ct:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
@@ -804,7 +805,7 @@ function dash(){
       <li><i style="background:${RC.c}"></i><span>Present</span><b>${here}<small>/${ms.length} people</small></b></li></ul></div>
    </button>
    <button class="shc" data-go="all" data-flt="late">${shh('Late',1)}<div class="stat ${lateAll?'bad':''}">${lateAll}<small>tasks</small></div><p class="sub">${lateAll?'Need attention now':'Everything on time'}</p></button>
-   <button class="shc" data-go="att">${shh('Check-in',1)}<div class="stat">${here}<small>/${ms.length}</small></div><div class="av">${ms.slice(0,6).map(m=>`<span class="${todayAtt(m.id)?'in':''}" title="${esc(m.name)}">${esc(m.name.split(' ').map(x=>x[0]).join('').slice(0,2))}</span>`).join('')}</div></button>
+   <button class="shc" data-go="att">${shh('Check-in',1)}<div class="stat">${here}<small>/${ms.length}</small></div><div class="avs">${ms.slice(0,6).map(m=>`<span class="${todayAtt(m.id)?'in':''}" title="${esc(m.name)}">${esc(m.name.split(' ').map(x=>x[0]).join('').slice(0,2))}</span>`).join('')}</div></button>
    <button class="shc" data-go="dash-parcels">${shh('Parcels today',1)}<div class="stat">${pT}<small>sent</small></div><p class="sub">${pM} this month</p></button>
    <button class="shc" data-go="chat">${shh('Chat',1)}<div class="stat ${unr?'hot':''}">${unr}<small>unread</small></div><p class="sub one">${lastMsg?esc((members[lastMsg.by]?.name||'').split(' ')[0]+': '+(lastMsg.text||'')):'No messages yet'}</p></button>
    <div class="shc wide">${shh('Clients')}<div class="ctiles">${cids.map(c=>{const CL=L.filter(t=>t.client===c),cs=sum(CL),op=CL.filter(t=>t.status!=='done').length;
