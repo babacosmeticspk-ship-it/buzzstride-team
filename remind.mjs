@@ -55,6 +55,25 @@ if (office && !(await dg.get()).exists) {
   if (admins.length) { const late = open.filter(t => dueMs(t) < now); for (const a of admins) await push(a, 'Team summary', `${open.length} open tasks, ${late.length} late.`, 'digest-admin'); }
 }
 
+// 2b. Client deadlines, once a day: each client's nearest open deadline and how much of the month is done
+const cd = db.doc('meta/clientdl-' + today);
+if (office && !(await cd.get()).exists) {
+  await cd.set({ at: Date.now() });
+  const monthT = (await db.collection('tasks').where('month', '==', today.slice(0, 7)).get()).docs.map(d => d.data()).filter(t => t.cat !== 'del');
+  const pct = c => { const L = monthT.filter(t => t.client === c); let n = 0, g = 0; for (const t of L) { const tg = Math.max(1, Number(t.target) || 1); g += tg; n += t.status === 'done' ? tg : Math.min(tg, Number(t.doneN) || 0); } return g ? Math.round(n / g * 100) : 0; };
+  const soon = now + 3 * 86400e3;
+  const line = (c, list) => { const n = list.sort((a, b) => dueMs(a) - dueMs(b))[0], ms = dueMs(n); return `${clients[c] || c}: ${ms < now ? 'LATE' : 'due ' + n.due.slice(5)} · ${pct(c)}% done`; };
+  const byClient = list => { const g = {}; for (const t of list) (g[t.client] = g[t.client] || []).push(t); return g; };
+  const near = open.filter(t => t.cat !== 'del' && t.due && dueMs(t) <= soon);
+  const all = byClient(near);
+  if (Object.keys(all).length) for (const a of admins) await push(a, 'Client deadlines', Object.entries(all).map(([c, l]) => line(c, l)).join('\n'), 'client-dl');
+  for (const u of Object.keys(members)) {
+    if (members[u].admin) continue;
+    const mineC = byClient(near.filter(t => t.who === u));
+    if (Object.keys(mineC).length) await push(u, 'Client deadlines', Object.entries(mineC).map(([c, l]) => line(c, l) + ' · not complete yet').join('\n'), 'client-dl');
+  }
+}
+
 // 3. One hour before the deadline, and when it passes
 for (const t of open) {
   const ms = dueMs(t); if (!ms) continue; const left = ms - now, cn = clients[t.client] || t.client;
