@@ -673,6 +673,50 @@ body.hastick main.wrap{padding-bottom:70px}
  body.hastick main.wrap{padding-bottom:190px!important}}
 @media(prefers-reduced-motion:reduce){.tickt{animation:none}.tickv{overflow-x:auto}}
 </style>
+<style id="navcss">
+/* Navigation redesign: floating 3D dock (phone) and pill dock (computer), Buzzstride black + lime + light green */
+@media(max-width:760px){
+ .bnav{left:12px!important;right:12px!important;bottom:calc(12px + env(safe-area-inset-bottom))!important;height:70px;padding:0 7px!important;border-radius:28px!important;gap:4px;justify-content:space-between!important;
+  background:linear-gradient(180deg,rgba(40,45,28,.94),rgba(9,11,3,.96))!important;-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);
+  border:1px solid rgba(255,255,255,.07)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -2px 0 rgba(0,0,0,.55),0 24px 44px -16px rgba(9,11,3,.75),0 8px 18px -10px rgba(9,11,3,.55)!important}
+ .bnav button:not(.mid){flex:1 1 0;min-width:0!important;width:auto!important;height:54px!important;border-radius:20px!important;color:#9AA08A!important;gap:3px!important;
+  transition:background .28s cubic-bezier(.2,0,0,1),color .2s,transform .14s,box-shadow .28s}
+ .bnav button:not(.mid) svg{width:22px;height:22px;transition:transform .28s cubic-bezier(.175,.885,.32,1.275)}
+ .bnav button:not(.mid)[aria-pressed=true]{color:#090B03!important;background:linear-gradient(180deg,#F6FFB0 0%,#DDFE2E 45%,#BDE600 100%)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -2px 0 rgba(90,120,0,.35),0 8px 16px -8px rgba(209,251,1,.75)!important}
+ .bnav button:not(.mid)[aria-pressed=true] svg{transform:translateY(-1px) scale(1.06)}
+ .bnav button small{font-size:11px!important;font-weight:700!important;letter-spacing:.01em}
+ .bnav button:active{transform:scale(.93)}
+ .bnav .mid{flex:0 0 62px!important;width:62px!important;min-width:62px!important;height:62px!important;margin:-36px 2px 0!important;border-radius:50%!important;color:#090B03!important;
+  background:radial-gradient(circle at 34% 26%,#FDFFE0 0,#EAFF63 24%,#D1FB01 50%,#9CC400 100%)!important;
+  box-shadow:0 0 0 6px #F2F4EC,0 0 0 7px rgba(9,11,3,.07),0 16px 26px -8px rgba(110,150,0,.9),inset 0 -5px 9px rgba(60,80,0,.28),inset 0 3px 5px rgba(255,255,255,.8)!important;
+  transition:transform .2s cubic-bezier(.175,.885,.32,1.275)}
+ .bnav .mid svg{width:26px;height:26px}
+ .bnav .mid[aria-pressed=true]{transform:translateY(-2px)}
+ .bnav .mid:active{transform:scale(.92)}
+ .bnav b{top:-2px!important;right:-2px!important;min-width:18px!important;height:18px!important;font-size:10px!important;box-shadow:0 0 0 2px #090B03}
+ .bnav .mid b{box-shadow:0 0 0 2px #F2F4EC}
+ .tick{bottom:calc(122px + env(safe-area-inset-bottom))!important}
+ body.hastick main.wrap{padding-bottom:210px!important}
+}
+@media(min-width:761px){
+ .tabs{display:flex!important;flex-wrap:wrap;gap:2px!important;width:100%;box-sizing:border-box;margin:16px 0 12px;padding:6px!important;border-radius:22px;
+  background:linear-gradient(180deg,rgba(255,255,255,.88),rgba(255,255,255,.62));-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.95);
+  box-shadow:inset 0 1px 0 #fff,0 20px 40px -26px rgba(9,11,3,.5),0 3px 8px rgba(9,11,3,.05)}
+ .tabs button{display:inline-flex!important;align-items:center;gap:6px;background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important;box-shadow:none!important;border-radius:16px!important;padding:8px 10px 8px 9px!important;min-height:44px;font-size:14px!important;color:#4B4F40!important;font-weight:600!important;
+  transition:background .25s cubic-bezier(.2,0,0,1),color .2s,box-shadow .25s,transform .12s}
+ .tabs button[hidden]{display:none!important}
+ .tabs button svg{width:17px;height:17px;flex:none;opacity:.8}
+ .tabs button:hover{background:rgba(9,11,3,.05)!important;color:#090B03!important}
+ .tabs button:active{transform:scale(.96)}
+ .tabs button[aria-pressed=true]{color:#D1FB01!important;background:linear-gradient(180deg,#2C3220 0%,#090B03 100%)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -2px 0 rgba(0,0,0,.6),0 10px 18px -8px rgba(9,11,3,.6)!important}
+ .tabs button[aria-pressed=true] svg{opacity:1}
+ .tabs button:focus-visible{outline:3px solid #090B03;outline-offset:2px}
+}
+@media(prefers-reduced-motion:reduce){.bnav button,.bnav .mid,.tabs button,.bnav svg{transition:none!important}}
+</style>
 </head>
 <body>
 <div class="grain" aria-hidden="true"></div>
@@ -959,7 +1003,9 @@ const svgI=(k,sw=2)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
 function tileH(go,icon,title,sub,p,dark){const C=2*Math.PI*29,off=C*(1-(p||0)/100);return `<button class="tile" data-go="${go}"><div class="ico">${p!=null?`<svg class="rg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="none" stroke="#EEF2E2" stroke-width="4"/><circle cx="32" cy="32" r="29" fill="none" stroke="#090B03" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off}"/></svg>`:''}<span class="${dark?'dk':''}">${svgI(icon)}</span></div><b>${esc(title)}</b><small>${esc(sub)}</small></button>`}
 function tiles(){const mineT=tasks.filter(t=>t.who===me&&t.month===month),ms=sum(mineT),open=mineT.filter(t=>t.status!=='done').length,unr=Object.keys(rooms).filter(unread).length,on=memberList().filter(m=>presence(m.id)==='on').length,T=todayS(),pt=dispatches.filter(d=>d.date===T).reduce((a,d)=>a+(+d.count||0),0),myAtt=todayAtt(me);
   return `<div class="tiles">${tileH('mine','list','My tasks',`${open} open · ${ms.p}% done`,ms.p)}${tileH('chat','chat','Chat',unr?`${unr} new message${unr>1?'s':''}`:'Team and direct',null,true)}${tileH('att','cal','Attendance',myAtt?`In at ${hm(myAtt.in)} · ${on} online`:`${on} online now`,Math.round(on/Math.max(1,memberList().length)*100))}${admin()?tileH('dash-parcels','box','Parcels today',pt?`${pt} sent today`:'No report yet',null,true):tileH('all','team','All tasks','See the whole team',null,true)}</div>`}
-function bnav(){const b=$('#bnav');if(!b)return;const home=admin()?'dash':'mine',map={home:[home,'home','Home'],all:['all','list','Tasks'],chat:['chat','chat','Chat'],att:['att','cal','Check-in'],more:['more','more','More']};const unr=Object.keys(rooms).filter(unread).length;
+const TABI={dash:'ring',mine:'check',all:'list',manage:'plan',team:'team',chat:'chat',att:'cal',bill:'bill',days:'star',guide:'book'};
+function tabIcons(){document.querySelectorAll('#tabs button').forEach(x=>{if(x.dataset.ic)return;x.dataset.ic='1';x.insertAdjacentHTML('afterbegin',svgI(TABI[x.dataset.tab]||'list',2))})}
+function bnav(){tabIcons();const b=$('#bnav');if(!b)return;const home=admin()?'dash':'mine',map={home:[home,'home','Home'],all:['all','list','Tasks'],chat:['chat','chat','Chat'],att:['att','cal','Check-in'],more:['more','more','More']};const unr=Object.keys(rooms).filter(unread).length;
   b.querySelectorAll('button').forEach(x=>{const [t,ic,lb]=map[x.dataset.go];x.innerHTML=svgI(ic,x.classList.contains('mid')?2.4:2)+(x.classList.contains('mid')?'':`<small>${lb}</small>`)+(x.dataset.go==='chat'&&unr?`<b>${unr}</b>`:'');x.setAttribute('aria-pressed',tab===t||(x.dataset.go==='home'&&tab==='client')||(x.dataset.go==='more'&&['manage','team','guide','more','bill','days','profile'].includes(tab)))})}
 function more(){const a=admin(),it=[...(a?[['manage','plan','Tasks & plan','Add tasks, monthly plan, repeating jobs'],['team','team','Team & clients','People, invites, logos']]:[]),...(canBill()?[['bill','bill','Billing & invoices','Invoices and payment screenshots']]:[]),['days','star','Events & special days','Exhibitions, national and Islamic days'],['all','list','All tasks','Search and filter'],['guide','book','Guide','How the board works']];
   $('#v-more').innerHTML=`<button class="mprof" data-prof="">${avH(me,'m')}<span><b>${esc(meDoc.name)}</b><small>${esc(meDoc.title||meDoc.role||'')} · View profile</small></span>${svgI('next',2)}</button><div class="tiles">${it.map(([t,i,n,d],k)=>tileH(t,i,n,d,null,k%2==1)).join('')}<button class="tile" id="signout2"><div class="ico"><span class="dk">${svgI('out')}</span></div><b>Sign out</b><small>${esc(me)}</small></button></div>`}
