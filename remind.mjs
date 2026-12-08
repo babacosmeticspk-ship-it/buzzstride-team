@@ -87,6 +87,40 @@ if (office && mins >= hm(office[1]) - 30 && mins < hm(office[1])) {
   }
 }
 
+// 2d. Special days: Pakistan national, Islamic, global and sale days. Remind everyone 7 days, 3 days and 1 day before,
+// and list the whole month on the 1st, so posts are planned in time.
+{
+  const SD_FIXED = [[1,1,'New Year'],[2,5,'Kashmir Solidarity Day'],[2,14,"Valentine's Day"],[3,8,"International Women's Day"],[3,23,'Pakistan Day'],[4,7,'World Health Day'],[4,22,'Earth Day'],[5,1,'Labour Day'],[5,28,'Youm-e-Takbeer'],[6,5,'World Environment Day'],[8,14,'Independence Day'],[9,6,'Defence Day'],[9,11,'Quaid-e-Azam death anniversary'],[10,5,"World Teachers' Day"],[10,15,'Global Handwashing Day'],[11,9,'Iqbal Day'],[11,11,'11.11 Sale'],[12,12,'12.12 Sale'],[12,25,'Quaid-e-Azam Day & Christmas'],[12,31,"New Year's Eve"]];
+  const SD_HIJRI = [[1,1,'Islamic New Year'],[1,10,'Ashura'],[3,12,'Eid Milad-un-Nabi'],[7,27,'Shab-e-Meraj'],[8,15,'Shab-e-Barat'],[9,1,'Ramadan starts'],[9,27,'Laylat-ul-Qadr'],[10,1,'Eid-ul-Fitr'],[12,10,'Eid-ul-Adha']];
+  const hf = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { day: 'numeric', month: 'numeric', timeZone: 'UTC' });
+  const hp = d => { const p = {}; for (const q of hf.formatToParts(d)) p[q.type] = +q.value; return p; };
+  const custom = (await db.collection('sdays').get()).docs.map(d => d.data());
+  const nthSun = (y, mo, n) => { const d = new Date(Date.UTC(y, mo - 1, 1)); return 1 + ((7 - d.getUTCDay()) % 7) + 7 * (n - 1); };
+  const whiteFri = y => { const d = new Date(Date.UTC(y, 10, 1)); return 1 + ((4 - d.getUTCDay() + 7) % 7) + 21 + 1; };
+  const on = d => { const y = d.getUTCFullYear(), mo = d.getUTCMonth() + 1, dd = d.getUTCDate(), ds = `${y}-${pad(mo)}-${pad(dd)}`, out = [];
+    for (const [fm, fd, n] of SD_FIXED) if (fm === mo && fd === dd) out.push(n);
+    if (mo === 5 && dd === nthSun(y, 5, 2)) out.push("Mother's Day");
+    if (mo === 6 && dd === nthSun(y, 6, 3)) out.push("Father's Day");
+    if (mo === 11 && dd === whiteFri(y)) out.push('White Friday');
+    const h = hp(new Date(d.getTime() - 86400e3)), nx = hp(d);
+    for (const [hm2, hd, n] of SD_HIJRI) if (h.month === hm2 && h.day === hd) out.push(n + ' (expected)');
+    if (nx.month === 10 && nx.day === 1) out.push('Chand Raat (expected)');
+    for (const c of custom) if (c.yearly ? c.date.slice(5) === ds.slice(5) : c.date === ds) out.push(c.name);
+    return out; };
+  const base = new Date(Date.UTC(pk.getUTCFullYear(), pk.getUTCMonth(), pk.getUTCDate()));
+  const sr = db.doc('meta/sdays-' + today);
+  if (office && !(await sr.get()).exists) {
+    await sr.set({ at: Date.now() });
+    const msgs = [];
+    for (const k of [7, 3, 1]) { const d = new Date(base.getTime() + k * 86400e3); for (const n of on(d)) msgs.push(`${n} ${k === 1 ? 'is tomorrow' : `in ${k} days`} (${d.toUTCString().slice(0, 11)})`); }
+    if (pk.getUTCDate() === 1 || (pk.getUTCDate() === 2 && dow === 1)) {
+      const list = []; for (let i = 0; i < 31; i++) { const d = new Date(base.getTime() + i * 86400e3); if (d.getUTCMonth() !== base.getUTCMonth()) break; for (const n of on(d)) list.push(`${d.getUTCDate()} ${n}`); }
+      if (list.length) msgs.unshift('This month: ' + list.join(', '));
+    }
+    if (msgs.length) for (const u of Object.keys(members)) await push(u, 'Special days: plan the posts', msgs.join('\n'), 'sdays');
+  }
+}
+
 // 3. One hour before the deadline, and when it passes
 for (const t of open) {
   const ms = dueMs(t); if (!ms) continue; const left = ms - now, cn = clients[t.client] || t.client;

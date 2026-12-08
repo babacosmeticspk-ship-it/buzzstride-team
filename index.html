@@ -459,6 +459,55 @@ body.hastick .toast{bottom:62px}
 @media(max-width:560px){#lvF .formg{grid-template-columns:1fr}}
 .offl{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:80;background:#B42318;color:#fff;border-radius:99px;padding:8px 16px;font-size:14px;font-weight:600;max-width:calc(100% - 24px);text-align:center}
 .offl[hidden]{display:none}
+/* special days */
+#sdays{display:none}
+.sdstrip{display:flex;align-items:center;gap:8px;margin:6px 0 2px;min-width:0}
+.sdlab{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;font-size:12px!important;padding:5px 10px!important;min-height:30px;border-radius:99px!important;background:var(--ink)!important;color:var(--lime)!important;border:0!important;box-shadow:none!important}
+.sdlab svg{width:13px;height:13px}
+.sdsv{flex:1;min-width:0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 16px),transparent)}
+.sdst{display:inline-flex;gap:8px;white-space:nowrap;animation:tickm 40s linear infinite}
+.sdstrip:hover .sdst,.sdstrip:focus-within .sdst{animation-play-state:paused}
+.sdc{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;background:#fff;border:1px solid var(--line);font-size:13px}
+.sdc span{color:#6b6f5d}.sdc.near{background:#F4FFB8;border-color:#C5EE00}
+.sdc:focus-visible{outline:2px solid var(--ink)}
+.sdc.k-national b{color:#05603A}.sdc.k-islamic b{color:#065986}.sdc.k-sale b{color:#B42318}.sdc.k-brand b{color:#6941C6}
+.sdi{all:unset;cursor:pointer;box-sizing:border-box;display:flex;gap:10px;align-items:center;width:100%;padding:8px;border-radius:14px;background:rgba(255,255,255,.75);border:1px solid rgba(0,0,0,.05);margin-bottom:8px}
+.sdi:hover{background:#fff}.sdi:focus-visible{outline:2px solid var(--ink)}
+.sdi.near{background:#F4FFB8;border-color:#C5EE00}
+.sdd{flex:0 0 44px;width:44px;height:46px;border-radius:12px;background:var(--ink);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.sdd b{font-size:18px}.sdd small{font-size:10px;text-transform:uppercase;letter-spacing:.04em;margin-top:2px;color:var(--lime)}
+.k-national .sdd{background:#05603A}.k-islamic .sdd{background:#065986}.k-sale .sdd{background:#B42318}.k-brand .sdd{background:#6941C6}
+.k-national .sdd small,.k-islamic .sdd small,.k-sale .sdd small,.k-brand .sdd small{color:#fff;opacity:.85}
+.sdt{min-width:0;display:flex;flex-direction:column}
+.sdt b{font-size:14px;line-height:1.25;overflow-wrap:anywhere}.sdt small{font-size:12px;color:#6b6f5d}
+.sdmonths{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:14px}
+.sdlist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.sdlist li{display:flex;gap:10px;align-items:center;padding:8px;border-radius:14px;background:rgba(255,255,255,.7);min-width:0}
+.sdlist li.near{background:#F4FFB8}
+.sdlist li .sdt{flex:1}
+#sdF .formg{display:grid;grid-template-columns:2fr 1fr auto;gap:10px;align-items:end}
+#sdF label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600;min-width:0}
+#sdF .ck{flex-direction:row;align-items:center;gap:6px;min-height:44px}
+#sdF input[type=text],#sdF input[name=name],#sdF input[type=date]{width:100%;box-sizing:border-box}
+#sdF .ck input{width:20px!important;height:20px!important;min-height:0!important;flex:0 0 20px;margin:0;padding:0;accent-color:#090B03}
+@media(max-width:640px){#sdF .formg{grid-template-columns:1fr}}
+@media(min-width:761px){.tabs{flex-wrap:wrap;overflow:visible}}
+@media(min-width:1180px){
+ main.wrap{display:grid;grid-template-columns:minmax(0,1fr) 250px;column-gap:22px;align-items:start}
+ main.wrap>section{grid-column:1;min-width:0}
+ #sdays{display:block;grid-column:2;grid-row:1/span 30;position:sticky;top:78px;margin-top:18px;background:linear-gradient(170deg,#fff,#F6F8EC);border:1.5px solid var(--line);border-radius:22px;padding:14px 12px 10px;box-shadow:0 18px 40px -26px rgba(9,11,3,.45)}
+ .sdstrip{display:none!important}
+}
+.sdh{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.sdh b{display:inline-flex;align-items:center;gap:6px;font-size:16px}.sdh svg{width:16px;height:16px}
+.sdh button{font-size:12px!important;padding:4px 10px!important;min-height:30px}
+.sdp{margin:2px 0 10px;font-size:12px;color:#6b6f5d}
+.sdv{height:min(520px,calc(100vh - 230px));overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent,#000 14px,#000 calc(100% - 20px),transparent);mask-image:linear-gradient(180deg,transparent,#000 14px,#000 calc(100% - 20px),transparent)}
+.sdl{animation:sdup 60s linear infinite}
+.sdgap{height:6px}
+#sdays:hover .sdl,#sdays:focus-within .sdl{animation-play-state:paused}
+@keyframes sdup{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+@media(prefers-reduced-motion:reduce){.sdl,.sdst{animation:none}.sdv{overflow-y:auto}.sdsv{overflow-x:auto}}
 /* deadline ticker */
 .tick{position:fixed;z-index:25;left:0;right:0;bottom:0;display:flex;align-items:center;gap:10px;height:44px;padding:0 12px;background:rgba(9,11,3,.92);color:#fff;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid rgba(255,255,255,.1);font-size:14px}
 .tick[hidden]{display:none}
@@ -578,9 +627,11 @@ body.hastick main.wrap{padding-bottom:70px}
     <button data-tab="chat">Chat <b id="chatN" class="chip" style="background:var(--lime);margin-left:4px" hidden></b></button>
     <button data-tab="att">Attendance</button>
     <button data-tab="bill">Billing</button>
+    <button data-tab="days">Special days</button>
     <button data-tab="guide">Guide</button>
   </nav>
   <div class="people" id="people"></div>
+  <div class="sdstrip" id="sdaysS" role="region" aria-label="Special days coming up"></div>
   <div class="hours" id="hours"></div>
   <div id="status" class="note" hidden></div>
   <div id="pushNote" class="note" hidden></div>
@@ -644,6 +695,8 @@ body.hastick main.wrap{padding-bottom:70px}
   <section id="v-more" hidden></section>
   <section id="v-bill" hidden></section>
   <section id="v-client" hidden></section>
+  <section id="v-days" hidden></section>
+  <aside id="sdays" aria-label="Special days coming up"></aside>
 </main>
 <nav class="bnav" id="bnav" aria-label="Main">
   <button data-go="home" aria-label="Home"></button>
@@ -760,8 +813,8 @@ function tileH(go,icon,title,sub,p,dark){const C=2*Math.PI*29,off=C*(1-(p||0)/10
 function tiles(){const mineT=tasks.filter(t=>t.who===me&&t.month===month),ms=sum(mineT),open=mineT.filter(t=>t.status!=='done').length,unr=Object.keys(rooms).filter(unread).length,on=memberList().filter(m=>presence(m.id)==='on').length,T=todayS(),pt=dispatches.filter(d=>d.date===T).reduce((a,d)=>a+(+d.count||0),0),myAtt=todayAtt(me);
   return `<div class="tiles">${tileH('mine','list','My tasks',`${open} open · ${ms.p}% done`,ms.p)}${tileH('chat','chat','Chat',unr?`${unr} new message${unr>1?'s':''}`:'Team and direct',null,true)}${tileH('att','cal','Attendance',myAtt?`In at ${hm(myAtt.in)} · ${on} online`:`${on} online now`,Math.round(on/Math.max(1,memberList().length)*100))}${admin()?tileH('dash-parcels','box','Parcels today',pt?`${pt} sent today`:'No report yet',null,true):tileH('all','team','All tasks','See the whole team',null,true)}</div>`}
 function bnav(){const b=$('#bnav');if(!b)return;const home=admin()?'dash':'mine',map={home:[home,'home','Home'],all:['all','list','Tasks'],chat:['chat','chat','Chat'],att:['att','cal','Check-in'],more:['more','more','More']};const unr=Object.keys(rooms).filter(unread).length;
-  b.querySelectorAll('button').forEach(x=>{const [t,ic,lb]=map[x.dataset.go];x.innerHTML=svgI(ic,x.classList.contains('mid')?2.4:2)+(x.classList.contains('mid')?'':`<small>${lb}</small>`)+(x.dataset.go==='chat'&&unr?`<b>${unr}</b>`:'');x.setAttribute('aria-pressed',tab===t||(x.dataset.go==='home'&&tab==='client')||(x.dataset.go==='more'&&['manage','team','guide','more','bill'].includes(tab)))})}
-function more(){const a=admin(),it=[...(a?[['manage','plan','Tasks & plan','Add tasks, monthly plan, repeating jobs'],['team','team','Team & clients','People, invites, logos']]:[]),...(canBill()?[['bill','bill','Billing & invoices','Invoices and payment screenshots']]:[]),['all','list','All tasks','Search and filter'],['guide','book','Guide','How the board works']];
+  b.querySelectorAll('button').forEach(x=>{const [t,ic,lb]=map[x.dataset.go];x.innerHTML=svgI(ic,x.classList.contains('mid')?2.4:2)+(x.classList.contains('mid')?'':`<small>${lb}</small>`)+(x.dataset.go==='chat'&&unr?`<b>${unr}</b>`:'');x.setAttribute('aria-pressed',tab===t||(x.dataset.go==='home'&&tab==='client')||(x.dataset.go==='more'&&['manage','team','guide','more','bill','days'].includes(tab)))})}
+function more(){const a=admin(),it=[...(a?[['manage','plan','Tasks & plan','Add tasks, monthly plan, repeating jobs'],['team','team','Team & clients','People, invites, logos']]:[]),...(canBill()?[['bill','bill','Billing & invoices','Invoices and payment screenshots']]:[]),['days','star','Special days','National, Islamic and sale days'],['all','list','All tasks','Search and filter'],['guide','book','Guide','How the board works']];
   $('#v-more').innerHTML=`<div class="hello"><small>${esc(meDoc.name)} · ${esc(meDoc.role||'')}</small><h1>More</h1></div><div class="tiles">${it.map(([t,i,n,d],k)=>tileH(t,i,n,d,null,k%2==1)).join('')}<button class="tile" id="signout2"><div class="ico"><span class="dk">${svgI('out')}</span></div><b>Sign out</b><small>${esc(me)}</small></button></div>`}
 const hello=()=>{const h=new Date().getHours();return `<div class="hello"><small>${h<12?'Good morning':h<17?'Good afternoon':'Good evening'}, ${esc(meDoc.name.split(' ')[0])}</small><h1>${tab==='dash'?'Team overview':tab==='mine'?'Your work today':''}</h1></div>`};
 /* 3D tilt that follows the mouse (computers only) */
@@ -847,6 +900,7 @@ function start(user,retry=0){
   unsubs.push(onSnapshot(query(collection(db,'notifs'),where('to','==',me)),s=>{notifs=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.at-a.at);
     for(const n of notifs)if(!n.read&&n.at>seenAt){toast(n.text);chime();if(document.hidden)sysNotify('Buzzstride',n.text,'n-'+n.id)}seenAt=Math.max(seenAt,...notifs.map(n=>n.at),0);bell()},()=>{}));
   subActs();
+  unsubs.push(onSnapshot(collection(db,'sdays'),s=>{sdays=s.docs.map(d=>({id:d.id,...d.data()}));sdMemo={};const sd=$('#sdays');if(sd)sd.dataset.sig='';const st=$('#sdaysS');if(st)st.dataset.sig='';if(meDoc)sdRender();if(tab==='days')render()},()=>{}));
   unsubs.push(onSnapshot(query(collection(db,'leaves'),where('month','==',thisMonth)),s=>{leaves=s.docs.map(d=>({id:d.id,...d.data()}));if(tab==='att')render()},()=>{}));
   attUnsub=onSnapshot(query(collection(db,'attendance'),where('month','==',thisMonth)),s=>{att=s.docs.map(d=>({id:d.id,...d.data()}));peopleStrip();if(tab==='att')render()},()=>{});unsubs.push(()=>attUnsub&&attUnsub());
   unsubs.push(onSnapshot(doc(db,'chats','team'),s=>{rooms.team={id:'team',...(s.data()||{})};chatBadge()},()=>{}));
@@ -976,10 +1030,10 @@ function render(){
   if(!meDoc)return;const a=admin();
   if(!tab||(['dash','manage','team'].includes(tab)&&!a)||(tab==='bill'&&!canBill())||(tab==='client'&&!curC))tab=a?'dash':'mine';
   document.querySelectorAll('#tabs button').forEach(b=>{const k=b.dataset.tab;b.hidden=(['dash','manage','team'].includes(k)&&!a)||(k==='bill'&&!canBill());b.setAttribute('aria-pressed',k===tab||(k==='dash'&&tab==='client'))});
-  ['dash','mine','all','manage','team','chat','att','guide','more','client','bill'].forEach(k=>$('#v-'+k).hidden=k!==tab);bnav();if(!history.state?.bz)history.replaceState({bz:1,tab,curC,ccat},'');
+  ['dash','mine','all','manage','team','chat','att','guide','more','client','bill','days'].forEach(k=>$('#v-'+k).hidden=k!==tab);bnav();if(!history.state?.bz)history.replaceState({bz:1,tab,curC,ccat},'');
   $('#signout').textContent=`${meDoc.name.split(' ')[0]} · Sign out`;
   months();hours();
-  const keep=document.activeElement?.id;({dash,mine,all,manage,team,chat:()=>{if(!$('#chatF'))chat();else{drawRooms()}},att:attView,guide,more,client:clientView,bill:billView})[tab]();peopleStrip();ticker();
+  const keep=document.activeElement?.id;({dash,mine,all,manage,team,chat:()=>{if(!$('#chatF'))chat();else{drawRooms()}},att:attView,guide,more,client:clientView,bill:billView,days:daysView})[tab]();peopleStrip();ticker();sdRender();
   if(keep&&tab==='all'&&keep==='fq'){const q=$('#fq');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
   const v=$('#v-'+tab);if(lastTab!==tab||(tab==='client'&&v.dataset.c!==curC)){v.dataset.c=curC;v.querySelectorAll(':scope>*').forEach(x=>x.classList.add('rv'));lastTab=tab}
   if(openTask&&!$('#sheet').contains(document.activeElement))drawSheet();
@@ -1074,6 +1128,40 @@ function ticker(){const el=$('#tick');if(!el)return;if(!meDoc){el.hidden=true;re
   el.hidden=!items.length;document.body.classList.toggle('hastick',!!items.length);if(!items.length)return;
   const one=items.map(x=>`<button class="ti ${x.late?'late':''}" data-tick="${esc(x.c)}">${x.html}</button>`).join('<i class="sep"></i>');
   if(one===tickSig)return;tickSig=one;const t=$('#tickT');t.innerHTML=one+'<i class="sep"></i>'+one;t.style.animationDuration=Math.max(18,items.length*7)+'s'}
+/* ---------- special days (Pakistan national, Islamic, global and sale days) ---------- */
+const SD_FIXED=[[1,1,'New Year','global'],[2,5,'Kashmir Solidarity Day','national'],[2,14,"Valentine's Day",'global'],[3,8,"International Women's Day",'global'],[3,23,'Pakistan Day','national'],[4,7,'World Health Day','global'],[4,22,'Earth Day','global'],[5,1,'Labour Day','national'],[5,28,'Youm-e-Takbeer','national'],[6,5,'World Environment Day','global'],[8,14,'Independence Day','national'],[9,6,'Defence Day','national'],[9,11,'Quaid-e-Azam death anniversary','national'],[10,5,"World Teachers' Day",'global'],[10,15,'Global Handwashing Day','global'],[11,9,'Iqbal Day','national'],[11,11,'11.11 Sale','sale'],[12,12,'12.12 Sale','sale'],[12,25,'Quaid-e-Azam Day & Christmas','national'],[12,31,"New Year's Eve",'global']];
+const SD_HIJRI=[[1,1,'Islamic New Year'],[1,10,'Ashura'],[3,12,'Eid Milad-un-Nabi'],[7,27,'Shab-e-Meraj'],[8,15,'Shab-e-Barat'],[9,1,'Ramadan starts'],[9,27,'Laylat-ul-Qadr'],[10,1,'Eid-ul-Fitr'],[12,10,'Eid-ul-Adha']];
+const SD_KIND={national:'Pakistan',islamic:'Islamic',global:'Global',sale:'Sale',brand:'Our day'};
+let sdays=[],sdMemo={};
+const hijriF=(()=>{try{return new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric'})}catch(e){return null}})();
+function nthSun(y,m,n){const d=new Date(y,m-1,1);d.setDate(1+((7-d.getDay())%7)+7*(n-1));return d.getDate()}
+function whiteFri(y){const d=new Date(y,10,1);const th=1+((4-d.getDay()+7)%7)+21;return th+1}
+function daysOn(ds){if(sdMemo[ds])return sdMemo[ds];const d=dObj(ds),m=d.getMonth()+1,dd=d.getDate(),y=d.getFullYear(),out=[];
+  for(const [fm,fd,n,k] of SD_FIXED)if(fm===m&&fd===dd)out.push({n,k});
+  if(m===5&&dd===nthSun(y,5,2))out.push({n:"Mother's Day",k:'global'});
+  if(m===6&&dd===nthSun(y,6,3))out.push({n:"Father's Day",k:'global'});
+  if(m===11&&dd===whiteFri(y))out.push({n:'White Friday (Black Friday)',k:'sale'});
+  if(hijriF){const hp=x=>{const p={};for(const q of hijriF.formatToParts(x))p[q.type]=+q.value||q.value;return p};
+    // Pakistan usually sees the moon a day after Saudi Arabia, so look up the Umm al-Qura date of the day before
+    const prev=new Date(y,m-1,dd-1),h=hp(prev),nx=hp(d);
+    for(const [hm,hd,n] of SD_HIJRI)if(h.month===hm&&h.day===hd)out.push({n,k:'islamic',x:1});
+    if(nx.month===10&&nx.day===1)out.push({n:'Chand Raat',k:'islamic',x:1})}
+  for(const s of sdays){if(s.yearly?s.date.slice(5)===ds.slice(5):s.date===ds)out.push({n:s.name,k:'brand',id:s.id,note:s.note})}
+  return sdMemo[ds]=out}
+function upcoming(n,max){const out=[],d=dObj(todayS());for(let i=0;i<n&&out.length<max;i++){const ds=dStr(d);for(const x of daysOn(ds))out.push({...x,date:ds,in:i});d.setDate(d.getDate()+1)}return out}
+const inTxt=i=>i===0?'Today':i===1?'Tomorrow':`in ${i} days`;
+function sdItem(x){const d=dObj(x.date);return `<button class="sdi k-${x.k} ${x.in<=7?'near':''}" data-go="days"><span class="sdd"><b>${d.getDate()}</b><small>${d.toLocaleString('en-GB',{month:'short'})}</small></span><span class="sdt"><b>${esc(x.n)}</b><small>${esc(inTxt(x.in))} · ${esc(SD_KIND[x.k])}${x.x?' · expected':''}</small></span></button>`}
+function sdRender(){if(!meDoc)return;let L=upcoming(75,12);if(!L.length)L=upcoming(400,4);
+  const side=$('#sdays'),strip=$('#sdaysS');document.body.classList.add('hasdays');
+  if(side){const one=L.map(sdItem).join('');const sig=one;if(side.dataset.sig!==sig){side.dataset.sig=sig;side.innerHTML=`<div class="sdh"><b>${svgI('star',2.2)} Special days</b><button data-go="days">See all</button></div><p class="sdp">Plan the posts early.</p><div class="sdv"><div class="sdl" style="animation-duration:${Math.max(24,L.length*6)}s">${one}<div class="sdgap"></div>${one}</div></div>`}}
+  if(strip){const sig=L.map(x=>x.date+x.n).join();if(strip.dataset.sig!==sig){strip.dataset.sig=sig;const one=L.map(x=>`<button class="sdc k-${x.k} ${x.in<=7?'near':''}" data-go="days"><b>${esc(x.n)}</b> <span>${esc(fmtD(x.date))} · ${esc(inTxt(x.in))}</span></button>`).join('');strip.innerHTML=`<button class="sdlab" data-go="days">${svgI('star',2.2)} Special days</button><div class="sdsv"><div class="sdst" style="animation-duration:${Math.max(20,L.length*6)}s">${one}${one}</div></div>`}}}
+function daysView(){const a=admin(),d=dObj(todayS()),months=[];
+  for(let i=0;i<12;i++){const m=new Date(d.getFullYear(),d.getMonth()+i,1),key=`${m.getFullYear()}-${pad(m.getMonth()+1)}`,L=[];const e=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();
+    for(let k=1;k<=e;k++){const ds=`${key}-${pad(k)}`;if(ds<todayS())continue;for(const x of daysOn(ds))L.push({...x,date:ds,in:Math.round((dObj(ds)-dObj(todayS()))/864e5)})}months.push([m,L])}
+  $('#v-days').innerHTML=`${headH('Special days')}
+  <p class="mut" style="margin-top:-6px">Pakistan national days, Islamic days, global days and sale days for the next 12 months, so posts are planned in time. Islamic dates are expected dates and can move by a day with the moon sighting.</p>
+  ${a?`<form class="card" id="sdF" style="margin-top:14px"><h2>Add our own day</h2><p class="mut" style="margin-top:-6px">For example a client's launch, brand anniversary or a sale.</p><div class="formg"><label>Name<input name="name" required maxlength="80" autocomplete="off" placeholder="e.g. Baba Cosmetics anniversary"></label><label>Date<input name="date" type="date" required value="${todayS()}"></label><label class="ck"><input type="checkbox" name="yearly" checked> Every year</label></div><button class="go" type="submit" style="margin-top:12px">Add day</button></form>`:''}
+  <div class="sdmonths">${months.map(([m,L])=>`<div class="card"><h2>${esc(m.toLocaleString('en-GB',{month:'long',year:'numeric'}))}</h2>${L.length?`<ul class="sdlist">${L.map(x=>`<li class="k-${x.k} ${x.in<=7?'near':''}"><span class="sdd"><b>${dObj(x.date).getDate()}</b><small>${esc(dObj(x.date).toLocaleString('en-GB',{weekday:'short'}))}</small></span><span class="sdt"><b>${esc(x.n)}</b><small>${esc(inTxt(x.in))} · ${esc(SD_KIND[x.k])}${x.x?' · expected':''}</small></span>${a&&x.id?`<button class="pfx" data-sddel="${esc(x.id)}" aria-label="Remove ${esc(x.n)}">${msgArm==='s'+x.id?'Delete?':svgI('trash',2)}</button>`:''}</li>`).join('')}</ul>`:'<p class="mut">No special days.</p>'}</div>`).join('')}</div>`}
 
 function clientView(){
   const c=curC,L=inMonth().filter(t=>t.client===c),s=sum(L),C=2*Math.PI*52,off=C*(1-s.p/100),a=admin();
@@ -1352,6 +1440,7 @@ async function taskAct(id,a){const t=tasks.find(x=>x.id===id);if(!t)return;const
 document.addEventListener('click',async e=>{
   const dph=e.target.closest('[data-dph]');if(dph){const p=dphotos.find(x=>x.id===dph.dataset.dph);dph.classList.add('ld');try{const d=await getDoc(doc(db,'dspFull',dph.dataset.dph));lightbox(d.data()?.img||p?.thumb,p?`${clientName(p.client)} · dispatch list · ${fmtD(p.date)} · ${members[p.by]?.name||p.by}`:'')}catch(err){toast('Could not open the photo.')}dph.classList.remove('ld');return}
   const dpd=e.target.closest('[data-dphdel]');if(dpd){const id=dpd.dataset.dphdel;if(msgArm!=='d'+id){msgArm='d'+id;drawSheet();return}msgArm='';try{await deleteDoc(doc(db,'dspPhotos',id));await deleteDoc(doc(db,'dspFull',id)).catch(()=>{});toast('Photo deleted')}catch(err){toast('Could not delete.')}return}
+  const sdd=e.target.closest('[data-sddel]');if(sdd){const id=sdd.dataset.sddel;if(msgArm!=='s'+id){msgArm='s'+id;render();return}msgArm='';try{await deleteDoc(doc(db,'sdays',id));toast('Removed')}catch(err){toast('Could not remove.')}return}
   const lvd=e.target.closest('[data-lvdel]');if(lvd){try{await deleteDoc(doc(db,'leaves',lvd.dataset.lvdel));toast('Leave removed')}catch(err){toast('Could not remove.')}return}
   if(e.target.id==='invCsv'){const rows=[['Date','Client','Type','Amount (Rs)','Note','Added by']];for(const r of [...invoices].reverse())rows.push([r.date,clientName(r.client),r.kind==='paid'?'Payment received':'Invoice sent',r.amount,r.note||'',members[r.by]?.name||r.by]);
     const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download=`Buzzstride billing ${month}.csv`;a.click();return}
@@ -1379,7 +1468,7 @@ document.addEventListener('click',async e=>{
   const cct=e.target.closest('[data-ccat]');if(cct){ccat=cct.dataset.ccat;history.replaceState({bz:1,tab,curC,ccat},'');render();setTimeout(()=>$('#ctl')?.scrollIntoView({behavior:'smooth',block:'start'}),30);return}
   if(e.target.closest('[data-back]')){if(history.state?.bz&&history.length>1&&history.state.tab==='client')history.back();else{tab=admin()?'dash':'mine';render()}return}
   const af=e.target.closest('[data-addfor]');if(af){preC=af.dataset.addfor;preK=ccat;editing='';tab='manage';history.pushState({bz:1,tab,curC,ccat},'');render();scrollTo({top:0,behavior:'smooth'});return}
-  const go=e.target.closest('[data-go]');if(go){let t=go.dataset.go;if(go.dataset.flt!==undefined){flt={q:'',c:'',w:'',k:'',s:go.dataset.flt}}if(t==='home')t=admin()?'dash':'mine';if(t==='dash-parcels'){tab='dash';render();setTimeout(()=>{const c=[...document.querySelectorAll('#v-dash .card')].find(x=>x.textContent.includes('Parcels sent'));c&&c.scrollIntoView({behavior:'smooth',block:'center'})},50);return}
+  const go=e.target.closest('[data-go]');if(go){let t=go.dataset.go;if(go.dataset.flt!==undefined){flt={q:'',c:'',w:'',k:'',s:go.dataset.flt}}if(t==='home')t=admin()?'dash':'mine';if(t==='dash-parcels'){tab='dash';render();setTimeout(()=>{const c=[...document.querySelectorAll('#v-dash .card')].find(x=>x.textContent.includes('Dispatch lists'));c&&c.scrollIntoView({behavior:'smooth',block:'center'})},50);return}
     if(t==='chat')chatOpen=innerWidth>700;if(t!=='manage'){preC='';preK=''}const nav=t!==tab;tab=t;ls('bz_tab',tab);delArm='';if(nav)history.pushState({bz:1,tab,curC,ccat},'');render();scrollTo({top:0,behavior:'smooth'});return}
   if(e.target.closest('#signout2')){signOut(auth);return}
   const dm=e.target.closest('[data-dm]');if(dm){if(dm.dataset.dm===me){tab='att';render()}else openRoom(dmId(me,dm.dataset.dm));return}
@@ -1415,7 +1504,7 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('submit',async e=>{
   if(e.target.id==='chatF'){e.preventDefault();const ta=e.target.t,txt=ta.value.trim();if(!txt)return;ta.value='';try{await sendMsg(txt)}catch(err){toast('Message not sent. Check your internet.');ta.value=txt}return}
-  const f=e.target;if(!['tf','uf','cf','rf','cmf','invF','lvF'].includes(f.id))return;e.preventDefault();const btn=f.querySelector('[type=submit]');btn.disabled=true;
+  const f=e.target;if(!['tf','uf','cf','rf','cmf','invF','lvF','sdF'].includes(f.id))return;e.preventDefault();const btn=f.querySelector('[type=submit]');btn.disabled=true;
   try{
     if(f.id==='tf'){const due=workDay(f.due.value||lastWorkDay(month));const close=closeOf(due);let time=f.dueTime.value||close;if(time>close)time=close;if(time<'09:00')time='09:00';
       const data={client:f.client.value,cat:f.cat.value,who:f.who.value,title:f.title.value.trim(),note:f.note.value.trim(),target:Math.max(1,+f.target.value||1),due,dueTime:time,priority:f.priority.value,month:due.slice(0,7),r1:false,rLate:false};
@@ -1429,6 +1518,7 @@ document.addEventListener('submit',async e=>{
       toast(`@${u} added. Press “Copy invite” and send it on WhatsApp.`)}
     if(f.id==='cf'){const name=f.name.value.trim(),file=f.logo.files[0];const data={name,order:clientList().length+1};if(file)data.logo=await shrink(file);
       await setDoc(doc(db,'clients',slug(name)),data);toast('Client added')}
+    if(f.id==='sdF'){const name=f.name.value.trim(),date=f.date.value;if(!name||!date)throw{msg:'Add the name and date.'};await addDoc(collection(db,'sdays'),{name,date,yearly:f.yearly.checked,by:me,at:Date.now()});toast('Added: '+name)}
     if(f.id==='lvF'){const u=admin()&&f.u?f.u.value:me,date=f.date.value;if(!date)throw{msg:'Pick the date.'};
       await setDoc(doc(db,'leaves',`${date}_${u}`),{u,date,month:date.slice(0,7),reason:f.reason.value.trim(),by:me,at:Date.now()});toast('Leave saved for '+fmtD(date));
       if(!admin())memberList().filter(m=>m.admin).forEach(m=>notify(m.id,`${meDoc.name} marked leave for ${fmtD(date)}${f.reason.value.trim()?': '+f.reason.value.trim():''}`,'','leave'))}
