@@ -376,6 +376,12 @@ input,textarea{caret-color:var(--ink)}
 @keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
 </style>
 <style id="v2css">
+/* web-interface-guidelines pass */
+html{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.sheet,.lb,#msgs{overscroll-behavior:contain}
+.stat,.mono,.bcl span,.invr b,.tp{font-variant-numeric:tabular-nums}
+h1,h2,h3{text-wrap:balance}
+p,.sub{text-wrap:pretty}
 /* Other tasks */
 .task .chk.k-oth{background:radial-gradient(120% 120% at 30% 15%,#FFE9DA,#FFC9A8 55%,#FF9E6B)!important}
 .grp.othg>span{color:#C2410C;display:inline-flex;align-items:center;gap:6px}.grp.othg svg{width:16px;height:16px}
@@ -679,10 +685,10 @@ body.hastick main.wrap{padding-bottom:70px}
 .ur{direction:rtl;text-align:right;font-family:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq",serif;line-height:2.1;font-size:17px}
 @media(max-width:600px){.filters{grid-template-columns:1fr 1fr}.filters input{grid-column:1/-1}.task{grid-template-columns:48px minmax(0,1fr)}.acts{grid-column:2;flex-direction:row;flex-wrap:wrap}.form{grid-template-columns:1fr}.form .wide{grid-column:auto}.mrow{grid-template-columns:6.5em minmax(0,1fr) auto}.top .logo small{display:none}}
 </style>
-<div id="toast" class="toast" hidden role="status"></div>
+<div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
 <div id="sheet" class="sheet" hidden><div id="sheetIn"></div></div>
 <div id="lb" class="lb" hidden role="dialog" aria-label="Screenshot"></div>
-<div id="tick" class="tick" hidden><b class="tickh">Deadlines</b><div class="tickv"><div class="tickt" id="tickT"></div></div></div>
+<div id="tick" class="tick" hidden role="region" aria-label="Client deadlines"><b class="tickh">Deadlines</b><div class="tickv"><div class="tickt" id="tickT"></div></div></div>
 <ul id="np" class="np" hidden></ul>
 
 <script type="module">
@@ -1012,9 +1018,9 @@ function billView(){const T=todayS(),cids=clientList().map(c=>c.id),all=billSumm
    <div class="formg">
     <label>Client<select name="client" required>${clientList().map(c=>opt(c.id,c.name,curC)).join('')}</select></label>
     <label>Type<select name="kind">${opt('invoice','Invoice sent','')}${opt('paid','Payment received','')}</select></label>
-    <label>Amount (Rs)<input name="amount" type="number" min="0" step="1" required inputmode="numeric" placeholder="e.g. 45000"></label>
+    <label>Amount (Rs)<input name="amount" type="number" min="0" step="1" required inputmode="numeric" autocomplete="off" placeholder="e.g. 45000"></label>
     <label>Date<input name="date" type="date" value="${T}" required></label>
-    <label class="wide">Note<input name="note" maxlength="200" placeholder="e.g. December retainer, Meezan transfer"></label>
+    <label class="wide">Note<input name="note" maxlength="200" autocomplete="off" placeholder="e.g. December retainer, Meezan transfer…"></label>
     <label class="wide">Screenshot<input name="img" id="invImgIn" type="file" accept="image/*" required></label>
     <img id="invPrev" class="invp" hidden alt="Screenshot preview">
    </div><button class="go" type="submit" style="margin-top:12px">Save entry</button></form>
