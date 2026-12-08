@@ -74,6 +74,19 @@ if (office && !(await cd.get()).exists) {
   }
 }
 
+// 2c. Dispatch list photo reminder: 30 minutes before closing, to whoever has today's parcel task and has not sent a photo
+if (office && mins >= hm(office[1]) - 30 && mins < hm(office[1])) {
+  const rf = db.doc('meta/dsprem-' + today);
+  if (!(await rf.get()).exists) {
+    await rf.set({ at: Date.now() });
+    const ph = new Set((await db.collection('dspPhotos').where('date', '==', today).get()).docs.map(d => d.data().client));
+    for (const t of open.filter(t => t.cat === 'del' && t.due === today && !ph.has(t.client))) {
+      await push(t.who, 'Dispatch list photo', `Take a photo of today's ${clients[t.client] || t.client} dispatch list before ${t12(dueMs(t))}.`, 'dsp-' + t.id);
+      await note(t.who, `Add today's dispatch list photo: ${clients[t.client] || t.client}`, t.id, 'remind');
+    }
+  }
+}
+
 // 3. One hour before the deadline, and when it passes
 for (const t of open) {
   const ms = dueMs(t); if (!ms) continue; const left = ms - now, cn = clients[t.client] || t.client;
