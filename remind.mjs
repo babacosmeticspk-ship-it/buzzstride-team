@@ -118,6 +118,15 @@ if (office && mins >= hm(office[1]) - 30 && mins < hm(office[1])) {
       if (list.length) msgs.unshift('This month: ' + list.join(', '));
     }
     if (msgs.length) for (const u of Object.keys(members)) await push(u, 'Special days: plan the posts', msgs.join('\n'), 'sdays');
+    // Upcoming events (exhibitions, launches): remind 14, 7, 3 and 1 days before, and on the first day
+    const evs = (await db.collection('events').get()).docs.map(d => d.data());
+    const evMsgs = [];
+    for (const e of evs) {
+      const [y, mo, d] = (e.start || '').split('-').map(Number); if (!y) continue;
+      const k = Math.round((Date.UTC(y, mo - 1, d) - base.getTime()) / 86400e3);
+      if ([14, 7, 3, 1, 0].includes(k)) evMsgs.push(`${e.name}${e.place ? ' · ' + e.place : ''}: ${k === 0 ? 'starts today' : k === 1 ? 'starts tomorrow' : `in ${k} days`}${e.note ? '. Prepare: ' + e.note : ''}`);
+    }
+    if (evMsgs.length) for (const u of Object.keys(members)) await push(u, 'Upcoming event', evMsgs.join('\n'), 'events');
   }
 }
 

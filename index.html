@@ -598,6 +598,27 @@ b.amber{color:#B7791F}b.red,.red{color:#B42318}
 #meChip{display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 4px!important;min-height:44px}
 #meChip .avt{width:34px;height:34px;font-size:12px}
 @media(max-width:760px){#meChip{display:inline-flex!important;padding:2px!important;min-height:0;background:transparent!important;border:0!important;box-shadow:none!important}#meChip span.nm{display:none}#meChip .avt{width:38px;height:38px}}
+/* events */
+.evl{display:grid;gap:8px;margin:8px 0 4px}
+.evi{all:unset;cursor:pointer;box-sizing:border-box;display:flex;gap:10px;align-items:center;width:100%;padding:8px;border-radius:14px;background:#090B03;color:#fff}
+.evi:focus-visible{outline:2px solid #D1FB01;outline-offset:2px}
+.evi .sdt small{color:#A4A98F}.evi .sdt em{font-style:normal;font-size:11px;font-weight:700;color:#D1FB01}
+.evi.now{background:linear-gradient(135deg,#2B3A00,#090B03)}.evi.now .sdt em{color:#090B03;background:#D1FB01;border-radius:99px;padding:1px 8px;align-self:flex-start}
+.evd{flex:0 0 44px;width:44px;height:46px;border-radius:12px;background:#D1FB01;color:#090B03;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.evd b{font-size:18px}.evd small{font-size:10px;text-transform:uppercase;letter-spacing:.04em;margin-top:2px;font-weight:700}
+.sdsep{border:0;border-top:1px dashed #D5D8CB;margin:10px 0}
+#sdays.hasev .sdv{height:min(330px,calc(100vh - 470px));min-height:150px}
+.sdc.ev{background:#090B03;color:#fff;border-color:#090B03}.sdc.ev span{color:#D1FB01}.sdc.ev svg{width:14px;height:14px;color:#D1FB01}
+.evlist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.evlist li{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:18px;background:#F6F8EC;border-left:5px solid #D1FB01;min-width:0}
+.evlist li.now{background:#F4FFB8}
+.evb{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.evb b{font-size:16px;overflow-wrap:anywhere}.evb small{color:#6b6f5d;font-size:13px}
+.evb p{margin:4px 0 0;font-size:14px}.evb em{font-style:normal;font-size:12px;font-weight:700;color:#5B7A00;margin-top:2px}
+.evf{margin-top:16px;padding-top:14px;border-top:1px dashed #D5D8CB}.evf h3{margin:0 0 10px}
+.evf .formg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.evf label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600;min-width:0}.evf .wide{grid-column:1/-1}
+.evf input,.evf select{width:100%;box-sizing:border-box;min-width:0}
+@media(max-width:560px){.evf .formg{grid-template-columns:1fr}}
 /* deadline ticker */
 .tick{position:fixed;z-index:25;left:0;right:0;bottom:0;display:flex;align-items:center;gap:10px;height:44px;padding:0 12px;background:rgba(9,11,3,.92);color:#fff;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid rgba(255,255,255,.1);font-size:14px}
 .tick[hidden]{display:none}
@@ -717,7 +738,7 @@ body.hastick main.wrap{padding-bottom:70px}
     <button data-tab="chat">Chat <b id="chatN" class="chip" style="background:var(--lime);margin-left:4px" hidden></b></button>
     <button data-tab="att">Attendance</button>
     <button data-tab="bill">Billing</button>
-    <button data-tab="days">Special days</button>
+    <button data-tab="days">Events & days</button>
     <button data-tab="guide">Guide</button>
   </nav>
   <div class="people" id="people"></div>
@@ -905,7 +926,7 @@ function tiles(){const mineT=tasks.filter(t=>t.who===me&&t.month===month),ms=sum
   return `<div class="tiles">${tileH('mine','list','My tasks',`${open} open · ${ms.p}% done`,ms.p)}${tileH('chat','chat','Chat',unr?`${unr} new message${unr>1?'s':''}`:'Team and direct',null,true)}${tileH('att','cal','Attendance',myAtt?`In at ${hm(myAtt.in)} · ${on} online`:`${on} online now`,Math.round(on/Math.max(1,memberList().length)*100))}${admin()?tileH('dash-parcels','box','Parcels today',pt?`${pt} sent today`:'No report yet',null,true):tileH('all','team','All tasks','See the whole team',null,true)}</div>`}
 function bnav(){const b=$('#bnav');if(!b)return;const home=admin()?'dash':'mine',map={home:[home,'home','Home'],all:['all','list','Tasks'],chat:['chat','chat','Chat'],att:['att','cal','Check-in'],more:['more','more','More']};const unr=Object.keys(rooms).filter(unread).length;
   b.querySelectorAll('button').forEach(x=>{const [t,ic,lb]=map[x.dataset.go];x.innerHTML=svgI(ic,x.classList.contains('mid')?2.4:2)+(x.classList.contains('mid')?'':`<small>${lb}</small>`)+(x.dataset.go==='chat'&&unr?`<b>${unr}</b>`:'');x.setAttribute('aria-pressed',tab===t||(x.dataset.go==='home'&&tab==='client')||(x.dataset.go==='more'&&['manage','team','guide','more','bill','days','profile'].includes(tab)))})}
-function more(){const a=admin(),it=[...(a?[['manage','plan','Tasks & plan','Add tasks, monthly plan, repeating jobs'],['team','team','Team & clients','People, invites, logos']]:[]),...(canBill()?[['bill','bill','Billing & invoices','Invoices and payment screenshots']]:[]),['days','star','Special days','National, Islamic and sale days'],['all','list','All tasks','Search and filter'],['guide','book','Guide','How the board works']];
+function more(){const a=admin(),it=[...(a?[['manage','plan','Tasks & plan','Add tasks, monthly plan, repeating jobs'],['team','team','Team & clients','People, invites, logos']]:[]),...(canBill()?[['bill','bill','Billing & invoices','Invoices and payment screenshots']]:[]),['days','star','Events & special days','Exhibitions, national and Islamic days'],['all','list','All tasks','Search and filter'],['guide','book','Guide','How the board works']];
   $('#v-more').innerHTML=`<button class="mprof" data-prof="">${avH(me,'m')}<span><b>${esc(meDoc.name)}</b><small>${esc(meDoc.title||meDoc.role||'')} · View profile</small></span>${svgI('next',2)}</button><div class="tiles">${it.map(([t,i,n,d],k)=>tileH(t,i,n,d,null,k%2==1)).join('')}<button class="tile" id="signout2"><div class="ico"><span class="dk">${svgI('out')}</span></div><b>Sign out</b><small>${esc(me)}</small></button></div>`}
 const hello=()=>{const h=new Date().getHours();return `<div class="hello"><small>${h<12?'Good morning':h<17?'Good afternoon':'Good evening'}, ${esc(meDoc.name.split(' ')[0])}</small><h1>${tab==='dash'?'Team overview':tab==='mine'?'Your work today':''}</h1></div>`};
 /* 3D tilt that follows the mouse (computers only) */
@@ -991,6 +1012,7 @@ function start(user,retry=0){
   unsubs.push(onSnapshot(query(collection(db,'notifs'),where('to','==',me)),s=>{notifs=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.at-a.at);
     for(const n of notifs)if(!n.read&&n.at>seenAt){toast(n.text);chime();if(document.hidden)sysNotify('Buzzstride',n.text,'n-'+n.id)}seenAt=Math.max(seenAt,...notifs.map(n=>n.at),0);bell()},()=>{}));
   subActs();
+  unsubs.push(onSnapshot(collection(db,'events'),s=>{events=s.docs.map(d=>({id:d.id,...d.data()}));const sd=$('#sdays');if(sd)sd.dataset.sig='';const st=$('#sdaysS');if(st)st.dataset.sig='';if(meDoc)sdRender();if(tab==='days')render()},()=>{}));
   unsubs.push(onSnapshot(collection(db,'sdays'),s=>{sdays=s.docs.map(d=>({id:d.id,...d.data()}));sdMemo={};const sd=$('#sdays');if(sd)sd.dataset.sig='';const st=$('#sdaysS');if(st)st.dataset.sig='';if(meDoc)sdRender();if(tab==='days')render()},()=>{}));
   unsubs.push(onSnapshot(query(collection(db,'leaves'),where('month','==',thisMonth)),s=>{leaves=s.docs.map(d=>({id:d.id,...d.data()}));if(tab==='att')render()},()=>{}));
   attUnsub=onSnapshot(query(collection(db,'attendance'),where('month','==',thisMonth)),s=>{att=s.docs.map(d=>({id:d.id,...d.data()}));peopleStrip();if(tab==='att')render()},()=>{});unsubs.push(()=>attUnsub&&attUnsub());
@@ -1271,7 +1293,7 @@ function ticker(){const el=$('#tick');if(!el)return;if(!meDoc){el.hidden=true;re
 const SD_FIXED=[[1,1,'New Year','global'],[2,5,'Kashmir Solidarity Day','national'],[2,14,"Valentine's Day",'global'],[3,8,"International Women's Day",'global'],[3,23,'Pakistan Day','national'],[4,7,'World Health Day','global'],[4,22,'Earth Day','global'],[5,1,'Labour Day','national'],[5,28,'Youm-e-Takbeer','national'],[6,5,'World Environment Day','global'],[8,14,'Independence Day','national'],[9,6,'Defence Day','national'],[9,11,'Quaid-e-Azam death anniversary','national'],[10,5,"World Teachers' Day",'global'],[10,15,'Global Handwashing Day','global'],[11,9,'Iqbal Day','national'],[11,11,'11.11 Sale','sale'],[12,12,'12.12 Sale','sale'],[12,25,'Quaid-e-Azam Day & Christmas','national'],[12,31,"New Year's Eve",'global']];
 const SD_HIJRI=[[1,1,'Islamic New Year'],[1,10,'Ashura'],[3,12,'Eid Milad-un-Nabi'],[7,27,'Shab-e-Meraj'],[8,15,'Shab-e-Barat'],[9,1,'Ramadan starts'],[9,27,'Laylat-ul-Qadr'],[10,1,'Eid-ul-Fitr'],[12,10,'Eid-ul-Adha']];
 const SD_KIND={national:'Pakistan',islamic:'Islamic',global:'Global',sale:'Sale',brand:'Our day'};
-let sdays=[],sdMemo={};
+let sdays=[],sdMemo={},events=[];
 const hijriF=(()=>{try{return new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric'})}catch(e){return null}})();
 function nthSun(y,m,n){const d=new Date(y,m-1,1);d.setDate(1+((7-d.getDay())%7)+7*(n-1));return d.getDate()}
 function whiteFri(y){const d=new Date(y,10,1);const th=1+((4-d.getDay()+7)%7)+21;return th+1}
@@ -1289,15 +1311,25 @@ function daysOn(ds){if(sdMemo[ds])return sdMemo[ds];const d=dObj(ds),m=d.getMont
   return sdMemo[ds]=out}
 function upcoming(n,max){const out=[],d=dObj(todayS());for(let i=0;i<n&&out.length<max;i++){const ds=dStr(d);for(const x of daysOn(ds))out.push({...x,date:ds,in:i});d.setDate(d.getDate()+1)}return out}
 const inTxt=i=>i===0?'Today':i===1?'Tomorrow':`in ${i} days`;
+const dayDiff=ds=>Math.round((dObj(ds)-dObj(todayS()))/864e5);
+function upEvents(){const T=todayS();return events.filter(e=>(e.end||e.start)>=T).sort((a,b)=>a.start.localeCompare(b.start))}
+function evRange(e){const a=dObj(e.start),b=dObj(e.end||e.start),m=x=>x.toLocaleString('en-GB',{month:'short'});return e.end&&e.end!==e.start?(a.getMonth()===b.getMonth()?`${a.getDate()}–${b.getDate()} ${m(b)}`:`${a.getDate()} ${m(a)} – ${b.getDate()} ${m(b)}`):`${a.getDate()} ${m(a)}`}
+function evWhen(e){const T=todayS(),i=dayDiff(e.start);return e.start<=T?'On now':inTxt(i)}
+function evItem(e){const a=dObj(e.start);return `<button class="evi ${e.start<=todayS()?'now':dayDiff(e.start)<=14?'near':''}" data-go="days"><span class="evd"><b>${a.getDate()}</b><small>${a.toLocaleString('en-GB',{month:'short'})}</small></span><span class="sdt"><b>${esc(e.name)}</b><small>${esc(evRange(e))}${e.place?' · '+esc(e.place):''}</small><em>${esc(evWhen(e))}</em></span></button>`}
 function sdItem(x){const d=dObj(x.date);return `<button class="sdi k-${x.k} ${x.in<=7?'near':''}" data-go="days"><span class="sdd"><b>${d.getDate()}</b><small>${d.toLocaleString('en-GB',{month:'short'})}</small></span><span class="sdt"><b>${esc(x.n)}</b><small>${esc(inTxt(x.in))} · ${esc(SD_KIND[x.k])}${x.x?' · expected':''}</small></span></button>`}
 function sdRender(){if(!meDoc)return;let L=upcoming(75,12);if(!L.length)L=upcoming(400,4);
   const side=$('#sdays'),strip=$('#sdaysS');document.body.classList.add('hasdays');
-  if(side){const one=L.map(sdItem).join('');const sig=one;if(side.dataset.sig!==sig){side.dataset.sig=sig;side.innerHTML=`<div class="sdh"><b>${svgI('star',2.2)} Special days</b><button data-go="days">See all</button></div><p class="sdp">Plan the posts early.</p><div class="sdv"><div class="sdl" style="animation-duration:${Math.max(24,L.length*6)}s">${one}<div class="sdgap"></div>${one}</div></div>`}}
-  if(strip){const sig=L.map(x=>x.date+x.n).join();if(strip.dataset.sig!==sig){strip.dataset.sig=sig;const one=L.map(x=>`<button class="sdc k-${x.k} ${x.in<=7?'near':''}" data-go="days"><b>${esc(x.n)}</b> <span>${esc(fmtD(x.date))} · ${esc(inTxt(x.in))}</span></button>`).join('');strip.innerHTML=`<button class="sdlab" data-go="days">${svgI('star',2.2)} Special days</button><div class="sdsv"><div class="sdst" style="animation-duration:${Math.max(20,L.length*6)}s">${one}${one}</div></div>`}}}
+  if(side){const one=L.map(sdItem).join('');const sig=one+JSON.stringify(upEvents().map(e=>[e.id,e.name,e.start,e.end,e.place]));side.classList.toggle('hasev',!!upEvents().length);if(side.dataset.sig!==sig){side.dataset.sig=sig;const E=upEvents().slice(0,3);side.innerHTML=`${E.length?`<div class="sdh"><b>${svgI('cal',2.2)} Upcoming events</b><button data-go="days">All</button></div><div class="evl">${E.map(evItem).join('')}</div><hr class="sdsep">`:''}<div class="sdh"><b>${svgI('star',2.2)} Special days</b><button data-go="days">See all</button></div><p class="sdp">Plan the posts early.</p><div class="sdv"><div class="sdl" style="animation-duration:${Math.max(24,L.length*6)}s">${one}<div class="sdgap"></div>${one}</div></div>`}}
+  if(strip){const E=upEvents().slice(0,4),sig=L.map(x=>x.date+x.n).join()+JSON.stringify(E.map(e=>[e.id,e.name,e.start,e.end]));if(strip.dataset.sig!==sig){strip.dataset.sig=sig;const one=E.map(e=>`<button class="sdc ev" data-go="days">${svgI('cal',2)}<b>${esc(e.name)}</b> <span>${esc(evRange(e))} · ${esc(evWhen(e))}</span></button>`).join('')+L.map(x=>`<button class="sdc k-${x.k} ${x.in<=7?'near':''}" data-go="days"><b>${esc(x.n)}</b> <span>${esc(fmtD(x.date))} · ${esc(inTxt(x.in))}</span></button>`).join('');strip.innerHTML=`<button class="sdlab" data-go="days">${svgI('star',2.2)} ${E.length?'Events & days':'Special days'}</button><div class="sdsv"><div class="sdst" style="animation-duration:${Math.max(20,L.length*6)}s">${one}${one}</div></div>`}}}
 function daysView(){const a=admin(),d=dObj(todayS()),months=[];
   for(let i=0;i<12;i++){const m=new Date(d.getFullYear(),d.getMonth()+i,1),key=`${m.getFullYear()}-${pad(m.getMonth()+1)}`,L=[];const e=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();
     for(let k=1;k<=e;k++){const ds=`${key}-${pad(k)}`;if(ds<todayS())continue;for(const x of daysOn(ds))L.push({...x,date:ds,in:Math.round((dObj(ds)-dObj(todayS()))/864e5)})}months.push([m,L])}
-  $('#v-days').innerHTML=`${headH('Special days')}
+  const UE=upEvents();
+  $('#v-days').innerHTML=`${headH('Events & special days')}
+  <div class="card" style="margin-top:6px"><div class="chd"><h2>Upcoming events</h2><span class="mut" style="font-size:13px">Exhibitions, launches, shoots, campaigns</span></div>
+   ${UE.length?`<ul class="evlist">${UE.map(e=>`<li class="${e.start<=todayS()?'now':''}"><span class="evd"><b>${dObj(e.start).getDate()}</b><small>${esc(dObj(e.start).toLocaleString('en-GB',{month:'short'}))}</small></span><span class="evb"><b>${esc(e.name)}</b><small>${esc(evRange(e))}${e.place?' · '+esc(e.place):''}${e.client?' · '+esc(clientName(e.client)):''}</small>${e.note?`<p>${esc(e.note)}</p>`:''}<em>${esc(evWhen(e))}</em></span>${a?`<button class="pfx" data-evdel="${esc(e.id)}" aria-label="Remove ${esc(e.name)}">${msgArm==='e'+e.id?'Delete?':svgI('trash',2)}</button>`:''}</li>`).join('')}</ul>`:'<p class="mut">No upcoming events yet.</p>'}
+   ${a?`<form id="evF" class="evf"><h3>Add event</h3><div class="formg"><label class="wide">Event name<input name="name" required maxlength="100" autocomplete="off" placeholder="e.g. Beauty Asia Expo"></label><label>Starts<input name="start" type="date" required value="${todayS()}"></label><label>Ends<input name="end" type="date"></label><label>Place<input name="place" maxlength="80" autocomplete="off" placeholder="e.g. Expo Centre Karachi"></label><label>Client<select name="client"><option value="">None</option>${clientList().map(c=>opt(c.id,c.name,'')).join('')}</select></label><label class="wide">What to prepare<input name="note" maxlength="200" autocomplete="off" placeholder="e.g. Booth flexes, posts, stories, giveaways"></label></div><button class="go" type="submit" style="margin-top:12px">Add event</button></form>`:''}</div>
+  <h2 style="margin:22px 0 4px">Special days</h2>
   <p class="mut" style="margin-top:-6px">Pakistan national days, Islamic days, global days and sale days for the next 12 months, so posts are planned in time. Islamic dates are expected dates and can move by a day with the moon sighting.</p>
   ${a?`<form class="card" id="sdF" style="margin-top:14px"><h2>Add our own day</h2><p class="mut" style="margin-top:-6px">For example a client's launch, brand anniversary or a sale.</p><div class="formg"><label>Name<input name="name" required maxlength="80" autocomplete="off" placeholder="e.g. Baba Cosmetics anniversary"></label><label>Date<input name="date" type="date" required value="${todayS()}"></label><label class="ck"><input type="checkbox" name="yearly" checked> Every year</label></div><button class="go" type="submit" style="margin-top:12px">Add day</button></form>`:''}
   <div class="sdmonths">${months.map(([m,L])=>`<div class="card"><h2>${esc(m.toLocaleString('en-GB',{month:'long',year:'numeric'}))}</h2>${L.length?`<ul class="sdlist">${L.map(x=>`<li class="k-${x.k} ${x.in<=7?'near':''}"><span class="sdd"><b>${dObj(x.date).getDate()}</b><small>${esc(dObj(x.date).toLocaleString('en-GB',{weekday:'short'}))}</small></span><span class="sdt"><b>${esc(x.n)}</b><small>${esc(inTxt(x.in))} · ${esc(SD_KIND[x.k])}${x.x?' · expected':''}</small></span>${a&&x.id?`<button class="pfx" data-sddel="${esc(x.id)}" aria-label="Remove ${esc(x.n)}">${msgArm==='s'+x.id?'Delete?':svgI('trash',2)}</button>`:''}</li>`).join('')}</ul>`:'<p class="mut">No special days.</p>'}</div>`).join('')}</div>`}
@@ -1579,6 +1611,7 @@ async function taskAct(id,a){const t=tasks.find(x=>x.id===id);if(!t)return;const
 document.addEventListener('click',async e=>{
   const dph=e.target.closest('[data-dph]');if(dph){const p=dphotos.find(x=>x.id===dph.dataset.dph);dph.classList.add('ld');try{const d=await getDoc(doc(db,'dspFull',dph.dataset.dph));lightbox(d.data()?.img||p?.thumb,p?`${clientName(p.client)} · dispatch list · ${fmtD(p.date)} · ${members[p.by]?.name||p.by}`:'')}catch(err){toast('Could not open the photo.')}dph.classList.remove('ld');return}
   const dpd=e.target.closest('[data-dphdel]');if(dpd){const id=dpd.dataset.dphdel;if(msgArm!=='d'+id){msgArm='d'+id;drawSheet();return}msgArm='';try{await deleteDoc(doc(db,'dspPhotos',id));await deleteDoc(doc(db,'dspFull',id)).catch(()=>{});toast('Photo deleted')}catch(err){toast('Could not delete.')}return}
+  const evd=e.target.closest('[data-evdel]');if(evd){const id=evd.dataset.evdel;if(msgArm!=='e'+id){msgArm='e'+id;render();return}msgArm='';try{await deleteDoc(doc(db,'events',id));toast('Event removed')}catch(err){toast('Could not remove.')}return}
   const sdd=e.target.closest('[data-sddel]');if(sdd){const id=sdd.dataset.sddel;if(msgArm!=='s'+id){msgArm='s'+id;render();return}msgArm='';try{await deleteDoc(doc(db,'sdays',id));toast('Removed')}catch(err){toast('Could not remove.')}return}
   const lvd=e.target.closest('[data-lvdel]');if(lvd){try{await deleteDoc(doc(db,'leaves',lvd.dataset.lvdel));toast('Leave removed')}catch(err){toast('Could not remove.')}return}
   if(e.target.id==='invCsv'){const rows=[['Date','Client','Type','Amount (Rs)','Note','Added by']];for(const r of [...invoices].reverse())rows.push([r.date,clientName(r.client),r.kind==='paid'?'Payment received':'Invoice sent',r.amount,r.note||'',members[r.by]?.name||r.by]);
@@ -1646,7 +1679,7 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('submit',async e=>{
   if(e.target.id==='chatF'){e.preventDefault();const ta=e.target.t,txt=ta.value.trim();if(!txt)return;ta.value='';try{await sendMsg(txt)}catch(err){toast('Message not sent. Check your internet.');ta.value=txt}return}
-  const f=e.target;if(!['tf','uf','cf','rf','cmf','invF','lvF','sdF','pfF'].includes(f.id))return;e.preventDefault();const btn=f.querySelector('[type=submit]');btn.disabled=true;
+  const f=e.target;if(!['tf','uf','cf','rf','cmf','invF','lvF','sdF','pfF','evF'].includes(f.id))return;e.preventDefault();const btn=f.querySelector('[type=submit]');btn.disabled=true;
   try{
     if(f.id==='tf'){const due=workDay(f.due.value||lastWorkDay(month));const close=closeOf(due);let time=f.dueTime.value||close;if(time>close)time=close;if(time<'09:00')time='09:00';
       const data={client:f.client.value,cat:f.cat.value,who:f.who.value,title:f.title.value.trim(),note:f.note.value.trim(),target:Math.max(1,+f.target.value||1),due,dueTime:time,priority:f.priority.value,month:due.slice(0,7),r1:false,rLate:false};
@@ -1660,6 +1693,9 @@ document.addEventListener('submit',async e=>{
       toast(`@${u} added. Press “Copy invite” and send it on WhatsApp.`)}
     if(f.id==='cf'){const name=f.name.value.trim(),file=f.logo.files[0];const data={name,order:clientList().length+1};if(file)data.logo=await shrink(file);
       await setDoc(doc(db,'clients',slug(name)),data);toast('Client added')}
+    if(f.id==='evF'){const name=f.name.value.trim(),start=f.start.value,end=f.end.value&&f.end.value>=start?f.end.value:start;if(!name||!start)throw{msg:'Add the event name and date.'};
+      await addDoc(collection(db,'events'),{name,start,end,place:f.place.value.trim(),client:f.client.value,note:f.note.value.trim(),by:me,at:Date.now()});toast('Event added: '+name);
+      memberList().filter(m=>m.id!==me).forEach(m=>notify(m.id,`New event: ${name} · ${evRange({start,end})}${f.place.value.trim()?' · '+f.place.value.trim():''}`,'','event'))}
     if(f.id==='pfF'){await updateDoc(doc(db,'members',me),{title:f.title.value.trim()});toast('Profile saved')}
     if(f.id==='sdF'){const name=f.name.value.trim(),date=f.date.value;if(!name||!date)throw{msg:'Add the name and date.'};await addDoc(collection(db,'sdays'),{name,date,yearly:f.yearly.checked,by:me,at:Date.now()});toast('Added: '+name)}
     if(f.id==='lvF'){const u=admin()&&f.u?f.u.value:me,date=f.date.value;if(!date)throw{msg:'Pick the date.'};
