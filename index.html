@@ -1317,6 +1317,10 @@ body.hastick .nstack{bottom:calc(68px + env(safe-area-inset-bottom))}
  .dlt>span{flex:1 1 auto;text-align:left;justify-items:start}
  .dlw{justify-content:flex-start}
 }
+
+/* More menu: profile photo was stretched into an oval */
+.mprof>span.avt{flex:0 0 52px!important;width:52px!important;height:52px!important;display:block!important;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px #090B03,0 0 0 4px var(--lime)}
+.mprof>span.avt img,.mprof>span.avt svg{width:100%!important;height:100%!important;object-fit:cover;border-radius:50%;display:block}
 </style>
 <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
 <div id="nstack" class="nstack" aria-live="polite"></div>
