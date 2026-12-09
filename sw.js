@@ -1,5 +1,5 @@
 // Buzzstride Team Board service worker: offline shell + push reminders
-const C='bz-v3';
+const C='bz-v4';
 const SHELL=['./','./index.html','./config.js','./manifest.json','./logo.png','./logo-round.png','./icon-192.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)).catch(()=>{}));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
@@ -13,5 +13,5 @@ self.addEventListener('fetch',e=>{const req=e.request,u=new URL(req.url);if(req.
     fetch(req).then(r=>{put(req,r);if(!done){done=true;clearTimeout(t);res(r)}}).catch(()=>{if(!done){done=true;clearTimeout(t);fb().then(res)}})}))});
 self.addEventListener('push',e=>{let d={};try{d=e.data.json()}catch(x){d={data:{title:'Buzzstride',body:e.data?e.data.text():''}}}
   const n=d.notification||{},x=d.data||{};
-  e.waitUntil(self.registration.showNotification(x.title||n.title||'Buzzstride',{body:x.body||n.body||'',icon:'icon-192.png',badge:'icon-192.png',tag:x.tag||undefined,renotify:!!x.tag,data:{url:'./#mine'}}))});
+  e.waitUntil(self.registration.showNotification(x.title||n.title||'Buzzstride',{body:x.body||n.body||'',icon:'icon-192.png',badge:'icon-192.png',tag:x.tag||undefined,renotify:!!x.tag,vibrate:[120,90,240],data:{url:'./#mine'}}))});
 self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>{for(const c of cs){if('focus' in c)return c.focus()}return self.clients.openWindow('./#mine')}))});
