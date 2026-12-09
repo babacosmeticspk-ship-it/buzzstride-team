@@ -138,6 +138,11 @@ service cloud.firestore {
       allow read: if member();
       allow write: if checker() || isAdmin();
     }
+    // Trends board: written by the robot (admin SDK) or an admin
+    match /trends/{id} {
+      allow read: if member();
+      allow write: if isAdmin();
+    }
     // Leave days
     match /leaves/{id} {
       allow read: if member();

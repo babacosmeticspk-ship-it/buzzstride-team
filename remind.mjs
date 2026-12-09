@@ -186,5 +186,40 @@ for (const t of open) {
 // 4. Push the in-app notifications made since the last run (new tasks, comments, finished work)
 const pend = (await db.collection('notifs').where('pushed', '==', false).limit(300).get()).docs;
 for (const d of pend) { const n = d.data(); await push(n.to, 'Buzzstride', n.text, 'n-' + d.id); await d.ref.update({ pushed: true }); }
+
+// 5. Trends board: refresh what is trending (Pakistan searches, Instagram and TikTok formats) a few times a day
+try {
+  const tr = db.doc('trends/auto'), old = (await tr.get()).data() || {};
+  if (force || !old.at || now - old.at > 5 * 3600e3) {
+    const get = async u => { const r = await fetch(u, { headers: { 'user-agent': 'Mozilla/5.0 (compatible; BuzzstrideTeamBoard/1.0)', 'accept-language': 'en' }, signal: AbortSignal.timeout(20000) }); if (!r.ok) throw new Error(u + ' ' + r.status); return r.text(); };
+    const txt = h => h.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' ').replace(/<br\s*\/?>|<\/(p|li|h\d|div)>/gi, '\n').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&#8217;|&rsquo;|&#0?39;|&apos;/g, "'").replace(/&#8220;|&#8221;|&ldquo;|&rdquo;|&quot;/g, '"').replace(/&#8211;|&ndash;|&#8212;|&mdash;/g, '–').replace(/&nbsp;|&#160;/g, ' ').replace(/&#\d+;/g, '').replace(/[ \t]+/g, ' ');
+    const out = { at: now };
+    // Google Trends daily searches in Pakistan (RSS)
+    try {
+      const x = await get('https://trends.google.com/trending/rss?geo=PK');
+      out.pk = [...x.matchAll(/<item>([\s\S]*?)<\/item>/g)].slice(0, 20).map(m => {
+        const b = m[1], g = re => (b.match(re) || [])[1] || '';
+        const news = [...b.matchAll(/<ht:news_item>([\s\S]*?)<\/ht:news_item>/g)].slice(0, 2).map(n => ({ t: txt((n[1].match(/<ht:news_item_title>([\s\S]*?)<\/ht:news_item_title>/) || [])[1] || '').replace(/<!\[CDATA\[|\]\]>/g, '').trim(), u: ((n[1].match(/<ht:news_item_url>([\s\S]*?)<\/ht:news_item_url>/) || [])[1] || '').replace(/<!\[CDATA\[|\]\]>/g, '').trim(), s: ((n[1].match(/<ht:news_item_source>([\s\S]*?)<\/ht:news_item_source>/) || [])[1] || '').trim() }));
+        return { t: txt(g(/<title>([\s\S]*?)<\/title>/)).replace(/<!\[CDATA\[|\]\]>/g, '').trim(), n: g(/<ht:approx_traffic>([\s\S]*?)<\/ht:approx_traffic>/).trim(), p: g(/<ht:picture>([\s\S]*?)<\/ht:picture>/).trim(), news };
+      }).filter(x => x.t);
+    } catch (e) { console.log('trends pk', e.message); }
+    // Instagram: New Engen's weekly list of viral formats
+    try {
+      const h = txt(await get('https://newengen.com/insights/instagram-trends/'));
+      const L = [...h.matchAll(/Trend\s*#\s*(\d+)\s*:\s*([^\n]{3,90})/g)].map(m => ({ i: +m[1], n: m[2].trim() }));
+      const seen = new Set(); out.ig = L.filter(x => !seen.has(x.i) && seen.add(x.i)).slice(0, 12);
+      const up = (h.match(/Last updated:\s*([A-Za-z]+ \d{1,2}, \d{4})/) || [])[1]; if (up) out.igUp = up;
+    } catch (e) { console.log('trends ig', e.message); }
+    // TikTok: SocialPilot's weekly list (trending sounds and hashtags)
+    try {
+      const h = txt(await get('https://www.socialpilot.co/blog/tiktok-trends'));
+      const tags = new Set(); for (const m of h.matchAll(/(?:Tags?|Hashtags?)\s*:\s*((?:#[\p{L}\p{N}_]+[\s,]*){1,8})/gu)) for (const t of m[1].match(/#[\p{L}\p{N}_]+/gu) || []) tags.add(t.toLowerCase());
+      out.tt = { tags: [...tags].slice(0, 24) };
+      const sm = h.match(/top trending sounds[\s\S]{0,1500}/i);
+      if (sm) out.tt.sounds = [...sm[0].matchAll(/\n\s*\d+\.\s*"([^"\n]{2,60})"\s*[—–-]\s*([^\n]{2,60})/g)].slice(0, 8).map(m => ({ n: m[1].trim(), a: m[2].trim() }));
+    } catch (e) { console.log('trends tt', e.message); }
+    if (out.pk?.length || out.ig?.length || out.tt?.tags?.length) { await tr.set({ ...old, ...out }); console.log('trends updated', out.pk?.length || 0, out.ig?.length || 0, out.tt?.tags?.length || 0); }
+  }
+} catch (e) { console.log('trends', e.message); }
 console.log({ today, made, open: open.length, pending: pend.length, sent });
 process.exit(0);
