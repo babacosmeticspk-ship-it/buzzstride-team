@@ -959,6 +959,7 @@ body.hastick main.wrap{padding-bottom:70px}
 <header class="top"><div class="wrap">
   <div class="logo"><img src="logo-round.png" alt=""><div><b>buzzstride</b><small class="mono" style="font-size:10px">Team board</small></div></div>
   <button id="installBtn" hidden>Install app</button>
+  <button class="wx" id="wxBtn" type="button" aria-label="Weather in Nowshera Virkan" aria-expanded="false" hidden></button>
   <select id="month" aria-label="Month"></select>
   <button class="bell" id="bellBtn" aria-label="Notifications"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21h4"/></svg><b id="bellN" hidden>0</b></button>
   <button id="meChip" data-prof="" aria-label="My profile"></button>
@@ -983,7 +984,8 @@ body.hastick main.wrap{padding-bottom:70px}
   </nav>
   <div class="people" id="people"></div>
   <div id="phNudge" class="phn" hidden></div>
-  <div class="sdstrip" id="sdaysS" role="region" aria-label="Special days coming up"></div>
+  <div class="sdstrip" id="sdaysS" role="region" aria-label="Events and special days coming up"></div>
+  <div class="dls" id="dlS" role="region" aria-label="Client deadlines" hidden></div>
   <div class="hours" id="hours"></div>
   <div id="status" class="note" hidden></div>
   <div id="pushNote" class="note" hidden></div>
@@ -1196,6 +1198,125 @@ body.hastick .nstack{bottom:calc(68px + env(safe-area-inset-bottom))}
 .rxf .go{flex:none;min-height:46px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media(max-width:520px){.rx2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rxt small{font-size:12px}.rxf .go{width:100%}}
+
+/* ===== weather chip + panel ===== */
+.top .wx{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:42px;height:42px;padding:0 12px 0 8px;border-radius:999px;background:linear-gradient(135deg,#1E2410,#2E3A08)!important;border:1px solid rgba(209,251,1,.35)!important;color:#fff!important;font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.top .wx:hover{background:linear-gradient(135deg,#2E3A08,#3C4C0A)!important;color:#fff!important}
+.top .wx.night{background:linear-gradient(135deg,#141826,#1E2410)!important}
+.top .wx b{font-size:16px;letter-spacing:-.02em}
+.top .wx .wxl{font-size:13px;font-weight:500;color:#C9CDB8;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wxi{width:26px;height:26px;flex:none;overflow:visible}
+.wxi .wcl{fill:#F3F5EA}
+.wxi .wsun{transform-origin:center;transform-box:fill-box;animation:wSpin 14s linear infinite}
+.wxi .wdrop{animation:wDrop 1.1s ease-in infinite}
+.wxi .wfog{animation:wFog 3.2s ease-in-out infinite alternate}
+.wxi .wbolt{animation:wBolt 2.4s steps(1) infinite}
+@keyframes wSpin{to{transform:rotate(360deg)}}
+@keyframes wDrop{0%{transform:translateY(-2px);opacity:0}30%{opacity:1}100%{transform:translateY(2.5px);opacity:0}}
+@keyframes wFog{to{transform:translateX(1.6px)}}
+@keyframes wBolt{0%,86%,100%{opacity:1}88%,92%{opacity:.15}}
+@media(max-width:760px){.top .wx .wxl{display:none}.top .wx{padding:0 10px 0 6px;gap:4px}.top select{max-width:118px}}
+.wxp{position:fixed;top:64px;right:max(4vw,12px);z-index:45;width:min(400px,94vw);max-height:min(76vh,720px);overflow:auto;border-radius:24px;padding:0 0 12px;
+ background:#FBFCF5;border:1px solid rgba(9,11,3,.12);box-shadow:0 24px 50px -12px rgba(9,11,3,.45);animation:up .4s var(--ease);overscroll-behavior:contain}
+.wxh{position:relative;padding:14px 16px 16px;color:#fff;border-radius:24px 24px 22px 22px;overflow:hidden;
+ background:radial-gradient(110% 90% at 90% 0%,rgba(209,251,1,.34),transparent 60%),linear-gradient(165deg,#2C3A05,#090B03 75%)}
+.wxp[data-k=rain] .wxh,.wxp[data-k=drizzle] .wxh,.wxp[data-k=storm] .wxh{background:radial-gradient(110% 90% at 90% 0%,rgba(91,192,255,.38),transparent 60%),linear-gradient(165deg,#13293A,#090B03 75%)}
+.wxp[data-k=fog] .wxh,.wxp[data-k=haze] .wxh,.wxp[data-k=cloud] .wxh{background:radial-gradient(110% 90% at 90% 0%,rgba(216,220,198,.35),transparent 60%),linear-gradient(165deg,#30342A,#090B03 75%)}
+.wxp.night .wxh{background:radial-gradient(110% 90% at 90% 0%,rgba(160,170,255,.28),transparent 60%),linear-gradient(165deg,#161A2C,#090B03 75%)}
+.wxloc{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#DDE1CC;padding-right:40px}
+.wxloc svg{width:15px;height:15px;color:var(--lime)}
+.wxp .wxx{position:absolute;top:10px;right:10px;width:34px!important;height:34px!important;min-height:0!important;padding:0!important;border-radius:50%!important;background:rgba(255,255,255,.12)!important;border:0!important;color:#fff!important;box-shadow:none!important;font-size:20px;line-height:1;display:grid;place-items:center}
+.wxmain{display:flex;align-items:center;gap:12px;margin-top:8px}
+.wxmain .wxi{width:72px;height:72px;filter:drop-shadow(0 8px 16px rgba(0,0,0,.35))}
+.wxmain b{display:block;font-size:56px;line-height:.95;font-weight:800;letter-spacing:-.04em}
+.wxmain span{display:block;font-size:16px;font-weight:600;color:var(--lime);margin-top:4px}
+.wxhl{font-size:13px;color:#C9CDB8;margin-top:6px}
+.wxst{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}
+.wxst span{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:7px 8px;display:grid;min-width:0}
+.wxst small{font-size:11px;color:#A8AB9C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wxst b{font-size:15px}
+.wxaq{position:relative;height:8px;margin:14px 16px 0;border-radius:8px;background:linear-gradient(90deg,#3BB54A 0 16%,#E3B600 16% 33%,#FF8A3D 33% 50%,#E5482A 50% 66%,#9B4DCA 66% 100%)}
+.wxaq i{position:absolute;top:50%;width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--aq);transform:translate(-50%,-50%);box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.wxaql{margin:8px 16px 0;font-size:13px;color:var(--mute)}
+.wxtips{list-style:none;margin:12px 12px 0;padding:0;display:grid;gap:8px}
+.wxtips li{display:flex;gap:10px;align-items:flex-start;background:#F4FFB8;border-radius:16px;padding:10px 12px;font-size:14px;line-height:1.4}
+.wxtips .wxi{width:24px;height:24px;background:#090B03;border-radius:8px;padding:2px}
+.wxp h4{margin:14px 16px 8px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.wxhr{display:flex;gap:6px;overflow-x:auto;padding:0 12px 4px;scrollbar-width:none}
+.wxhr>div{flex:0 0 54px;display:grid;justify-items:center;gap:2px;padding:8px 2px;border-radius:16px;background:#090B03;color:#fff}
+.wxhr>div.now{background:linear-gradient(180deg,#3C4C0A,#090B03);box-shadow:inset 0 0 0 1.5px var(--lime)}
+.wxhr small{font-size:11px;color:#A8AB9C;white-space:nowrap}.wxhr b{font-size:14px}.wxhr em{font-style:normal;font-size:11px;color:#5BC0FF;min-height:14px}
+.wxhr .wxi{width:24px;height:24px}
+.wxd{list-style:none;margin:0 12px;padding:0;display:grid;gap:2px}
+.wxd li{display:grid;grid-template-columns:52px 26px 34px 30px minmax(0,1fr) 30px;align-items:center;gap:6px;padding:6px 6px;border-radius:12px;font-size:14px}
+.wxd li:nth-child(odd){background:#F3F5EA}
+.wxd .wxi{width:24px;height:24px;background:#090B03;border-radius:8px;padding:2px}
+.wxd .wdn{font-weight:700}.wxd em{font-style:normal;font-size:12px;color:#1F8FD6;font-weight:700}.wxd .wlo{color:var(--mute);text-align:right}.wxd .whi{font-weight:700}
+.wbar{position:relative;height:6px;border-radius:6px;background:#E2E6D2}
+.wbar i{position:absolute;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,#5BC0FF,#D1FB01,#FFC83D)}
+.wxsrc{margin:12px 16px 0;font-size:12px;color:var(--mute);line-height:1.5}.wxsrc a{color:var(--ink);font-weight:600}
+@media(max-width:420px){.wxmain b{font-size:48px}.wxst{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ===== phone/tablet: coming-up tiles + deadline cards ===== */
+.cuh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
+.cuh b{display:inline-flex;align-items:center;gap:7px;font-size:15px;font-weight:800}
+.cuh b svg{width:16px;height:16px}
+.cuh button{min-height:34px!important;padding:4px 14px!important;font-size:13px!important;border-radius:99px!important}
+.cuh .mut{font-size:13px}
+@media(max-width:1179px){
+ .sdstrip{display:block!important;margin:10px 0 4px}
+ .cul,.dll{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 2px;padding:2px 2px 10px;margin:0 -2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ .cul::-webkit-scrollbar,.dll::-webkit-scrollbar{display:none}
+ .cut{all:unset;box-sizing:border-box;cursor:pointer;scroll-snap-align:start;flex:0 0 132px;min-height:132px;display:grid;grid-template-rows:auto auto 1fr auto;gap:4px;padding:10px 12px 12px;border-radius:20px;
+  background:#F4FFB8;color:#24281A;border:1px solid rgba(9,11,3,.08);box-shadow:0 8px 18px -12px rgba(9,11,3,.35)}
+ .cut:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+ .cuk{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;opacity:.8}
+ .cuk svg{width:12px;height:12px}
+ .cud{display:flex;align-items:baseline;gap:5px}.cud b{font-size:30px;line-height:1;font-weight:800;letter-spacing:-.03em}.cud small{font-size:14px;font-weight:700}
+ .cun{font-size:14px;font-weight:700;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+ .cuw{justify-self:start;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;background:rgba(9,11,3,.08)}
+ .cut.k-national{background:#E3F7E9;color:#05603A}.cut.k-islamic{background:#E0F2FE;color:#065986}.cut.k-sale{background:#FFE6E1;color:#B42318}.cut.k-brand{background:#EFE9FF;color:#6941C6}.cut.k-global{background:#F4FFB8;color:#3D4A0A}
+ .cut.near .cuw{background:#090B03;color:#D1FB01}
+ .cut.ev{flex-basis:168px;background:radial-gradient(120% 120% at 100% 0%,rgba(209,251,1,.28),transparent 55%),linear-gradient(160deg,#20240F,#090B03);color:#fff;border-color:#090B03}
+ .cut.ev .cuk{color:#D1FB01;opacity:1}.cut.ev .cuw{background:#D1FB01;color:#090B03}
+ .cut.ev.live .cuw{animation:cuPulse 1.6s ease-in-out infinite}
+ @keyframes cuPulse{50%{box-shadow:0 0 0 5px rgba(209,251,1,.25)}}
+}
+.dls[hidden]{display:none!important}
+@media(min-width:761px){.dls{display:none!important}}
+@media(max-width:760px){
+ .tick{display:none!important}
+ html body.hastick main.wrap{padding-bottom:120px!important}
+ html body.hastick .nstack{bottom:calc(104px + env(safe-area-inset-bottom))}
+ .dls{margin:6px 0 6px}
+ .dlbad{display:inline-block;margin-left:4px;font-size:11px;font-weight:800;color:#fff;background:#E5482A;border-radius:99px;padding:1px 8px}
+ .dlc{all:unset;box-sizing:border-box;cursor:pointer;scroll-snap-align:start;flex:0 0 min(78%,272px);display:grid;gap:8px;padding:12px 14px;border-radius:20px;background:#fff;border:1px solid var(--line);border-left:5px solid #A9D200;box-shadow:0 8px 18px -12px rgba(9,11,3,.3)}
+ .dlc.soon{border-left-color:#F0AE28}.dlc.late{border-left-color:#E5482A;background:linear-gradient(160deg,#FFF5F2,#fff 60%)}
+ .dlc:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+ .dlt{display:flex;align-items:center;gap:10px;min-width:0}
+ .dlt .lg{width:36px!important;height:36px!important;border-radius:10px;flex:none;object-fit:cover}
+ .dlt>span{display:grid;min-width:0}.dlt b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dlt small{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .dlw{display:flex;align-items:center;gap:8px;min-width:0}.dlw em{font-style:normal;font-size:12px;font-weight:800;padding:2px 9px;border-radius:99px;background:#F4FFB8;color:#3D4A0A;flex:none}
+ .dlc.soon .dlw em{background:#FFF0C9;color:#8A5A00}.dlc.late .dlw em{background:#E5482A;color:#fff}
+ .dlw small{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .dlp{position:relative;height:6px;border-radius:6px;background:#EEF1E3;overflow:hidden}.dlp i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,#A9D200,#D1FB01)}
+ .dlc.late .dlp i{background:linear-gradient(90deg,#E5482A,#FF8A75)}
+ .dlpt{font-size:12px;font-weight:700;color:var(--mute);margin-top:-4px}
+}
+
+/* profile picture: always a true circle, never squeezed */
+.avt{aspect-ratio:1/1;flex:none}
+.top #meChip,.top .bell,.top .wx{flex:none}
+.top #meChip{width:auto;overflow:visible}
+@media(max-width:390px){.top .wrap{gap:6px}.top select{max-width:104px;padding-left:10px;padding-right:22px;font-size:14px}.top .logo img{width:32px;height:32px}}
+
+@media(max-width:1179px){body:not([data-tab=dash]):not([data-tab=mine]) #sdaysS,body:not([data-tab=dash]):not([data-tab=mine]) #dlS{display:none!important}
+ .cut{min-height:112px;flex-basis:124px;padding:9px 11px 11px}.cud b{font-size:26px}.cun{font-size:13px}}
+@media(max-width:760px){
+ .dlc{text-align:left;gap:7px;padding:11px 13px}
+ .dlt{flex-direction:row!important;flex-wrap:nowrap!important;justify-content:flex-start!important;text-align:left}
+ .dlt>span{flex:1 1 auto;text-align:left;justify-items:start}
+ .dlw{justify-content:flex-start}
+}
 </style>
 <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
 <div id="nstack" class="nstack" aria-live="polite"></div>
@@ -1204,6 +1325,7 @@ body.hastick .nstack{bottom:calc(68px + env(safe-area-inset-bottom))}
 <div id="lb" class="lb" hidden role="dialog" aria-label="Screenshot"></div>
 <div id="tick" class="tick" hidden role="region" aria-label="Client deadlines"><b class="tickh">Deadlines</b><div class="tickv"><div class="tickt" id="tickT"></div></div></div>
 <ul id="np" class="np" hidden></ul>
+<div id="wxp" class="wxp" hidden role="dialog" aria-label="Weather"></div>
 
 <script type="module">
 import {FB_CONFIG} from './config.js';
@@ -1382,7 +1504,7 @@ function start(user,retry=0){
   unsubs.push(onSnapshot(collection(db,'tasks'),s=>{tasks=s.docs.map(d=>({id:d.id,...d.data()}));rr();makeRecurring()},()=>{}));
   unsubs.push(onSnapshot(collection(db,'recurring'),s=>{recs={};s.forEach(d=>recs[d.id]=d.data());if(tab==='manage')rr();makeRecurring()},()=>{}));
   unsubs.push(onSnapshot(doc(db,'config','roles'),s=>{roles=s.exists()?s.data():null;if(tab==='team'||tab==='profile')rr()},()=>{}));
-  unsubs.push(onSnapshot(doc(db,'config','office'),s=>{office=s.data()||{};offState.at=0;if(tab==='att')rr()},()=>{}));
+  unsubs.push(onSnapshot(doc(db,'config','office'),s=>{office=s.data()||{};offState.at=0;wxInit();if(tab==='att')rr()},()=>{}));
   unsubs.push(onSnapshot(doc(db,'config','plan'),s=>{plan=s.data()||{}},()=>{}));
   unsubs.push(onSnapshot(query(collection(db,'notifs'),where('to','==',me)),s=>{notifs=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.at-a.at);
     for(const n of [...notifs].reverse())if(!n.read&&n.at>seenAt){nPop(n);if(document.hidden)sysNotify('Buzzstride',n.text,'n-'+n.id)}seenAt=Math.max(seenAt,...notifs.map(n=>n.at),0);bell()},()=>{}));
@@ -1599,7 +1721,7 @@ async function sendMsg(text){const at=Date.now(),other=room==='team'?null:room.s
 function hours(){const h=$('#hours');if(!h)return;const s=officeNow();const d=new Date().getDay();
   h.innerHTML=`<span class="dot ${s.open?'on':''}"></span><span>${s.o?(s.open?`Office open · closes ${t12(s.o[1])}`:s.before?`Office opens ${t12(s.o[0])}`:'Office closed for today'):'Sunday · office closed'}</span><span class="mono" style="font-size:10px">Mon–Thu, Sat 9–4 · Fri 9–1 · Sun off</span>`}
 function months(){const s=new Set([thisMonth,month]);const[y,m]=thisMonth.split('-').map(Number);const n=new Date(y,m,1);s.add(`${n.getFullYear()}-${pad(n.getMonth()+1)}`);tasks.forEach(t=>t.month&&s.add(t.month));
-  $('#month').innerHTML=[...s].sort().reverse().map(m=>opt(m,mLabel(m),month)).join('')}
+  $('#month').innerHTML=[...s].sort().reverse().map(m=>opt(m,innerWidth<480?mShortL(m):mLabel(m),month)).join('')}
 function bell(){const n=notifs.filter(x=>!x.read).length;const b=$('#bellN');b.hidden=!n;b.textContent=n>9?'9+':n;if(!$('#np').hidden)drawNotifs()}
 function drawNotifs(){const un=notifs.filter(n=>!n.read).length,td=todayS();let g0='';
   const items=notifs.slice(0,40).map((n,i)=>{const p=nParse(n),g=dStr(new Date(n.at||0))===td?'Today':'Earlier',h=g!==g0?`<li class="npg">${g}</li>`:'';g0=g;
@@ -1607,7 +1729,7 @@ function drawNotifs(){const un=notifs.filter(n=>!n.read).length,td=todayS();let 
   $('#np').innerHTML=`<li class="nph"><b>Notifications</b>${un?`<span>${un} new</span><button id="readAll" type="button">Mark all read</button>`:''}</li>`+(items||'<li class="npe">No notifications yet.<small>When someone finishes work, it shows up here.</small></li>')}
 let lastTab='';
 let rrq=0;const rr=()=>{if(rrq)return;rrq=requestAnimationFrame(()=>{rrq=0;render()})};
-function render(){
+function render(){document.body.dataset.tab=tab;
   if(!meDoc)return;const a=admin();
   if(!tab||(['dash','manage','team'].includes(tab)&&!a)||(tab==='bill'&&!canBill())||(tab==='client'&&!curC))tab=a?'dash':'mine';
   document.querySelectorAll('#tabs button').forEach(b=>{const k=b.dataset.tab;b.hidden=(['dash','manage','team'].includes(k)&&!a)||(k==='bill'&&!canBill());b.setAttribute('aria-pressed',k===tab||(k==='dash'&&tab==='client'))});
@@ -1709,11 +1831,21 @@ let tickSig='';
 function ticker(){const el=$('#tick');if(!el)return;if(!meDoc){el.hidden=true;return}
   const L=inMonth(),items=[];
   for(const c of clientList().map(c=>c.id)){const CL=L.filter(t=>t.client===c&&t.cat!=='del'),open=CL.filter(t=>t.status!=='done'&&t.due).sort((a,b)=>dueAt(a)-dueAt(b));if(!open.length)continue;
-    const n=open[0],s=sum(CL),late=isLate(n);items.push({c,late,html:`${logo(c)}<b>${esc(clientName(c))}</b><span>${esc(catName(n.cat))} ${late?'was due':'due'} ${esc(fmtD(n.due))}</span><span class="tp ${late?'bad':''}">${s.p}% done</span>${open.length>1?`<span class="mut">+${open.length-1} more</span>`:''}`})}
-  items.sort((a,b)=>b.late-a.late);
+    const n=open[0],s=sum(CL),late=isLate(n);items.push({c,late,n,p:s.p,more:open.length-1,html:`${logo(c)}<b>${esc(clientName(c))}</b><span>${esc(catName(n.cat))} ${late?'was due':'due'} ${esc(fmtD(n.due))}</span><span class="tp ${late?'bad':''}">${s.p}% done</span>${open.length>1?`<span class="mut">+${open.length-1} more</span>`:''}`})}
+  items.sort((a,b)=>b.late-a.late);dlCards(items);
   el.hidden=!items.length;document.body.classList.toggle('hastick',!!items.length);if(!items.length)return;
   const one=items.map(x=>`<button class="ti ${x.late?'late':''}" data-tick="${esc(x.c)}">${x.html}</button>`).join('<i class="sep"></i>');
   if(one===tickSig)return;tickSig=one;const t=$('#tickT');t.innerHTML=one+'<i class="sep"></i>'+one;t.style.animationDuration=Math.max(18,items.length*7)+'s'}
+
+/* phone: deadlines as swipe cards instead of the moving bar */
+let dlSig='';
+function dlCards(items){const el=$('#dlS');if(!el)return;const sig=items.map(x=>[x.c,x.late,x.n.id,x.n.due,x.p,x.more].join('|')).join(';');if(sig===dlSig)return;dlSig=sig;el.hidden=!items.length;if(!items.length){el.innerHTML='';return}
+  const lateN=items.filter(x=>x.late).length;
+  el.innerHTML=`<div class="cuh"><b>${svgI('cal',2.2)} Deadlines${lateN?` <span class="dlbad">${lateN} late</span>`:''}</b><span class="mut">${items.length} client${items.length>1?'s':''}</span></div>
+   <div class="dll">${items.map(x=>{const d=dayDiff(x.n.due),when=x.late?'Late':d===0?'Due today':d===1?'Tomorrow':`In ${d} days`;
+     return `<button class="dlc ${x.late?'late':d<=1?'soon':''}" data-tick="${esc(x.c)}"><span class="dlt">${logo(x.c,'')}<span><b>${esc(clientName(x.c))}</b><small>${esc(catName(x.n.cat))}</small></span></span>
+      <span class="dlw"><em>${esc(when)}</em><small>${esc(fmtD(x.n.due))}${x.more>0?` · +${x.more} more`:''}</small></span>
+      <span class="dlp"><i style="width:${Math.max(3,x.p)}%"></i></span><span class="dlpt">${x.p}% done</span></button>`}).join('')}</div>`}
 /* ---------- special days (Pakistan national, Islamic, global and sale days) ---------- */
 const SD_FIXED=[[1,1,'New Year','global'],[2,5,'Kashmir Solidarity Day','national'],[2,14,"Valentine's Day",'global'],[3,8,"International Women's Day",'global'],[3,23,'Pakistan Day','national'],[4,7,'World Health Day','global'],[4,22,'Earth Day','global'],[5,1,'Labour Day','national'],[5,28,'Youm-e-Takbeer','national'],[6,5,'World Environment Day','global'],[8,14,'Independence Day','national'],[9,6,'Defence Day','national'],[9,11,'Quaid-e-Azam death anniversary','national'],[10,5,"World Teachers' Day",'global'],[10,15,'Global Handwashing Day','global'],[11,9,'Iqbal Day','national'],[11,11,'11.11 Sale','sale'],[12,12,'12.12 Sale','sale'],[12,25,'Quaid-e-Azam Day & Christmas','national'],[12,31,"New Year's Eve",'global']];
 const SD_HIJRI=[[1,1,'Islamic New Year'],[1,10,'Ashura'],[3,12,'Eid Milad-un-Nabi'],[7,27,'Shab-e-Meraj'],[8,15,'Shab-e-Barat'],[9,1,'Ramadan starts'],[9,27,'Laylat-ul-Qadr'],[10,1,'Eid-ul-Fitr'],[12,10,'Eid-ul-Adha']];
@@ -1745,7 +1877,11 @@ function sdItem(x){const d=dObj(x.date);return `<button class="sdi k-${x.k} ${x.
 function sdRender(){if(!meDoc)return;let L=upcoming(75,12);if(!L.length)L=upcoming(400,4);
   const side=$('#sdays'),strip=$('#sdaysS');document.body.classList.add('hasdays');
   if(side){const one=L.map(sdItem).join('');const sig=one+JSON.stringify(upEvents().map(e=>[e.id,e.name,e.start,e.end,e.place]));side.classList.toggle('hasev',!!upEvents().length);if(side.dataset.sig!==sig){side.dataset.sig=sig;const E=upEvents().slice(0,3);side.innerHTML=`${E.length?`<div class="sdh"><b>${svgI('cal',2.2)} Upcoming events</b><button data-go="days">All</button></div><div class="evl">${E.map(evItem).join('')}</div><hr class="sdsep">`:''}<div class="sdh"><b>${svgI('star',2.2)} Special days</b><button data-go="days">See all</button></div><p class="sdp">Plan the posts early.</p><div class="sdv"><div class="sdl" style="animation-duration:${Math.max(24,L.length*6)}s">${one}<div class="sdgap"></div>${one}</div></div>`}}
-  if(strip){const E=upEvents().slice(0,4),sig=L.map(x=>x.date+x.n).join()+JSON.stringify(E.map(e=>[e.id,e.name,e.start,e.end]));if(strip.dataset.sig!==sig){strip.dataset.sig=sig;const one=E.map(e=>`<button class="sdc ev" data-go="days">${svgI('cal',2)}<b>${esc(e.name)}</b> <span>${esc(evRange(e))} · ${esc(evWhen(e))}</span></button>`).join('')+L.map(x=>`<button class="sdc k-${x.k} ${x.in<=7?'near':''}" data-go="days"><b>${esc(x.n)}</b> <span>${esc(fmtD(x.date))} · ${esc(inTxt(x.in))}</span></button>`).join('');strip.innerHTML=`<button class="sdlab" data-go="days">${svgI('star',2.2)} ${E.length?'Events & days':'Special days'}</button><div class="sdsv"><div class="sdst" style="animation-duration:${Math.max(20,L.length*6)}s">${one}${one}</div></div>`}}}
+  if(strip){const E=upEvents().slice(0,4),DL=L.slice(0,10),sig=DL.map(x=>x.date+x.n).join()+JSON.stringify(E.map(e=>[e.id,e.name,e.start,e.end]));if(strip.dataset.sig!==sig){strip.dataset.sig=sig;
+    const mon=ds=>dObj(ds).toLocaleString('en-GB',{month:'short'}),KL={national:'Pakistan',islamic:'Islamic',global:'World day',sale:'Sale',brand:'Brand'};
+    const tiles=E.map(e=>{const live=e.start<=todayS();return `<button class="cut ev ${live?'live':''}" data-go="days"><span class="cuk">${svgI('cal',2)} Event</span><span class="cud"><b>${dObj(e.start).getDate()}</b><small>${esc(mon(e.start))}</small></span><span class="cun">${esc(e.name)}</span><span class="cuw">${esc(live?'On now':evWhen(e))}</span></button>`}).join('')
+      +DL.map(x=>`<button class="cut k-${x.k} ${x.in<=7?'near':''}" data-go="days"><span class="cuk">${esc(KL[x.k]||'Day')}</span><span class="cud"><b>${dObj(x.date).getDate()}</b><small>${esc(mon(x.date))}</small></span><span class="cun">${esc(x.n)}</span><span class="cuw">${esc(inTxt(x.in))}</span></button>`).join('');
+    strip.innerHTML=`<div class="cuh"><b>${svgI('star',2.2)} ${E.length?'Events & special days':'Special days'}</b><button data-go="days">See all</button></div><div class="cul">${tiles}</div>`}}}
 function daysView(){const a=admin(),d=dObj(todayS()),months=[];
   for(let i=0;i<12;i++){const m=new Date(d.getFullYear(),d.getMonth()+i,1),key=`${m.getFullYear()}-${pad(m.getMonth()+1)}`,L=[];const e=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();
     for(let k=1;k<=e;k++){const ds=`${key}-${pad(k)}`;if(ds<todayS())continue;for(const x of daysOn(ds))L.push({...x,date:ds,in:Math.round((dObj(ds)-dObj(todayS()))/864e5)})}months.push([m,L])}
@@ -1793,6 +1929,65 @@ function reportsView(){subReport();const D=repDay||todayS(),a=admin(),T=todayS()
   ${a?(subMonLogs(ymOf(D)),`<div class="card" style="margin-top:16px"><div class="chd"><h2>Work logged in ${esc(mName(ymOf(D)))}</h2><span class="mut" style="font-size:13px">pieces per person</span></div>${monthTable(ymOf(D))}</div>`):''}`}
 
 
+
+/* ---------- weather: Nowshera Virkan (office pin), free open-source data from Open-Meteo ---------- */
+const WX_HOME={lat:31.9661,lng:73.9771};let wx=null,wxT=0,wxBusy=false;
+const mShortL=m=>{const[y,mo]=m.split('-').map(Number);return new Date(y,mo-1,1).toLocaleString('en-GB',{month:'short',year:'numeric'})};
+function wxKind(c,aqi){if(c<=2&&aqi>=151)return['Hazy, smog','haze'];if(c===0)return['Clear','sun'];if(c===1)return['Mostly clear','sun'];if(c===2)return['Partly cloudy','part'];if(c===3)return['Cloudy','cloud'];
+  if(c===45||c===48)return['Fog','fog'];if(c>=51&&c<=57)return['Drizzle','drizzle'];if(c>=61&&c<=67)return['Rain','rain'];if(c>=71&&c<=77)return['Snow','snow'];if(c>=80&&c<=82)return['Showers','rain'];if(c>=85&&c<=86)return['Snow showers','snow'];if(c>=95)return['Thunderstorm','storm'];return['Cloudy','cloud']}
+function wxIco(k,day=1){const cl='<path class="wcl" d="M7.2 19h9.9a4.2 4.2 0 0 0 .6-8.36A6.2 6.2 0 0 0 5.9 11.9 3.6 3.6 0 0 0 7.2 19z"/>';
+  const sun=(x,y,r)=>`<g class="wsun"><circle cx="${x}" cy="${y}" r="${r}" fill="#FFC83D"/><g stroke="#FFC83D" stroke-width="1.6" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a=>{const t=a*Math.PI/180,c=Math.cos(t),s=Math.sin(t);return `<line x1="${(x+c*(r+2)).toFixed(1)}" y1="${(y+s*(r+2)).toFixed(1)}" x2="${(x+c*(r+3.8)).toFixed(1)}" y2="${(y+s*(r+3.8)).toFixed(1)}"/>`}).join('')}</g></g>`;
+  const moon=(x,y,r)=>`<path class="wmoon" d="M${x+r*.35} ${y-r}a${r} ${r} 0 1 0 ${r*.65} ${r*1.55}A${r*.8} ${r*.8} 0 0 1 ${x+r*.35} ${y-r}z" fill="#EEF1DC"/>`;
+  const drops=(n,col,dot)=>Array.from({length:n},(_,i)=>dot?`<circle class="wdrop" style="animation-delay:${i*.25}s" cx="${8.5+i*3.5}" cy="21" r=".9" fill="${col}"/>`:`<line class="wdrop" style="animation-delay:${i*.22}s" x1="${9+i*3.4}" y1="20" x2="${8+i*3.4}" y2="22.6" stroke="${col}" stroke-width="1.6" stroke-linecap="round"/>`).join('');
+  const b={sun:day?sun(12,12,4.6):moon(12,12,6),part:(day?sun(8.5,8.5,3.4):moon(9,8.5,4.2))+cl,cloud:cl,rain:cl+drops(3,'#5BC0FF'),drizzle:cl+drops(3,'#9BD9FF',1),snow:cl+drops(3,'#fff',1),
+    storm:cl+'<path class="wbolt" d="M12.6 15.2 10.4 19.4h2.4l-1.3 3.6 3.9-5.1h-2.5l1.4-2.7z" fill="#D1FB01"/>',
+    fog:'<g class="wfog" stroke="#D8DCC6" stroke-width="1.8" stroke-linecap="round"><line x1="4" y1="9" x2="20" y2="9"/><line x1="6" y1="13" x2="18" y2="13"/><line x1="4" y1="17" x2="20" y2="17"/></g>',
+    haze:(day?sun(12,9,3.6):moon(12,9,4.5))+'<g class="wfog" stroke="#C9B98F" stroke-width="1.8" stroke-linecap="round"><line x1="4" y1="16" x2="20" y2="16"/><line x1="6.5" y1="19.6" x2="17.5" y2="19.6"/></g>'}[k]||cl;
+  return `<svg class="wxi k-${k}" viewBox="0 0 24 24" aria-hidden="true">${b}</svg>`}
+const AQI=a=>a==null?null:a<=50?['Good','#3BB54A']:a<=100?['Moderate','#E3B600']:a<=150?['Poor for sensitive','#FF8A3D']:a<=200?['Unhealthy','#E5482A']:a<=300?['Very unhealthy','#9B4DCA']:['Hazardous','#7E0023'];
+const wxNx=0,wxH=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric'}).replace(' ',' ');
+function wxInit(){try{if(!wx){const c=JSON.parse(ls('bz_wx')||'null');if(c&&c.d)wx=c}}catch(e){}if(wx)wxChip();
+  const L=office?.lat&&office?.lng?{lat:+office.lat,lng:+office.lng}:WX_HOME,same=wx&&Math.abs(wx.lat-L.lat)<.01&&Math.abs(wx.lng-L.lng)<.01;
+  if(!same||Date.now()-(wx?.at||0)>30*60e3)wxLoad(L)}
+async function wxLoad(L){if(wxBusy)return;wxBusy=true;try{const q=`latitude=${L.lat}&longitude=${L.lng}&timezone=Asia%2FKarachi`;
+  const [d,a]=await Promise.all([fetch(`https://api.open-meteo.com/v1/forecast?${q}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,visibility&hourly=temperature_2m,precipitation_probability,weather_code,is_day,visibility&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,uv_index_max&forecast_days=7&timeformat=unixtime`).then(r=>r.ok?r.json():null),
+    fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?${q}&current=us_aqi,pm2_5&hourly=us_aqi&forecast_days=1&timeformat=unixtime`).then(r=>r.ok?r.json():null).catch(()=>null)]);
+  if(d&&d.current){wx={d,a,at:Date.now(),lat:L.lat,lng:L.lng};try{ls('bz_wx',JSON.stringify(wx))}catch(e){}wxChip();if(!$('#wxp').hidden)wxDraw()}}catch(e){}wxBusy=false}
+setInterval(()=>{if(!document.hidden&&meDoc&&wx&&Date.now()-wx.at>30*60e3)wxInit()},5*60e3);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&meDoc&&(!wx||Date.now()-wx.at>30*60e3))wxInit()});
+function wxNow(){const c=wx.d.current,aq=wx.a?.current?.us_aqi;const[k,ic]=wxKind(c.weather_code,aq);return{c,aq,k,ic,day:!!c.is_day}}
+function wxChip(){const b=$('#wxBtn');if(!b||!wx?.d?.current)return;const n=wxNow();b.hidden=false;b.dataset.k=n.ic;b.classList.toggle('night',!n.day);
+  b.innerHTML=`${wxIco(n.ic,n.day)}<b>${Math.round(n.c.temperature_2m)}°</b><span class="wxl">${esc(n.k)}</span>`;b.title=`${n.k}, ${Math.round(n.c.temperature_2m)}°C in Nowshera Virkan`}
+function wxTips(){const n=wxNow(),h=wx.d.hourly,dl=wx.d.daily,now=Date.now()/1000,t=[];
+  const nx=h.time.map((x,i)=>({x,i})).filter(o=>o.x>=now-1800&&o.x<now+12*3600);
+  const wk=h.time.map((x,i)=>({x,i})).filter(o=>{const hr=new Date(o.x*1000).getHours();return o.x>=now-1800&&o.x<now+24*3600&&hr>=8&&hr<=18});
+  const r=wk.find(o=>(h.precipitation_probability[o.i]||0)>=50&&h.weather_code[o.i]>=51);
+  if(r){const tmr=new Date(r.x*1000).getDate()!==new Date().getDate();t.push(['rain',`Rain likely ${tmr?'tomorrow ':''}around ${wxH(r.x*1000)} (${h.precipitation_probability[r.i]}%). Keep parcels covered and send riders before it.`])}
+  if(n.c.weather_code===45||n.c.weather_code===48||(n.c.visibility!=null&&n.c.visibility<1000))t.push(['fog','Fog right now. Roads are slow, so parcels and pickups may run late.']);
+  else if(dl.weather_code[1]===45||dl.weather_code[1]===48)t.push(['fog','Fog expected tomorrow. Leave a little early for the office.']);
+  if(n.aq>=151)t.push(['haze',`Smog: the air is unhealthy (AQI ${n.aq}). Wear a mask outside and keep outdoor shoots short.`]);else if(n.aq>=101)t.push(['haze',`Air is poor for sensitive people (AQI ${n.aq}).`]);
+  if(dl.temperature_2m_max[0]>=40)t.push(['sun','Very hot today. Drink water and keep products out of direct sun.']);
+  if(!t.length&&n.day&&n.c.weather_code<=2)t.push(['sun','Good light and dry weather: a nice time for outdoor shoots and deliveries.']);
+  if(!t.length)t.push([n.ic,'No weather trouble expected for work in the next few hours.']);return t}
+function wxDraw(){const p=$('#wxp');if(!wx?.d){p.innerHTML='<p class="mut" style="padding:16px">Loading the weather…</p>';return}
+  const n=wxNow(),d=wx.d,h=d.hourly,dl=d.daily,now=Date.now()/1000,aq=AQI(n.aq);
+  const hrs=h.time.map((x,i)=>({x,i})).filter(o=>o.x>=now-3600).slice(0,13);
+  const lo=Math.min(...dl.temperature_2m_min),hi=Math.max(...dl.temperature_2m_max),span=Math.max(1,hi-lo);
+  const tm=t=>new Date(t*1000).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+  p.dataset.k=n.ic;p.classList.toggle('night',!n.day);
+  p.innerHTML=`<div class="wxh"><div class="wxloc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Nowshera Virkan${office?.lat?' · office':''}</div><button class="wxx" id="wxClose" type="button" aria-label="Close weather">×</button>
+    <div class="wxmain">${wxIco(n.ic,n.day)}<div><b>${Math.round(n.c.temperature_2m)}°</b><span>${esc(n.k)}</span></div></div>
+    <div class="wxhl">H ${Math.round(dl.temperature_2m_max[0])}° · L ${Math.round(dl.temperature_2m_min[0])}° · Feels ${Math.round(n.c.apparent_temperature)}°</div>
+    <div class="wxst"><span><small>Humidity</small><b>${Math.round(n.c.relative_humidity_2m)}%</b></span><span><small>Wind</small><b>${Math.round(n.c.wind_speed_10m)} km/h</b></span><span><small>Rain today</small><b>${dl.precipitation_probability_max[0]??0}%</b></span>${aq?`<span><small>Air (AQI)</small><b style="color:${aq[1]}">${n.aq}</b></span>`:''}</div></div>
+   ${aq?`<div class="wxaq" style="--aq:${aq[1]}"><i style="left:${Math.min(100,n.aq/3)}%"></i></div><p class="wxaql"><b style="color:${aq[1]}">${esc(aq[0])}</b> air · PM2.5 ${Math.round(wx.a.current.pm2_5)} µg/m³</p>`:''}
+   <ul class="wxtips">${wxTips().map(([k,t])=>`<li>${wxIco(k,1)}<span>${esc(t)}</span></li>`).join('')}</ul>
+   <h4>Next hours</h4><div class="wxhr">${hrs.map((o,j)=>`<div class="${j===0?'now':''}"><small>${j===0?'Now':esc(wxH(o.x*1000))}</small>${wxIco(wxKind(h.weather_code[o.i])[1],h.is_day[o.i])}<b>${Math.round(h.temperature_2m[o.i])}°</b><em>${(h.precipitation_probability[o.i]||0)>=20?h.precipitation_probability[o.i]+'%':''}</em></div>`).join('')}</div>
+   <h4>7 days</h4><ul class="wxd">${dl.time.map((t,i)=>{const a=(dl.temperature_2m_min[i]-lo)/span*100,b=(dl.temperature_2m_max[i]-lo)/span*100;return `<li><span class="wdn">${i===0?'Today':new Date(t*1000).toLocaleDateString('en-GB',{weekday:'short'})}</span>${wxIco(wxKind(dl.weather_code[i])[1],1)}<em>${(dl.precipitation_probability_max[i]||0)>=20?dl.precipitation_probability_max[i]+'%':''}</em><span class="wlo">${Math.round(dl.temperature_2m_min[i])}°</span><span class="wbar"><i style="left:${a}%;width:${Math.max(6,b-a)}%"></i></span><span class="whi">${Math.round(dl.temperature_2m_max[i])}°</span></li>`}).join('')}</ul>
+   <p class="wxsrc">Sunrise ${tm(dl.sunrise[0])} · Sunset ${tm(dl.sunset[0])} · UV ${Math.round(dl.uv_index_max[0]||0)}<br>Updated ${esc(ago(wx.at))} · Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></p>`}
+document.addEventListener('click',e=>{const p=$('#wxp');if(!p)return;
+  if(e.target.closest('#wxBtn')){const open=p.hidden;p.hidden=!open;$('#wxBtn').setAttribute('aria-expanded',String(open));if(open){$('#np').hidden=true;wxDraw();if(Date.now()-(wx?.at||0)>15*60e3)wxInit()}return}
+  if(e.target.closest('#wxClose')||(!p.hidden&&!e.target.closest('#wxp'))){p.hidden=true;$('#wxBtn')?.setAttribute('aria-expanded','false')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#wxp').hidden){$('#wxp').hidden=true;$('#wxBtn')?.setAttribute('aria-expanded','false')}});
 /* ---------- PDF report export (A4 colour, Metricool-style) ---------- */
 let rxOpen=false,rxP='month',rxM='',rxDay='',rxFrom='',rxTo='',rxC='',rxRows=30,rxBusy='';
 const rxSec={tasks:true,logs:true,parcels:true,gallery:true,team:true,bill:false};
