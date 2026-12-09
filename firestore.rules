@@ -7,6 +7,7 @@ service cloud.firestore {
     function member() { return signedIn() && exists(myDoc()) && get(myDoc()).data.uid == request.auth.uid; }
     function isAdmin() { return member() && get(myDoc()).data.admin == true; }
     function billing() { return member() && (get(myDoc()).data.admin == true || get(myDoc()).data.billing == true); }
+    function checker() { return signedIn() && request.auth.token.email == 'office-checker@buzzstride.team'; }
     function open() { return !exists(/databases/$(database)/documents/meta/setup); }
 
     match /meta/{id} {
@@ -15,7 +16,7 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
     match /members/{u} {
-      allow read: if member();
+      allow read: if member() || checker();
       allow create, delete: if isAdmin() || open();
       // A person claims their own username once, by setting uid to their own login.
       allow update: if isAdmin() || (signedIn() && uname() == u && resource.data.uid == ''
@@ -127,6 +128,15 @@ service cloud.firestore {
     match /logFull/{id} {
       allow read, create: if member();
       allow delete: if member();
+    }
+    // Office Wi-Fi checker: an office computer saves which team phones are on the office Wi-Fi
+    match /wifiseen/{id} {
+      allow read: if member();
+      allow write: if checker() || isAdmin();
+    }
+    match /checker/{id} {
+      allow read: if member();
+      allow write: if checker() || isAdmin();
     }
     // Leave days
     match /leaves/{id} {
