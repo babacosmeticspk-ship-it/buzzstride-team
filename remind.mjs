@@ -148,6 +148,26 @@ if (office && mins >= hm(office[0]) + 30 && mins < hm(office[1])) {
   }
 }
 
+// 2f. End-of-day summary for Hamza (admins): what each person finished and uploaded today
+if (office && mins >= hm(office[1]) - 5 && mins <= hm(office[1]) + 15) {
+  const sr = db.doc('meta/daysum-' + today);
+  if (!(await sr.get()).exists) {
+    await sr.set({ at: Date.now() });
+    const start = Date.UTC(pk.getUTCFullYear(), pk.getUTCMonth(), pk.getUTCDate()) - PK;
+    const done = (await db.collection('tasks').where('doneAt', '>=', start).get()).docs.map(d => d.data());
+    const ups = (await db.collection('uploads').where('date', '==', today).get()).docs.map(d => d.data());
+    const dsp = (await db.collection('dspPhotos').where('date', '==', today).get()).docs.map(d => d.data());
+    const logs = (await db.collection('worklog').where('date', '==', today).get()).docs.map(d => d.data());
+    const lines = Object.keys(members).filter(u => !members[u].admin).map(u => {
+      const L = logs.filter(l => l.by === u), n = L.reduce((s, l) => s + (Number(l.n) || 0), 0);
+      const kinds = [...new Set(L.map(l => l.cat))].length;
+      const d = done.filter(t => (t.by || t.who) === u).length, p = ups.filter(x => x.by === u).length + dsp.filter(x => x.by === u).length;
+      return `${first(u)}: ${n} pieces logged${kinds ? ` (${kinds} type${kinds > 1 ? 's' : ''})` : ''}, ${d} tasks done, ${p} upload${p === 1 ? '' : 's'}`;
+    });
+    for (const a of admins) { await push(a, "Today's team work", lines.join('\n'), 'daysum'); await note(a, "Today's team work: " + lines.join(' · '), '', 'daysum'); }
+  }
+}
+
 // 3. One hour before the deadline, and when it passes
 for (const t of open) {
   const ms = dueMs(t); if (!ms) continue; const left = ms - now, cn = clients[t.client] || t.client;

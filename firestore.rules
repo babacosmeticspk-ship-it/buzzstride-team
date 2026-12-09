@@ -6,6 +6,7 @@ service cloud.firestore {
     function myDoc() { return /databases/$(database)/documents/members/$(uname()); }
     function member() { return signedIn() && exists(myDoc()) && get(myDoc()).data.uid == request.auth.uid; }
     function isAdmin() { return member() && get(myDoc()).data.admin == true; }
+    function billing() { return member() && (get(myDoc()).data.admin == true || get(myDoc()).data.billing == true); }
     function open() { return !exists(/databases/$(database)/documents/meta/setup); }
 
     match /meta/{id} {
@@ -19,7 +20,9 @@ service cloud.firestore {
       // A person claims their own username once, by setting uid to their own login.
       allow update: if isAdmin() || (signedIn() && uname() == u && resource.data.uid == ''
         && request.resource.data.uid == request.auth.uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uid']));
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uid']))
+        // Everyone can set their own profile picture and title
+        || (member() && uname() == u && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['photo', 'title']));
     }
     match /clients/{id} {
       allow read: if member();
@@ -38,13 +41,29 @@ service cloud.firestore {
       allow create, delete: if isAdmin() || open();
       // Team members may only move their own task forward: progress, status and comment count.
       allow update: if isAdmin() || (member() && resource.data.who == uname()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'doneN', 'doneAt', 'by', 'lastAct', 'cc']))
-        || (member() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cc', 'lastAct']));
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'doneN', 'doneAt', 'by', 'lastAct', 'cc', 'pf']))
+        || (member() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cc', 'lastAct', 'pf']));
       match /comments/{c} {
         allow read: if member();
         allow create: if member() && request.resource.data.by == uname();
         allow delete: if isAdmin();
       }
+      // Proof-of-work screenshots
+      match /proofs/{p} {
+        allow read: if member();
+        allow create: if member() && request.resource.data.by == uname();
+        allow delete: if isAdmin() || (member() && resource.data.by == uname());
+      }
+    }
+    // Billing & invoices: admins and members with billing access
+    match /invoices/{id} {
+      allow read: if billing();
+      allow create: if billing() && request.resource.data.by == uname();
+      allow update, delete: if isAdmin() || (billing() && resource.data.by == uname());
+    }
+    match /invImg/{id} {
+      allow read, create: if billing();
+      allow delete: if isAdmin() || billing();
     }
     match /notifs/{id} {
       allow read: if member() && (resource.data.to == uname() || isAdmin());
@@ -62,6 +81,58 @@ service cloud.firestore {
       allow read: if member();
       allow create, update: if member() && request.resource.data.by == uname();
       allow delete: if isAdmin();
+    }
+    // Daily dispatch list photos (small preview + full photo kept apart)
+    match /dspPhotos/{id} {
+      allow read: if member();
+      allow create: if member() && request.resource.data.by == uname();
+      allow delete: if isAdmin() || (member() && resource.data.by == uname());
+    }
+    match /dspFull/{id} {
+      allow read, create: if member();
+      allow delete: if member();
+    }
+    // Special days added by the admin (client launches, brand anniversaries)
+    match /sdays/{id} {
+      allow read: if member();
+      allow write: if isAdmin();
+    }
+    // Upcoming events (exhibitions, launches, campaigns)
+    match /events/{id} {
+      allow read: if member();
+      allow write: if isAdmin();
+    }
+    // Daily report feed of uploads (small previews only)
+    match /uploads/{id} {
+      allow read: if member();
+      allow create: if isAdmin() || (member() && request.resource.data.by == uname());
+      allow delete: if isAdmin() || (member() && resource.data.by == uname());
+    }
+    // Lets the admin list all proof screenshots at once
+    match /{path=**}/proofs/{p} {
+      allow read: if member();
+    }
+    // App opens that could not be confirmed at the office (shown in the daily report, never counted)
+    match /appopen/{id} {
+      allow read: if member();
+      allow create, update: if member() && request.resource.data.u == uname();
+      allow delete: if isAdmin();
+    }
+    // Work each person logs themselves (company, type, how many, note, screenshots)
+    match /worklog/{id} {
+      allow read: if member();
+      allow create: if member() && request.resource.data.by == uname();
+      allow delete: if isAdmin() || (member() && resource.data.by == uname());
+    }
+    match /logFull/{id} {
+      allow read, create: if member();
+      allow delete: if member();
+    }
+    // Leave days
+    match /leaves/{id} {
+      allow read: if member();
+      allow create, update: if isAdmin() || (member() && request.resource.data.u == uname() && request.resource.data.by == uname());
+      allow delete: if isAdmin() || (member() && resource.data.u == uname());
     }
     match /attendance/{id} {
       allow read: if member();
