@@ -672,6 +672,7 @@ b.amber{color:#B7791F}b.red,.red{color:#B42318}
 .upt em{font-style:normal;font-size:11px;color:#6b6f5d;padding:0 8px 6px;display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .upt.ld{opacity:.5}.upt:focus-visible{outline:3px solid #090B03}
 .upc .chd button{font-size:13px!important;padding:6px 12px!important;min-height:34px}
+.offn{display:flex;gap:6px;align-items:flex-start;margin:10px 0 0;padding:8px 10px;border-radius:12px;background:#FFF4E5;color:#8A5A00;font-size:13px}.offn svg{width:15px;height:15px;flex:none;margin-top:2px}
 /* office check */
 .offv{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;margin:-6px 0 14px;padding:8px 12px;border-radius:14px;background:#24281A;color:#C9CDB8;font-size:13px;font-weight:600}
 .offv.ok{background:#D1FB01;color:#090B03}.offv span{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.offv.no{background:#3A1A14;color:#FFB4A6}.offv svg{width:14px;height:14px}
@@ -1183,8 +1184,11 @@ function officeCheck(force){if(offBusy)return offBusy;if(!force&&offState.at&&Da
     else{let dist=null,acc=null;if(office.lat){const c=await myPos();if(c){dist=Math.round(distM(c.latitude,c.longitude,office.lat,office.lng));acc=Math.round(c.accuracy||0)}}
       st=dist!==null&&dist<=(office.radius||150)+Math.min(acc||0,80)?{ok:true,via:'gps',ip,dist,acc}:{ok:false,via:'',ip,dist,acc}}
     offState={...st,at:Date.now()};offBusy=null;if(prev!==offState.ok&&tab==='att')render();return offState})();return offBusy}
+let openW=0;
+function noteOpen(st){const now=Date.now();if(now-openW<10*60e3)return;openW=now;const T=todayS();
+  setDoc(doc(db,'appopen',`${T}_${me}`),{u:me,date:T,month:T.slice(0,7),opens:arrayUnion(now),last:now,dist:st.dist??null,why:st.dist==null?'location off':'away'},{merge:true}).catch(()=>{})}
 async function beat(force){if(!meDoc||document.hidden)return;const T=todayS(),ref=doc(db,'attendance',`${T}_${me}`),mine=todayAtt(me);let extra={};
-  if(officeOn()){const st=await officeCheck(force);if(!st.ok)return false;extra={via:st.via,vlast:Date.now()}}
+  if(officeOn()){const st=await officeCheck(force);if(!st.ok){noteOpen(st);return false}extra={via:st.via,vlast:Date.now()}}
   const now=Date.now(),lp=(mine?.pings||[]).slice(-1)[0]||0;if(officeOn()&&mine&&now-lp>25*60e3)extra.pings=arrayUnion(now);
   try{if(!mine)await setDoc(ref,{u:me,date:T,month:T.slice(0,7),in:now,last:now,workday:!!OFFICE[new Date().getDay()],...extra,...(officeOn()?{pings:[now]}:{})});else if(!mine.out||now-mine.out>60e3)await updateDoc(ref,{last:now,...extra,...(mine.out?{out:null}:{})})}catch(e){}
   return true}
@@ -1486,9 +1490,10 @@ function daysView(){const a=admin(),d=dObj(todayS()),months=[];
   <div class="sdmonths">${months.map(([m,L])=>`<div class="card"><h2>${esc(m.toLocaleString('en-GB',{month:'long',year:'numeric'}))}</h2>${L.length?`<ul class="sdlist">${L.map(x=>`<li class="k-${x.k} ${x.in<=7?'near':''}"><span class="sdd"><b>${dObj(x.date).getDate()}</b><small>${esc(dObj(x.date).toLocaleString('en-GB',{weekday:'short'}))}</small></span><span class="sdt"><b>${esc(x.n)}</b><small>${esc(inTxt(x.in))} · ${esc(SD_KIND[x.k])}${x.x?' · expected':''}</small></span>${a&&x.id?`<button class="pfx" data-sddel="${esc(x.id)}" aria-label="Remove ${esc(x.n)}">${msgArm==='s'+x.id?'Delete?':svgI('trash',2)}</button>`:''}</li>`).join('')}</ul>`:'<p class="mut">No special days.</p>'}</div>`).join('')}</div>`}
 
 /* ---------- daily report: who came, what they finished, what they uploaded ---------- */
-let repDay='',repUps=[],repDsp=[],repUnsub=[],repSig='';
+let repDay='',repUps=[],repDsp=[],repOpen=[],repUnsub=[],repSig='';
 function subReport(){const D=repDay||todayS();if(repSig===D)return;repSig=D;repUnsub.forEach(f=>f());repUnsub=[];repUps=[];repDsp=[];
   repUnsub.push(onSnapshot(query(collection(db,'uploads'),where('date','==',D)),s=>{repUps=s.docs.map(d=>({id:d.id,...d.data()}));if(tab==='reports'||tab==='dash')render()},()=>{}));
+  repUnsub.push(onSnapshot(query(collection(db,'appopen'),where('date','==',D)),s=>{repOpen=s.docs.map(d=>({id:d.id,...d.data()}));if(tab==='reports')render()},()=>{}));
   repUnsub.push(onSnapshot(query(collection(db,'dspPhotos'),where('date','==',D)),s=>{repDsp=s.docs.map(d=>({id:d.id,...d.data(),kind:'dispatch'}));if(tab==='reports'||tab==='dash')render()},()=>{}))}
 async function backfillUploads(){if(!admin())return;try{const f=await getDoc(doc(db,'config','uploads'));if(f.exists())return;const g=await getDocs(collectionGroup(db,'proofs'));let n=0;
   for(const d of g.docs){const p=d.data(),tid=d.ref.path.split('/')[1],t=tasks.find(x=>x.id===tid)||{};const day=dStr(new Date(p.at||Date.now()));
@@ -1509,6 +1514,7 @@ function reportsView(){subReport();const D=repDay||todayS(),a=admin(),T=todayS()
     return `<div class="card repc"><div class="rph"><button class="ahd" data-prof="${esc(m.id)}">${avH(m.id,'m')}<span><b>${esc(m.name)}</b><small>${esc(m.title||m.role||'')}</small></span></button><span class="spill ${ST_COL[st.k]||'n'}">${esc(st.t)}</span></div>
      <div class="acells"><div><small>Came in</small><b>${r?esc(hm(r.in)):'–'}</b></div><div><small>Left</small><b>${l?esc(hm(l)):'–'}</b></div><div class="tot"><small>Total</small><b>${r?esc(hfmt(hoursOf(m.id,r,D))):'–'}</b></div></div>
      ${r?pingBar(m.id,r,D):''}
+     ${(()=>{const o=repOpen.find(x=>x.u===m.id),O=(o?.opens||[]).filter(x=>!r||x<r.in);if(!O.length)return '';const f=Math.min(...O),l=Math.max(...O);return `<p class="offn">${svgI('ai',2)} Opened the app outside the office: ${esc(hm(f))}${l-f>60e3?' – '+esc(hm(l)):''} (${o.why==='location off'?'location was off or not allowed':o.dist!=null?(o.dist>=1000?(o.dist/1000).toFixed(1)+' km':o.dist+' m')+' from the office':'not at the office'}). Not counted.</p>`})()}
      <h3>Work done <span class="mut">${dn.length}</span></h3>${dn.length?`<ul class="repd">${dn.map(t=>`<li><button class="tt" data-open="${esc(t.id)}">${logo(t.client)} <b>${esc(t.title)}</b></button><small>${esc(catName(t.cat))} · ${esc(hm(t.doneAt))}${t.pf?` · ${t.pf} proof${t.pf>1?'s':''}`:''}</small></li>`).join('')}</ul>`:'<p class="mut">Nothing marked done.</p>'}
      <h3>Uploads <span class="mut">${up.length}</span></h3>${up.length?`<div class="upg">${up.map(upThumb).join('')}</div>`:'<p class="mut">No screenshots or photos uploaded.</p>'}</div>`}).join('')}</div>`}
 
