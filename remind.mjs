@@ -130,6 +130,24 @@ if (office && mins >= hm(office[1]) - 30 && mins < hm(office[1])) {
   }
 }
 
+// 2e. Office check every 30 minutes (when turned on in the app): ask people who are at the office to open the app,
+// so their time at the office is confirmed. Stops for someone once they have not been seen at the office for over an hour.
+if (office && mins >= hm(office[0]) + 30 && mins < hm(office[1])) {
+  const oc = (await db.doc('config/office').get()).data() || {};
+  const slot = Math.floor(mins / 30);
+  const pr = db.doc(`meta/ping-${today}-${slot}`);
+  if (oc.on && oc.pingPush && !(await pr.get()).exists) {
+    await pr.set({ at: Date.now() });
+    const att = (await db.collection('attendance').where('date', '==', today).get()).docs.map(d => d.data());
+    for (const r of att) {
+      if (!members[r.u] || members[r.u].admin) continue;
+      const lastSeen = Math.max(r.last || 0, ...(r.pings || []), r.in || 0);
+      if (now - lastSeen > 25 * 60e3 && now - lastSeen < 70 * 60e3)
+        await push(r.u, 'Office check', 'Open the app for a moment so your time at the office is counted.', 'officeping');
+    }
+  }
+}
+
 // 3. One hour before the deadline, and when it passes
 for (const t of open) {
   const ms = dueMs(t); if (!ms) continue; const left = ms - now, cn = clients[t.client] || t.client;
