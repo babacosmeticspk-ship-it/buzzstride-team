@@ -1,0 +1,107 @@
+# Buzzstride Team Board - office Wi-Fi checker
+# Runs on one office computer every 5 minutes. It looks at which team phones are on the
+# office Wi-Fi and saves the time, so attendance is recorded even when the app is closed.
+# First time: double-click setup-checker.cmd (it asks for the checker password once).
+param([switch]$Setup,[switch]$Test)
+$ErrorActionPreference = 'Stop'
+$Dir      = Split-Path -Parent $MyInvocation.MyCommand.Path
+$Self     = $MyInvocation.MyCommand.Path
+$ApiKey   = 'AIzaSyAsYcJjqJ3XexSTWBZJ88y7xd-1i4CCuec'   # public Firebase web key (same as the app)
+$Project  = 'buzzstride-team'
+$Email    = 'office-checker@buzzstride.team'
+$PassFile = Join-Path $Dir 'checker.key'
+$LogFile  = Join-Path $Dir 'checker.log'
+$TaskName = 'Buzzstride Office Checker'
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+
+function Log($m) {
+  $line = "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')  $m"
+  Add-Content -Path $LogFile -Value $line
+  if ($Setup -or $Test) { Write-Host $m }
+  if ((Get-Item $LogFile).Length -gt 1MB) { Get-Content $LogFile -Tail 2000 | Set-Content $LogFile }
+}
+
+if ($Setup) {
+  Write-Host ''
+  Write-Host 'Buzzstride office checker setup' -ForegroundColor Green
+  Write-Host 'Type the checker password you chose in the app (Attendance > Office check).'
+  $p = Read-Host 'Checker password' -AsSecureString
+  $p | ConvertFrom-SecureString | Set-Content $PassFile
+  $vbs  = Join-Path $Dir 'run-hidden.vbs'
+  if (Test-Path $vbs) { $act = New-ScheduledTaskAction -Execute 'wscript.exe' -Argument "`"$vbs`"" }
+  else { $act = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$Self`"" }
+  $trg  = New-ScheduledTaskTrigger -Once -At (Get-Date).Date.AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes 5) -RepetitionDuration (New-TimeSpan -Days 3650)
+  $logon = New-ScheduledTaskTrigger -AtLogOn
+  $set  = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Minutes 4) -MultipleInstances IgnoreNew
+  Register-ScheduledTask -TaskName $TaskName -Action $act -Trigger @($trg,$logon) -Settings $set -Force | Out-Null
+  Write-Host 'Saved. The checker will now run every 5 minutes while this computer is on.' -ForegroundColor Green
+  Write-Host 'Running a first check now...'
+  $Test = $true
+}
+
+$now = Get-Date
+if (-not $Test) {
+  if ($now.DayOfWeek -eq 'Sunday' -or $now.Hour -lt 7 -or $now.Hour -ge 20) { exit 0 }
+}
+try {
+  if (-not (Test-Path $PassFile)) { Log 'No password saved yet. Run setup-checker.cmd first.'; exit 1 }
+  $sec = Get-Content $PassFile | ConvertTo-SecureString
+  $pw  = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec))
+  $auth = Invoke-RestMethod -Method Post -Uri "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=$ApiKey" -ContentType 'application/json' -Body (@{ email = $Email; password = $pw; returnSecureToken = $true } | ConvertTo-Json)
+  $H    = @{ Authorization = "Bearer $($auth.idToken)" }
+  $root = "projects/$Project/databases/(default)/documents"
+  $base = "https://firestore.googleapis.com/v1/$root"
+
+  # Which phone belongs to whom (set by the admin in the app)
+  $mem = Invoke-RestMethod -Uri "$base/members?pageSize=300" -Headers $H
+  $map = @{}
+  foreach ($d in $mem.documents) {
+    $u = ($d.name -split '/')[-1]
+    $vals = $d.fields.macs.arrayValue.values
+    foreach ($v in $vals) { if ($v.stringValue) { $map[(($v.stringValue -replace '-', ':').Trim().ToUpper())] = $u } }
+  }
+
+  # Wake up every device on the office network, then read who answered
+  $cfg = Get-NetIPConfiguration | Where-Object { $_.IPv4DefaultGateway -and $_.NetAdapter.Status -eq 'Up' } | Select-Object -First 1
+  if (-not $cfg) { Log 'This computer is not connected to a network.'; exit 1 }
+  $ip  = ($cfg.IPv4Address | Select-Object -First 1).IPAddress
+  $net = ($ip -split '\.')[0..2] -join '.'
+  for ($round = 0; $round -lt 2; $round++) {
+    $jobs = @()
+    foreach ($i in 1..254) { $jobs += (New-Object System.Net.NetworkInformation.Ping).SendPingAsync("$net.$i", 800) }
+    try { [Threading.Tasks.Task]::WaitAll($jobs) } catch {}
+    Start-Sleep -Milliseconds 600
+  }
+  $nb = Get-NetNeighbor -AddressFamily IPv4 -InterfaceIndex $cfg.InterfaceIndex -ErrorAction SilentlyContinue |
+        Where-Object { $_.State -in 'Reachable', 'Delay', 'Probe' -and $_.LinkLayerAddress -and $_.LinkLayerAddress -notmatch '^(00-){5}00$|^(FF-){5}FF$' -and $_.IPAddress -like "$net.*" }
+  $macs  = @($nb | ForEach-Object { ($_.LinkLayerAddress -replace '-', ':').ToUpper() } | Sort-Object -Unique)
+  $users = @($macs | Where-Object { $map.ContainsKey($_) } | ForEach-Object { $map[$_] } | Sort-Object -Unique)
+  $other = @($macs | Where-Object { -not $map.ContainsKey($_) } | Select-Object -First 40)
+
+  $day = $now.ToString('yyyy-MM-dd'); $month = $now.ToString('yyyy-MM')
+  $ms  = [string][DateTimeOffset]::Now.ToUnixTimeMilliseconds()
+  $writes = @()
+  foreach ($u in $users) {
+    $writes += @{
+      update = @{ name = "$root/wifiseen/${day}_$u"; fields = @{ u = @{ stringValue = $u }; date = @{ stringValue = $day }; month = @{ stringValue = $month } } }
+      updateMask = @{ fieldPaths = @('u', 'date', 'month') }
+      updateTransforms = @(
+        @{ fieldPath = 'slots'; appendMissingElements = @{ values = @(@{ integerValue = $ms }) } },
+        @{ fieldPath = 'first'; minimum = @{ integerValue = $ms } },
+        @{ fieldPath = 'last';  maximum = @{ integerValue = $ms } }
+      )
+    }
+  }
+  $writes += @{ update = @{ name = "$root/checker/status"; fields = @{
+      at = @{ integerValue = $ms }; seen = @{ integerValue = [string]$users.Count }; devices = @{ integerValue = [string]$macs.Count }
+      users = @{ arrayValue = @{ values = @($users | ForEach-Object { @{ stringValue = $_ } }) } }
+      other = @{ arrayValue = @{ values = @($other | ForEach-Object { @{ stringValue = $_ } }) } }
+      pc = @{ stringValue = $env:COMPUTERNAME }; net = @{ stringValue = "$net.x" } } } }
+  $body = @{ writes = $writes } | ConvertTo-Json -Depth 14
+  Invoke-RestMethod -Method Post -Uri "${base}:commit" -Headers $H -ContentType 'application/json' -Body $body | Out-Null
+  Log ("OK  network $net.x  devices $($macs.Count)  team phones: " + ($(if ($users.Count) { $users -join ', ' } else { 'none' })))
+} catch {
+  Log "Error: $($_.Exception.Message)"
+  if ($Setup -or $Test) { Write-Host 'Something went wrong. Check the password, the internet, and checker.log in this folder.' -ForegroundColor Red }
+  exit 1
+}
