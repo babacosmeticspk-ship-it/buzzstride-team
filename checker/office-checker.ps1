@@ -1,5 +1,5 @@
 # Buzzstride Team Board - office Wi-Fi checker
-# Runs on one office computer every 5 minutes. It looks at which team phones are on the
+# Runs on one office computer every 2 minutes. It looks at which team phones are on the
 # office Wi-Fi and saves the time, so attendance is recorded even when the app is closed.
 # First time: double-click setup-checker.cmd (it asks for the checker password once).
 param([switch]$Setup,[switch]$Test)
@@ -30,11 +30,11 @@ if ($Setup) {
   $vbs  = Join-Path $Dir 'run-hidden.vbs'
   if (Test-Path $vbs) { $act = New-ScheduledTaskAction -Execute 'wscript.exe' -Argument "`"$vbs`"" }
   else { $act = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$Self`"" }
-  $trg  = New-ScheduledTaskTrigger -Once -At (Get-Date).Date.AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes 5) -RepetitionDuration (New-TimeSpan -Days 3650)
+  $trg  = New-ScheduledTaskTrigger -Once -At (Get-Date).Date.AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes 2) -RepetitionDuration (New-TimeSpan -Days 3650)
   $logon = New-ScheduledTaskTrigger -AtLogOn
-  $set  = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Minutes 4) -MultipleInstances IgnoreNew
+  $set  = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Seconds 100) -MultipleInstances IgnoreNew
   Register-ScheduledTask -TaskName $TaskName -Action $act -Trigger @($trg,$logon) -Settings $set -Force | Out-Null
-  Write-Host 'Saved. The checker will now run every 5 minutes while this computer is on.' -ForegroundColor Green
+  Write-Host 'Saved. The checker will now run every 2 minutes while this computer is on.' -ForegroundColor Green
   Write-Host 'Running a first check now...'
   $Test = $true
 }
