@@ -1336,6 +1336,7 @@ body.hastick .nstack{bottom:calc(68px + env(safe-area-inset-bottom))}
 .ckon{font-style:normal;color:#2B6A06;font-weight:700}
 .ckml input{min-height:42px;font-family:"Space Mono",monospace;font-size:13px;text-transform:uppercase;width:100%}
 .ckml button{min-height:42px}
+.ckdl{display:inline-block;font-weight:800;background:#D1FB01;color:#090B03!important;padding:4px 10px;border-radius:99px;text-decoration:none}
 .ckpw{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.ckpw input{flex:1 1 200px;min-height:44px}.ckpw button{min-height:44px}
 .ckoth{font-size:12px;line-height:1.7;max-height:180px;overflow:auto;background:#F6F8EC;border-radius:12px;padding:8px 10px}
 .ckr .howto ol{padding-inline-start:20px;margin:8px 0}.ckr .howto li{margin-bottom:8px}
@@ -2127,10 +2128,10 @@ function ckrCard(){const on=ckr.at&&Date.now()-ckr.at<10*60e3,ms=memberList(),se
    ${(ckr.other||[]).length&&on?`<details class="howto"><summary>Devices on the Wi-Fi that are not linked (${ckr.other.length})</summary><p class="mut">Phones, laptops, printers and the TV all show here. To find someone's phone, ask them to turn their Wi-Fi off for a minute: the ID that disappears on the next check is theirs.</p><p class="mono ckoth">${ckr.other.map(esc).join('<br>')}</p></details>`:''}
    <details class="howto"><summary>How to find a phone's Wi-Fi ID (Android)</summary><ol><li>On the phone, open <b>Settings → Wi-Fi</b> (or Connections → Wi-Fi).</li><li>Tap the gear or arrow next to the office Wi-Fi.</li><li>Under <b>Privacy</b> or <b>MAC address type</b>, choose <b>Use device MAC</b> (this keeps the ID the same every day).</li><li>Copy the <b>MAC address</b> shown there (looks like 3A:F1:22:9B:10:7C) and put it next to that person above.</li></ol><p class="mut">Phones must keep Wi-Fi on at the office. If someone leaves their phone at the office, it will look like they stayed, so the app check-in still matters.</p></details>
    <details class="howto" ${ckr.at?'':'open'}><summary>Set up the office computer (one time)</summary><ol>
-    <li>Make a password for the checker here. You will type the same password on the office computer.<div class="ckpw"><input type="password" id="ckPw" placeholder="New checker password (8+ letters)" autocomplete="new-password" value="${esc(ckPw)}"><button type="button" id="ckMake" ${ckBusy?'disabled':''}>${ckBusy?'Saving…':ckr.login?'Change password':'Create checker login'}</button></div></li>
-    <li>On a Windows computer that stays on at the office during work hours and is on the office Wi-Fi or cable, download <a href="checker/buzzstride-checker.zip" download>buzzstride-checker.zip</a> and unzip it into a folder such as <code>C:\\Buzzstride</code>.</li>
-    <li>Double-click <b>setup-checker.cmd</b>, type the checker password and press Enter. It runs a first check and then repeats every 2 minutes, Monday to Saturday, 7 AM to 8 PM.</li>
-    <li>Come back here. The badge turns <b>Running</b> within 2 minutes.</li></ol></details></div>`}
+    <li>On a Windows computer that stays on at the office and is on the office Wi-Fi, download <a class="ckdl" href="checker/buzzstride-checker-setup.cmd" download="buzzstride-checker-setup.cmd">buzzstride-checker-setup.cmd</a>. If Chrome asks, press <b>Keep</b>.</li>
+    <li>Open the file (press <b>Ctrl + J</b> in Chrome and click it). If Windows shows a blue box, press <b>More info</b> and then <b>Run anyway</b>.</li>
+    <li>In the black window, type a new checker password (8+ letters) and press Enter. It creates the login, runs a first check and then repeats every 2 minutes, Monday to Saturday, 7 AM to 8 PM.</li>
+    <li>Come back here. The badge turns <b>Running</b> within 2 minutes.</li></ol></ol></details></div>`}
 async function ckMake(){const pw=($('#ckPw')?.value||'').trim();if(pw.length<8){toast('Use at least 8 letters for the checker password.');return}ckBusy=true;render();
   try{const k=FB_CONFIG.apiKey,body=JSON.stringify({email:'office-checker'+DOMAIN,password:pw,returnSecureToken:true});
     let r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${k}`,{method:'POST',headers:{'content-type':'application/json'},body}),j=await r.json();
