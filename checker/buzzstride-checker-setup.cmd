@@ -88,13 +88,25 @@ if ($Setup) {
     } else { Write-Host "Could not create the checker login: $msg" -ForegroundColor Red; exit 1 }
   }
   $p | ConvertFrom-SecureString | Set-Content $PassFile
-  $vbs  = Join-Path $Dir 'run-hidden.vbs'
-  if (Test-Path $vbs) { $act = New-ScheduledTaskAction -Execute 'wscript.exe' -Argument "`"$vbs`"" }
-  else { $act = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$Self`"" }
-  $trg  = New-ScheduledTaskTrigger -Once -At (Get-Date).Date.AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes 2) -RepetitionDuration (New-TimeSpan -Days 3650)
-  $logon = New-ScheduledTaskTrigger -AtLogOn
-  $set  = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Seconds 100) -MultipleInstances IgnoreNew
-  Register-ScheduledTask -TaskName $TaskName -Action $act -Trigger @($trg,$logon) -Settings $set -Force | Out-Null
+  # Run every 2 minutes. First try a normal Windows scheduled task (no admin needed),
+  # and if Windows does not allow it, start a small hidden loop at login instead.
+  $vbs = Join-Path $Dir 'run-hidden.vbs'
+  $ok = $false
+  try {
+    $tr = "wscript.exe `"$vbs`""
+    $null = & schtasks.exe /Create /F /SC MINUTE /MO 2 /TN $TaskName /TR $tr 2>&1
+    if ($LASTEXITCODE -eq 0) { $ok = $true; Write-Host 'Scheduled task added.' -ForegroundColor Green }
+  } catch {}
+  if (-not $ok) {
+    $loop = Join-Path $Dir 'checker-loop.vbs'
+    $code = "Set sh = CreateObject(""WScript.Shell"")`r`nDo`r`n  sh.Run ""powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File """"$Self"""""", 0, True`r`n  WScript.Sleep 120000`r`nLoop"
+    Set-Content -Path $loop -Value $code -Encoding ASCII
+    $startup = [Environment]::GetFolderPath('Startup')
+    Copy-Item $loop (Join-Path $startup 'Buzzstride checker.vbs') -Force
+    Get-CimInstance Win32_Process -Filter "Name='wscript.exe'" -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -match 'checker' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+    Start-Process wscript.exe -ArgumentList "`"$(Join-Path $startup 'Buzzstride checker.vbs')`""
+    Write-Host 'Checker loop started (it also starts by itself when this computer turns on).' -ForegroundColor Green
+  }
   Write-Host 'Saved. The checker will now run every 2 minutes while this computer is on.' -ForegroundColor Green
   Write-Host 'Running a first check now...'
   $Test = $true
