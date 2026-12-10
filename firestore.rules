@@ -130,6 +130,13 @@ service cloud.firestore {
       allow delete: if member();
     }
     // Office Wi-Fi checker: an office computer saves which team phones are on the office Wi-Fi
+    // Buzzstride Android app: each phone writes its own office minutes
+    match /phoneseen/{id} {
+      allow read: if member();
+      allow create, update: if member() && request.resource.data.u == uname()
+        && id == request.resource.data.date + '_' + uname();
+      allow delete: if isAdmin();
+    }
     match /wifiseen/{id} {
       allow read: if member();
       allow write: if checker() || isAdmin();

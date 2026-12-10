@@ -1325,6 +1325,7 @@ body.hastick .nstack{bottom:calc(68px + env(safe-area-inset-bottom))}
 .mprof>span.avt img,.mprof>span.avt svg{width:100%!important;height:100%!important;object-fit:cover;border-radius:50%;display:block}
 
 /* ===== Wi-Fi checker ===== */
+.bzc{margin-top:14px;border-radius:16px;padding:12px 14px;background:#F1F8E2;border:1px solid #D6EBA6;color:#0E1116;text-align:left}.bzc b{color:#0E1116}.bzc.warn{background:#FFF6E0;border-color:#F2D58A}.bzt{display:flex;gap:10px;align-items:flex-start}.bzt svg{flex:none;margin-top:2px;width:20px;height:20px}.ckr h3 svg{width:18px;height:18px;vertical-align:-3px}.bzt span{min-width:0;display:flex;flex-direction:column;gap:2px}.bzt small{color:#55594A;font-size:13px;line-height:1.4}.bzc .go,.bzc .ghost{margin-top:10px}.bzc .bzdl{display:inline-flex;text-decoration:none}.bzfix{margin:8px 0 0 30px;padding:0;font-size:13px;color:#7A4B00}.bztip{font-size:12.5px;color:#55594A;margin:8px 0 0}.ckr .lnk,.bztip .lnk{background:none;border:0;padding:0;min-height:0;height:auto;box-shadow:none;display:inline;color:#1B5E20;text-decoration:underline;font:inherit;cursor:pointer}.bzc .ghost{background:transparent;border:1.5px solid #0E1116;color:#0E1116;border-radius:999px;padding:9px 18px;font-weight:600;cursor:pointer;min-height:44px}.phl{background:#F3F3EF}.phl2{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}.phl2 li{display:flex;align-items:center;gap:10px}.phl2 li>span:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column}.phl2 small{color:#6B6F60;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ckr .chd .bzdl{text-decoration:none;font-size:13px;padding:6px 12px;min-height:36px;display:inline-flex;align-items:center}
 .wfl{display:flex;gap:8px;align-items:flex-start;margin:8px 0 0;font-size:13px;color:#33362A;background:#EEF9D2;border-radius:12px;padding:7px 10px}
 .wfl svg{width:16px;height:16px;flex:none;margin-top:2px;color:#4E6A00}
 .ckr{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
@@ -1485,7 +1486,7 @@ const uname=s=>String(s).trim().toLowerCase().replace(/[^a-z0-9._-]/g,'');
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function officeNow(){const d=new Date(),o=OFFICE[d.getDay()];if(!o)return{open:false,o};const n=d.getHours()*60+d.getMinutes(),[a,b]=o.map(x=>{const[h,m]=x.split(':').map(Number);return h*60+m});return{open:n>=a&&n<b,o,before:n<a}}
 
-const IC={trend:'<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>',wifi:'<path d="M2 8.8a15 15 0 0 1 20 0M5.2 12.4a10 10 0 0 1 13.6 0M8.5 15.9a5 5 0 0 1 7 0"/><circle cx="12" cy="19.3" r="1.2"/>',star:'<path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1-4.5-4.2 6.1-.8z"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',bill:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',img2:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',check:'<path d="m5 12.5 4.5 4.5L19 7"/>',img:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',cam:'<rect x="2" y="6" width="14" height="12" rx="3"/><path d="m16 10 6-3v10l-6-3"/>',ai:'<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',rcpt:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',box:'<path d="m3 7 9-4 9 4v10l-9 4-9-4z"/><path d="m3 7 9 4 9-4M12 11v10"/>',spark:'<path d="M4 18l5-6 4 3 7-9"/>',ring:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',next:'<path d="m9 5 7 7-7 7"/>',back:'<path d="M15 5 8 12l7 7"/>',plus:'<path d="M12 5v14M5 12h14"/>',home:'<path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',list:'<path d="M9 6h12M9 12h12M9 18h12"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',more:'<circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/>',box:'<path d="M3 7 12 3l9 4v10l-9 4-9-4z"/><path d="m3 7 9 4 9-4M12 11v10"/>',team:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2c3 .2 5.5 2.6 5.5 5.8"/>',plan:'<path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/>',book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>',out:'<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11"/>'};
+const IC={phone:'<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>',trend:'<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>',wifi:'<path d="M2 8.8a15 15 0 0 1 20 0M5.2 12.4a10 10 0 0 1 13.6 0M8.5 15.9a5 5 0 0 1 7 0"/><circle cx="12" cy="19.3" r="1.2"/>',star:'<path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1-4.5-4.2 6.1-.8z"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',bill:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',img2:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',check:'<path d="m5 12.5 4.5 4.5L19 7"/>',img:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',cam:'<rect x="2" y="6" width="14" height="12" rx="3"/><path d="m16 10 6-3v10l-6-3"/>',ai:'<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',rcpt:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',box:'<path d="m3 7 9-4 9 4v10l-9 4-9-4z"/><path d="m3 7 9 4 9-4M12 11v10"/>',spark:'<path d="M4 18l5-6 4 3 7-9"/>',ring:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',next:'<path d="m9 5 7 7-7 7"/>',back:'<path d="M15 5 8 12l7 7"/>',plus:'<path d="M12 5v14M5 12h14"/>',home:'<path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',list:'<path d="M9 6h12M9 12h12M9 18h12"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',more:'<circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/>',box:'<path d="M3 7 12 3l9 4v10l-9 4-9-4z"/><path d="m3 7 9 4 9-4M12 11v10"/>',team:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2c3 .2 5.5 2.6 5.5 5.8"/>',plan:'<path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/>',book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>',out:'<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11"/>'};
 const svgI=(k,sw=2)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
 function tileH(go,icon,title,sub,p,dark){const C=2*Math.PI*29,off=C*(1-(p||0)/100);return `<button class="tile" data-go="${go}"><div class="ico">${p!=null?`<svg class="rg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="none" stroke="#EEF2E2" stroke-width="4"/><circle cx="32" cy="32" r="29" fill="none" stroke="#090B03" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off}"/></svg>`:''}<span class="${dark?'dk':''}">${svgI(icon)}</span></div><b>${esc(title)}</b><small>${esc(sub)}</small></button>`}
 function tiles(){const mineT=tasks.filter(t=>t.who===me&&t.month===month),ms=sum(mineT),open=mineT.filter(t=>t.status!=='done').length,unr=Object.keys(rooms).filter(unread).length,on=memberList().filter(m=>presence(m.id)==='on').length,T=todayS(),pt=dispatches.filter(d=>d.date===T).reduce((a,d)=>a+(+d.count||0),0),myAtt=todayAtt(me);
@@ -1610,10 +1611,10 @@ $('#loginForm').addEventListener('submit',async e=>{
   btn.disabled=false});
 
 
-onAuthStateChanged(auth,user=>{if(claiming)return;if(!user){unsubs.forEach(u=>u());unsubs=[];setMode(false);show('loginView');return}start(user)});
+onAuthStateChanged(auth,user=>{if(claiming)return;if(!user){try{window.BzNative&&BzNative.logout()}catch(e){}unsubs.forEach(u=>u());unsubs=[];setMode(false);show('loginView');return}start(user)});
 function start(user,retry=0){
   unsubs.forEach(u=>u());unsubs=[];members={};clients={};tasks=[];meDoc=null;notifs=[];
-  me=user.email.split('@')[0];show('appView');status('Loading…');
+  me=user.email.split('@')[0];show('appView');status('Loading…');if(window.BzNative){try{BzNative.session(user.refreshToken,me)}catch(e){}}
   const err=()=>{if(retry<2)setTimeout(()=>start(user,retry+1),1500);else status('Your login is not active. Ask Hamza to check the team list.')};
   unsubs.push(onSnapshot(collection(db,'members'),s=>{members={};s.forEach(d=>members[d.id]=d.data());const had=!!meDoc,hadB=canBill();meDoc=members[me]||null;if(canBill()!==hadB||(meDoc&&!had))subInv();status(meDoc?'':'Your login is not active. Ask Hamza.');rr();pushPrompt();if(meDoc&&!had)beat()},err));
   unsubs.push(onSnapshot(collection(db,'clients'),s=>{clients={};s.forEach(d=>clients[d.id]=d.data());rr()},()=>{}));
@@ -1628,8 +1629,9 @@ function start(user,retry=0){
   unsubs.push(onSnapshot(collection(db,'events'),s=>{events=s.docs.map(d=>({id:d.id,...d.data()}));const sd=$('#sdays');if(sd)sd.dataset.sig='';const st=$('#sdaysS');if(st)st.dataset.sig='';if(meDoc)sdRender();if(tab==='days')rr()},()=>{}));
   unsubs.push(onSnapshot(collection(db,'sdays'),s=>{sdays=s.docs.map(d=>({id:d.id,...d.data()}));sdMemo={};const sd=$('#sdays');if(sd)sd.dataset.sig='';const st=$('#sdaysS');if(st)st.dataset.sig='';if(meDoc)sdRender();if(tab==='days')rr()},()=>{}));
   unsubs.push(onSnapshot(query(collection(db,'leaves'),where('month','==',thisMonth)),s=>{leaves=s.docs.map(d=>({id:d.id,...d.data()}));if(tab==='att')rr()},()=>{}));
-  attUnsub=onSnapshot(query(collection(db,'attendance'),where('month','==',thisMonth)),s=>{attRaw=s.docs.map(d=>({id:d.id,...d.data()}));mergeAtt();peopleStrip();if(tab==='att'||tab==='reports')rr()},()=>{});
+  attUnsub=onSnapshot(query(collection(db,'attendance'),where('month','==',thisMonth)),s=>{attRaw=s.docs.map(d=>({id:d.id,...d.data()}));mergeAtt();bzResume();peopleStrip();if(tab==='att'||tab==='reports')rr()},()=>{});
   unsubs.push(onSnapshot(query(collection(db,'wifiseen'),where('month','==',thisMonth)),s=>{wifi=s.docs.map(d=>({id:d.id,...d.data()}));mergeAtt();peopleStrip();if(tab==='att'||tab==='reports'||tab==='dash')rr()},()=>{}));
+  unsubs.push(onSnapshot(query(collection(db,'phoneseen'),where('month','==',thisMonth)),s=>{phone=s.docs.map(d=>({id:d.id,...d.data()}));mergeAtt();peopleStrip();if(tab==='att'||tab==='reports'||tab==='dash')rr()},()=>{}));
   unsubs.push(onSnapshot(doc(db,'checker','status'),s=>{ckr=s.data()||{};if(tab==='att')rr()},()=>{}));unsubs.push(()=>attUnsub&&attUnsub());
   unsubs.push(onSnapshot(doc(db,'chats','team'),s=>{rooms.team={id:'team',...(s.data()||{})};chatBadge()},()=>{}));
   unsubs.push(onSnapshot(query(collection(db,'chats'),where('members','array-contains',me)),s=>{for(const d of s.docs)rooms[d.id]={id:d.id,...d.data()};chatBadge();if(tab==='chat')drawRooms()},()=>{}));
@@ -1744,7 +1746,7 @@ function attView(){if(officeOn()&&(!offState.at||Date.now()-offState.at>45e3))of
    <div class="ahmid"><div><small>Came in</small><strong>${mine?esc(hm(mine.in)):'--:--'}</strong></div>
     ${mine?`<div class="ahout"><small>Left (last seen at office)</small><strong>${left?esc(hm(left)):'–'}</strong></div>`:'<button class="go" id="checkin">Check in</button>'}</div>
    ${officeOn()?`<div class="offv ${offState.ok===null?'':offState.ok?'ok':'no'}"><span>${offState.ok===null?'Checking that you are at the office…':offState.ok?`${svgI('check',3)} At the office · ${offState.via==='wifi'?'office Wi-Fi':'office location'}`:`Not at the office${offState.dist!=null?` · ${offState.dist>=1000?(offState.dist/1000).toFixed(1)+' km':offState.dist+' m'} away`:''}. Only time at the office counts.`}</span><button id="offRecheck" aria-label="Check again">Check again</button></div>`:''}
-   <div class="ahstats"><div><b>${mine?esc(hm(mine.in)):'–'}</b><small>In</small></div><div><b>${esc(hTxt)}</b><small>Total today</small></div><div><b>${left?esc(hm(left)):'–'}</b><small>Left</small></div></div>${mine?pingBar(me,mine,T):''}
+   <div class="ahstats"><div><b>${mine?esc(hm(mine.in)):'–'}</b><small>In</small></div><div><b>${esc(hTxt)}</b><small>Total today</small></div><div><b>${left?esc(hm(left)):'–'}</b><small>Left</small></div></div>${mine?pingBar(me,mine,T):''}${appCard(mine)}
   </div>
   <div class="card" style="margin-top:16px"><div class="chd"><h2>This week</h2><span class="mut" style="font-size:13px">${esc(mLabel(thisMonth))}</span></div>${weekStrip(me)}
    <div class="legend"><span><i class="dot g"></i>On time</span><span><i class="dot a"></i>Late</span><span><i class="dot r"></i>Absent</span><span><i class="dot b"></i>Leave</span></div>
@@ -1755,9 +1757,9 @@ function attView(){if(officeOn()&&(!offState.at||Date.now()-offState.at>45e3))of
    <p class="mut" style="margin-top:-4px">When this is on, attendance is marked only when someone is at the office. Do this setup once, while you are at the office.</p>
    <div class="offg"><div class="offb"><b>${svgI('ai',2)} Office Wi-Fi</b><p class="mut">Connect to the office Wi-Fi, then press the button.</p>${(office.ips||[]).length?`<ul>${office.ips.map(ip=>`<li><span class="mono">${esc(ip)}</span><button class="pfx" data-offip="${esc(ip)}" aria-label="Remove">${svgI('trash',2)}</button></li>`).join('')}</ul>`:'<p class="mut">Not set yet.</p>'}<button class="go" id="offWifi">Save this Wi-Fi</button></div>
     <div class="offb"><b>${svgI('home',2)} Office location</b><p class="mut">Stand inside the office, then press the button.</p>${office.lat?`<p>Saved${office.acc?` (accurate to ${office.acc} m)`:''} · <a href="https://maps.google.com/?q=${office.lat},${office.lng}" target="_blank" rel="noopener">see on map</a></p><label class="offr">Office area<select id="offRad">${[100,150,250,400].map(r=>`<option value="${r}" ${r===(office.radius||150)?'selected':''}>${r} m around the office</option>`).join('')}</select></label>`:'<p class="mut">Not set yet.</p>'}<button class="go" id="offLoc">Use my location</button></div></div>
-   <div class="offping"><span><b>Check every 30 minutes</b><small>Sends a notification every half hour to people who came in. Opening it confirms they are still at the office.</small></span><button id="offPing" class="${office.pingPush?'on':''}" aria-pressed="${!!office.pingPush}">${office.pingPush?'On':'Off'}</button></div>${ckrCard()}</div>
+   <div class="offping"><span><b>Check every 30 minutes</b><small>Sends a notification every half hour to people who came in. Opening it confirms they are still at the office.</small></span><button id="offPing" class="${office.pingPush?'on':''}" aria-pressed="${!!office.pingPush}">${office.pingPush?'On':'Off'}</button></div>${ckrCard()}${phAdmin()}</div>
   <div class="card" style="margin-top:16px"><div class="chd"><h2>Who is here</h2><span class="mut" style="font-size:13px">${ms.filter(m=>todayAtt(m.id)).length}/${ms.length} came in</span></div>
-   <ul class="attl">${ms.map(m=>{const r=todayAtt(m.id),s=attStatus(m.id,T),l=leftAt(m.id,r,T);return `<li class="c-${ST_COL[s.k]||'n'}"><button class="ahd" data-prof="${esc(m.id)}">${avH(m.id,'s')}<span><b>${esc(m.name)}</b><small>${esc(m.title||m.role||'Team member')}${r?.wslots?' · seen on office Wi-Fi':r?.via?` · ${r.via==='wifi'?'office Wi-Fi':'office location'}`:''}</small></span></button><span class="spill ${ST_COL[s.k]||'n'}">${esc(s.t)}</span>
+   <ul class="attl">${ms.map(m=>{const r=todayAtt(m.id),s=attStatus(m.id,T),l=leftAt(m.id,r,T);return `<li class="c-${ST_COL[s.k]||'n'}"><button class="ahd" data-prof="${esc(m.id)}">${avH(m.id,'s')}<span><b>${esc(m.name)}</b><small>${esc(m.title||m.role||'Team member')}${r?.wslots?` · ${(r.src||['wifi']).includes('phone')?'phone app':'office Wi-Fi'}`:r?.via?` · ${r.via==='wifi'?'office Wi-Fi':'office location'}`:''}${(()=>{const i=phInfo(r);return i?.stale?' · <b class="red">phone app stopped</b>':i?.on?' · counting':''})()}</small></span></button><span class="spill ${ST_COL[s.k]||'n'}">${esc(s.t)}</span>
     <div class="acells"><div><small>Came in</small><b>${r?esc(hm(r.in)):'–'}</b></div><div><small>Left</small><b>${l?esc(hm(l)):'–'}</b></div><div class="tot"><small>Total</small><b>${r?esc(hfmt(hoursOf(m.id,r,T))):'–'}</b></div></div>${r?`<div class="acp">${pingBar(m.id,r,T)}</div>`:''}</li>`}).join('')}</ul></div>
   <div class="card" style="margin-top:16px"><div class="chd"><h2>Month so far</h2><span class="mut" style="font-size:13px">${wds.length} working days</span></div>
    <div class="amgrid">${ms.map(m=>{const X=attMonth(m.id,wds);return `<div class="amc"><div class="amh">${avH(m.id,'s')}<button class="ahd" data-prof="${esc(m.id)}"><b>${esc(m.name)}</b><small>On time</small></button><span class="mrw">${miniRing(X.ot)}</span></div>
@@ -2109,16 +2111,52 @@ document.addEventListener('click',e=>{const p=$('#wxp');if(!p)return;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#wxp').hidden){$('#wxp').hidden=true;$('#wxBtn')?.setAttribute('aria-expanded','false')}});
 
 /* ---------- automatic office Wi-Fi checker (a computer at the office scans every 5 minutes) ---------- */
-let attRaw=[],wifi=[],ckr={},ckPw='',ckBusy=false;
-function mergeAtt(){const m=new Map(attRaw.map(r=>[r.id,{...r}]));
-  for(const w of wifi){const sl=(w.slots||[]).map(Number).filter(Boolean).sort((a,b)=>a-b);if(!sl.length)continue;const f=Math.min(+w.first||sl[0],sl[0]),l=Math.max(+w.last||0,sl[sl.length-1]),r=m.get(w.id);
-    if(r){r.in=Math.min(r.in||f,f);r.last=Math.max(r.last||0,l);r.wslots=sl;r.wifi=true;if(!r.via)r.via='wifi'}else m.set(w.id,{id:w.id,u:w.u,date:w.date,month:w.month,in:f,last:l,wslots:sl,wifi:true,via:'wifi'})}
+let attRaw=[],wifi=[],phone=[],ckr={},ckPw='',ckBusy=false;
+/* ---------- Buzzstride Android app (phone counts office time in the background) ---------- */
+const APK='https://github.com/babacosmeticspk-ship-it/buzzstride-team/releases/latest/download/Buzzstride.apk';
+const isAndroid=/Android/i.test(navigator.userAgent);
+function bzSt(){try{return window.BzNative?JSON.parse(BzNative.status()):null}catch(e){return null}}
+function bzStart(){try{window.BzNative&&BzNative.checkIn()}catch(e){}}
+let bzResumed=false;
+function bzResume(){if(bzResumed||!window.BzNative||!me)return;const r=attRaw.find(x=>x.id===`${todayS()}_${me}`);if(!r||r.out)return;const st=bzSt();bzResumed=true;if(st&&!st.tracking)bzStart()}
+window.bzNativeChanged=()=>{if(tab==='att')rr()};
+if(window.BzNative){const _ac=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(this.download)window.__bzDlName=this.download;return _ac.call(this)}}
+const BZ_OEM=/xiaomi|redmi|poco|oppo|realme|vivo|infinix|tecno|itel|huawei|honor|oneplus/i;
+function appCard(mine){if(!meDoc)return '';const st=bzSt();
+  if(!st){if(!isAndroid)return '';return `<div class="bzc"><div class="bzt">${svgI('phone',2)}<span><b>Get the Buzzstride app</b><small>Check in once. The app then counts your office time by itself, even when it is closed.</small></span></div><a class="go bzdl" href="${APK}" target="_blank" rel="noopener">Download the app</a></div>`}
+  if(!mine)return '';const out=mine.out&&mine.out>=(mine.last||0)-1000;
+  if(out||!st.tracking)return `<div class="bzc warn"><div class="bzt">${svgI('phone',2)}<span><b>${out?'You checked out':'Office time is not being counted'}</b><small>${out?'Back at work? Start again.':'Tap Start so the app counts your time at the office.'}</small></span></div><button class="go" id="bzStart">Start counting</button></div>`;
+  const fix=[];if(!st.loc)fix.push('Allow location for the app');else if(!st.bg)fix.push('Set location to "Allow all the time"');if(!st.locOn)fix.push('Turn on location (GPS)');if(!st.batt)fix.push('Remove battery limits for the app');if(!st.notif)fix.push('Allow notifications');if(st.authBad)fix.push('Sign out and sign in again');
+  const now=st.state==='in'?'At the office now':st.state==='away'?'Not at the office now':st.lastTick?'Could not check just now':'Checking…';
+  return `<div class="bzc ${fix.length?'warn':'ok'}"><div class="bzt">${svgI('phone',2)}<span><b>Phone app is counting your office time</b><small>${esc(now)} · ${esc(hfmt((st.mins||0)*60e3))} today${st.lastTick?` · checked ${esc(hm(st.lastTick))}`:''}</small></span></div>
+   ${fix.length?`<ul class="bzfix">${fix.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><button class="go" id="bzFix">Fix settings</button>`:''}
+   ${BZ_OEM.test(st.brand||'')?`<p class="bztip">On ${esc(st.brand)} phones, also turn on <b>Autostart</b> for Buzzstride and set Battery to <b>No restrictions</b>, so the phone does not stop it. <button class="lnk" id="bzApp">Open app settings</button></p>`:''}
+   <button class="ghost" id="checkout">Check out</button></div>`}
+function phAdmin(){const ms=memberList(),T=todayS();
+  return `<div class="ckr"><div class="chd"><h3>${svgI('phone',2)} Phone app</h3><a class="go bzdl" href="${APK}" target="_blank" rel="noopener">Download APK</a></div>
+   <p class="mut">Each person installs the Buzzstride app on their Android phone once and checks in. After that the phone checks every 3 minutes whether it is at the office, even when the app is closed. <button class="lnk" id="bzCopy">Copy download link</button> and send it to the team on WhatsApp.</p>
+   <ul class="phl2">${ms.map(m=>{const p=phone.filter(x=>x.u===m.id).sort((a,b)=>(+b.hb||0)-(+a.hb||0))[0],td=p&&p.date===T,i=td?phInfo({ph:p}):null;
+     const t=!p?'<span class="spill n">Not installed</span>':i?.stale?`<span class="spill r">Stopped ${esc(hm(+p.hb))}</span>`:i?.on?'<span class="spill g">Counting</span>':td?`<span class="spill n">Checked out</span>`:`<span class="spill n">Last used ${esc(p.date.slice(8))} ${esc(MS[+p.date.slice(5,7)-1]||'')}</span>`;
+     return `<li>${avH(m.id,'s')}<span><b>${esc(m.name)}</b><small>${p?esc((p.dev||'Android')+' · app '+(p.v||'')):'—'}</small></span>${t}</li>`}).join('')}</ul></div>`}
+function mergeAtt(){const m=new Map(attRaw.map(r=>[r.id,{...r}]));const byId=new Map();
+  for(const w of wifi){const sl=(w.slots||[]).map(Number).filter(Boolean);if(sl.length)byId.set(w.id,{u:w.u,date:w.date,month:w.month,sl,src:new Set(['wifi'])})}
+  for(const p of phone){const sl=(p.slots||[]).map(Number).filter(Boolean),e=byId.get(p.id);if(e){e.sl.push(...sl);if(sl.length)e.src.add('phone')}else byId.set(p.id,{u:p.u,date:p.date,month:p.month,sl,src:new Set(sl.length?['phone']:[])})}
+  for(const [id,w] of byId){const sl=[...new Set(w.sl)].sort((a,b)=>a-b),r=m.get(id),ph=phone.find(x=>x.id===id)||null;if(!sl.length){if(r)r.ph=ph;continue}const f=sl[0],l=sl[sl.length-1];
+    if(r){r.in=Math.min(r.in||f,f);r.last=Math.max(r.last||0,l);r.wslots=sl;r.wifi=true;r.src=[...w.src];r.ph=ph;if(!r.via)r.via='wifi'}else m.set(id,{id,u:w.u,date:w.date,month:w.month,in:f,last:l,wslots:sl,wifi:true,via:'wifi',src:[...w.src],ph})}
   att=[...m.values()]}
 function wifiGaps(sl){const g=[];for(let i=1;i<sl.length;i++)if(sl[i]-sl[i-1]>12*60e3)g.push([sl[i-1],sl[i]]);return g}
 /* minutes on office Wi-Fi: add up the time between checks, skipping gaps longer than 12 minutes (away) */
 function wifiMs(sl){let t=0;for(let i=1;i<(sl||[]).length;i++){const d=sl[i]-sl[i-1];if(d<=12*60e3)t+=d}return (sl||[]).length?t+2*60e3:0}
-function wifiLine(r){if(!r?.wslots?.length)return '';const sl=r.wslots,g=wifiGaps(sl),mins=Math.round(wifiMs(sl)/6e4);
-  return `<p class="wfl">${svgI('wifi',2)}<span><b>On office Wi-Fi ${esc(hfmt(mins*60e3))}</b> · first ${esc(hm(sl[0]))}, last ${esc(hm(sl[sl.length-1]))}${g.length?` · away ${g.slice(0,3).map(([a,b])=>esc(hm(a))+'–'+esc(hm(b))).join(', ')}${g.length>3?' …':''}`:''}</span></p>`}
+function wifiLine(r){if(!r?.wslots?.length)return phLine(r);const sl=r.wslots,g=wifiGaps(sl),mins=Math.round(wifiMs(sl)/6e4),src=(r.src||['wifi']).map(x=>x==='phone'?'phone app':'office Wi-Fi').join(' + ');
+  return `<p class="wfl">${svgI('wifi',2)}<span><b>At the office ${esc(hfmt(mins*60e3))}</b> · ${esc(src)} · first ${esc(hm(sl[0]))}, last ${esc(hm(sl[sl.length-1]))}${g.length?` · away ${g.slice(0,3).map(([a,b])=>esc(hm(a))+'–'+esc(hm(b))).join(', ')}${g.length>3?' …':''}`:''}</span></p>${phLine(r)}`}
+/* phone app health for one day: stopped, location off, checked out */
+function phInfo(r){const p=r?.ph;if(!p)return null;const now=Date.now(),day=p.date,isT=day===todayS(),off=(p.off||[]).map(Number),stale=isT&&p.on&&now-(+p.hb||0)>15*60e3&&officeNow().open;
+  return {p,off,stale,on:isT&&p.on&&!stale}}
+function phLine(r){const i=phInfo(r);if(!i)return '';const bits=[];
+  if(i.stale)bits.push(`<b class="red">Phone app stopped at ${esc(hm(+i.p.hb))}</b>`);
+  if(i.off.length)bits.push(`location off or not checkable ${i.off.length*3} min (from ${esc(hm(i.off[0]))})`);
+  if(i.p.cout&&!i.p.on)bits.push(`${i.p.auto?'stopped by itself':'checked out'} at ${esc(hm(+i.p.cout))}`);
+  if(!bits.length)return '';return `<p class="wfl phl">${svgI('phone',2)}<span>Phone app · ${bits.join(' · ')}</span></p>`}
 const normMac=v=>String(v||'').toUpperCase().replace(/[^0-9A-F]/g,'').replace(/(..)(?!$)/g,'$1:');
 const okMac=v=>/^([0-9A-F]{2}:){5}[0-9A-F]{2}$/.test(v);
 function ckrCard(){const on=ckr.at&&Date.now()-ckr.at<10*60e3,ms=memberList(),seen=new Set(ckr.users||[]);
@@ -2222,9 +2260,9 @@ function rxCard(){const T=todayS(),ms=[];for(let i=0;i<12;i++)ms.push(ymAdd(this
 function rxDraw(){const b=$('#rxGo');if(b){b.disabled=!!rxBusy;b.textContent=rxBusy||'Download PDF'}}
 async function rxExport(){if(rxBusy)return;const[from,to]=rxRange();if(from>to){toast('The start date is after the end date.');return}
   rxBusy='Starting…';rxDraw();
-  try{const {buildReport}=await import('./report.js?v=1');
+  try{const {buildReport}=await import('./report.js?v=2');
     const r=await buildReport({F:{db,getDocs,query,collection,where},members,clients,CATS,catName,OFFICE,canBill:canBill()},{from,to,client:rxC,sec:{...rxSec,bill:rxSec.bill&&canBill()},rows:rxRows},m=>{rxBusy=m;rxDraw()});
-    r.doc.save(r.fname);toast(`PDF ready · ${r.pages} pages`)}
+    if(window.BzNative){BzNative.saveFile(r.fname,r.doc.output('datauristring').split(',')[1],'application/pdf')}else r.doc.save(r.fname);toast(`PDF ready · ${r.pages} pages`)}
   catch(e){console.error(e);toast('Could not make the PDF. '+(e?.message||''))}
   rxBusy='';rxDraw()}
 document.addEventListener('toggle',e=>{if(e.target.id==='rxD'){rxOpen=e.target.open;const g=e.target.querySelector('.rxg');if(g)g.textContent=rxOpen?'Close':'PDF'}},true);
@@ -2712,9 +2750,13 @@ document.addEventListener('click',async e=>{
   const dm=e.target.closest('[data-dm]');if(dm){if(dm.dataset.dm===me){tab='att';render()}else openRoom(dmId(me,dm.dataset.dm));return}
   const rm=e.target.closest('[data-room]');if(rm){openRoom(rm.dataset.room);return}
   if(e.target.id==='backRooms'){chatOpen=false;chat();return}
-  if(e.target.closest('#checkout')){try{await updateDoc(doc(db,'attendance',`${todayS()}_${me}`),{out:Date.now(),last:Date.now()});toast('Checked out. See you tomorrow!')}catch(err){toast('Could not check out.')}return}
-  if(e.target.closest('#checkin')&&officeOn()){toast('Checking that you are at the office…');const ok=await beat(true);if(!ok){toast('You are not at the office. Connect to the office Wi-Fi or turn on location.');render();return}toast('Checked in at the office');render();return}
-  if(e.target.closest('#checkin')){const r=todayAtt(me);if(r)await updateDoc(doc(db,'attendance',`${todayS()}_${me}`),{out:null,last:Date.now()}).catch(()=>{});else beat();toast('Checked in');return}
+  if(e.target.closest('#checkout')){try{window.BzNative&&BzNative.checkOut()}catch(err){}try{await updateDoc(doc(db,'attendance',`${todayS()}_${me}`),{out:Date.now(),last:Date.now()});toast('Checked out. See you tomorrow!')}catch(err){toast('Could not check out.')}setTimeout(rr,800);return}
+  if(e.target.closest('#checkin')&&officeOn()){toast('Checking that you are at the office…');const ok=await beat(true);if(!ok){toast('You are not at the office. Connect to the office Wi-Fi or turn on location.');render();return}toast('Checked in at the office');bzStart();render();return}
+  if(e.target.closest('#checkin')){const r=todayAtt(me);if(r)await updateDoc(doc(db,'attendance',`${todayS()}_${me}`),{out:null,last:Date.now()}).catch(()=>{});else beat();toast('Checked in');bzStart();return}
+  if(e.target.closest('#bzStart')){const r=todayAtt(me);if(r?.out)await updateDoc(doc(db,'attendance',`${todayS()}_${me}`),{out:null,last:Date.now()}).catch(()=>{});bzStart();toast('Counting your office time');setTimeout(rr,1500);return}
+  if(e.target.closest('#bzCopy')){try{await navigator.clipboard.writeText(APK);toast('Link copied. Paste it in WhatsApp.')}catch(err){prompt('Copy this link',APK)}return}
+  if(e.target.closest('#bzFix')){try{BzNative.fixSetup()}catch(err){}return}
+  if(e.target.closest('#bzApp')){try{BzNative.appSettings()}catch(err){}return}
   const sa=e.target.closest('[data-sact]');if(sa){taskAct(openTask,sa.dataset.sact);return}
   const act=e.target.closest('[data-act]');
   if(act){const id=act.closest('.task').dataset.id,a=act.dataset.act;

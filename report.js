@@ -59,10 +59,11 @@ export async function buildReport(ctx,o,progress=()=>{}){
   progress('Loading the PDF tool…');const {jsPDF}=await loadJsPDF();
   const [pa,pb]=prevRange(o.from,o.to),months=monthsIn(pa,o.to),F=ctx.F;
   progress('Collecting the data…');
-  const [tasks,logs,ups,dsp,disp,att0,lv,inv,wf]=await Promise.all([grab(F,'tasks',months),grab(F,'worklog',months),grab(F,'uploads',months),grab(F,'dspPhotos',months),grab(F,'dispatch',months),
-    o.sec.team?grab(F,'attendance',monthsIn(o.from,o.to)):[],o.sec.team?grab(F,'leaves',monthsIn(o.from,o.to)):[],o.sec.bill&&ctx.canBill?grab(F,'invoices',monthsIn(o.from,o.to)):[],o.sec.team?grab(F,'wifiseen',monthsIn(o.from,o.to)):[]]);
+  const [tasks,logs,ups,dsp,disp,att0,lv,inv,wf0,pf]=await Promise.all([grab(F,'tasks',months),grab(F,'worklog',months),grab(F,'uploads',months),grab(F,'dspPhotos',months),grab(F,'dispatch',months),
+    o.sec.team?grab(F,'attendance',monthsIn(o.from,o.to)):[],o.sec.team?grab(F,'leaves',monthsIn(o.from,o.to)):[],o.sec.bill&&ctx.canBill?grab(F,'invoices',monthsIn(o.from,o.to)):[],o.sec.team?grab(F,'wifiseen',monthsIn(o.from,o.to)):[],o.sec.team?grab(F,'phoneseen',monthsIn(o.from,o.to)):[]]);
+  const wfm=new Map();for(const w of [...wf0,...pf]){const e=wfm.get(w.id);if(e)e.slots=[...(e.slots||[]),...(w.slots||[])];else wfm.set(w.id,{...w,slots:[...(w.slots||[])]})}const wf=[...wfm.values()];
   // office Wi-Fi checker minutes are the most reliable record: merge them into attendance
-  const am=new Map(att0.map(r=>[r.id,{...r}]));for(const w of wf){const sl=(w.slots||[]).map(Number).filter(Boolean).sort((a,b)=>a-b);if(!sl.length)continue;const r=am.get(w.id);
+  const am=new Map(att0.map(r=>[r.id,{...r}]));for(const w of wf){const sl=[...new Set((w.slots||[]).map(Number).filter(Boolean))].sort((a,b)=>a-b);if(!sl.length)continue;const r=am.get(w.id);
     if(r){r.in=Math.min(r.in||sl[0],sl[0]);r.last=Math.max(r.last||0,sl[sl.length-1]);r.wslots=sl}else am.set(w.id,{id:w.id,u:w.u,date:w.date,month:w.month,in:sl[0],last:sl[sl.length-1],wslots:sl})}
   const att=[...am.values()];
   const raw={tasks,logs,ups,dsp,disp,att,lv,inv},C=crunch(raw,o.from,o.to,o.client),P=crunch(raw,pa,pb,o.client);
