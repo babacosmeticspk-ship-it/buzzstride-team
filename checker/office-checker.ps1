@@ -12,7 +12,30 @@ $Email    = 'office-checker@buzzstride.team'
 $PassFile = Join-Path $Dir 'checker.key'
 $LogFile  = Join-Path $Dir 'checker.log'
 $TaskName = 'Buzzstride Office Checker'
-[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 -bor [Net.SecurityProtocolType]::Tls11 } catch {}
+try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Enum]::Parse([Net.SecurityProtocolType], 'Tls13') } catch {}
+$Curl = (Get-Command curl.exe -ErrorAction SilentlyContinue | Select-Object -First 1).Source
+
+# Web calls go through Windows' own curl.exe when it is there (it works on more networks than PowerShell's web client)
+function Call($Method, $Url, $Body = $null, $Token = $null) {
+  if ($Curl) {
+    $a = @('-s', '-S', '--connect-timeout', '20', '-X', $Method, '-w', "`n%{http_code}", '-H', 'Content-Type: application/json')
+    if ($Token) { $a += @('-H', "Authorization: Bearer $Token") }
+    $tmp = $null
+    if ($Body) { $tmp = [IO.Path]::GetTempFileName(); [IO.File]::WriteAllText($tmp, $Body, (New-Object Text.UTF8Encoding $false)); $a += @('--data-binary', "@$tmp") }
+    $out = (& $Curl @a $Url 2>&1 | Out-String).TrimEnd()
+    if ($tmp) { Remove-Item $tmp -ErrorAction SilentlyContinue }
+    $i = $out.LastIndexOf("`n"); $code = 0; [int]::TryParse($out.Substring($i + 1).Trim(), [ref]$code) | Out-Null
+    $txt = if ($i -gt 0) { $out.Substring(0, $i) } else { '' }
+    if ($code -lt 200 -or $code -ge 300) { throw "HTTP $code $txt $(if ($code -eq 0) { $out })" }
+    if ($txt.Trim()) { return ($txt | ConvertFrom-Json) } else { return $null }
+  }
+  $h = @{}; if ($Token) { $h.Authorization = "Bearer $Token" }
+  try {
+    if ($Body) { return Invoke-RestMethod -Method $Method -Uri $Url -Headers $h -ContentType 'application/json' -Body $Body -UseBasicParsing }
+    return Invoke-RestMethod -Method $Method -Uri $Url -Headers $h -UseBasicParsing
+  } catch { throw "HTTP $($_.Exception.Message) $($_.ErrorDetails.Message)" }
+}
 
 function Log($m) {
   $line = "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')  $m"
@@ -30,12 +53,12 @@ if ($Setup) {
   if ($plain.Length -lt 8) { Write-Host 'The password must have at least 8 letters. Run setup again.' -ForegroundColor Red; exit 1 }
   $body = @{ email = $Email; password = $plain; returnSecureToken = $true } | ConvertTo-Json
   try {
-    $null = Invoke-RestMethod -Method Post -Uri "https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=$ApiKey" -ContentType 'application/json' -Body $body
+    $null = Call 'POST' "https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=$ApiKey" $body
     Write-Host 'Checker login created.' -ForegroundColor Green
   } catch {
-    $msg = "$($_.ErrorDetails.Message)"
+    $msg = "$($_.Exception.Message)"
     if ($msg -match 'EMAIL_EXISTS') {
-      try { $null = Invoke-RestMethod -Method Post -Uri "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=$ApiKey" -ContentType 'application/json' -Body $body; Write-Host 'Checker login found.' -ForegroundColor Green }
+      try { $null = Call 'POST' "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=$ApiKey" $body; Write-Host 'Checker login found.' -ForegroundColor Green }
       catch { Write-Host 'A checker login already exists with a different password. Run setup again and type that password.' -ForegroundColor Red; exit 1 }
     } else { Write-Host "Could not create the checker login: $msg" -ForegroundColor Red; exit 1 }
   }
@@ -60,13 +83,13 @@ try {
   if (-not (Test-Path $PassFile)) { Log 'No password saved yet. Run setup-checker.cmd first.'; exit 1 }
   $sec = Get-Content $PassFile | ConvertTo-SecureString
   $pw  = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec))
-  $auth = Invoke-RestMethod -Method Post -Uri "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=$ApiKey" -ContentType 'application/json' -Body (@{ email = $Email; password = $pw; returnSecureToken = $true } | ConvertTo-Json)
-  $H    = @{ Authorization = "Bearer $($auth.idToken)" }
+  $auth = Call 'POST' "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=$ApiKey" (@{ email = $Email; password = $pw; returnSecureToken = $true } | ConvertTo-Json)
+  $Tok  = $auth.idToken
   $root = "projects/$Project/databases/(default)/documents"
   $base = "https://firestore.googleapis.com/v1/$root"
 
   # Which phone belongs to whom (set by the admin in the app)
-  $mem = Invoke-RestMethod -Uri "$base/members?pageSize=300" -Headers $H
+  $mem = Call 'GET' "$base/members?pageSize=300" $null $Tok
   $map = @{}
   foreach ($d in $mem.documents) {
     $u = ($d.name -split '/')[-1]
@@ -111,10 +134,11 @@ try {
       other = @{ arrayValue = @{ values = @($other | ForEach-Object { @{ stringValue = $_ } }) } }
       pc = @{ stringValue = $env:COMPUTERNAME }; net = @{ stringValue = "$net.x" }; login = @{ booleanValue = $true } } } }
   $body = @{ writes = $writes } | ConvertTo-Json -Depth 14
-  Invoke-RestMethod -Method Post -Uri "${base}:commit" -Headers $H -ContentType 'application/json' -Body $body | Out-Null
+  $null = Call 'POST' "${base}:commit" $body $Tok
   Log ("OK  network $net.x  devices $($macs.Count)  team phones: " + ($(if ($users.Count) { $users -join ', ' } else { 'none' })))
 } catch {
   Log "Error: $($_.Exception.Message)"
+  if ($Setup -or $Test) { Write-Host "Error: $($_.Exception.Message)" -ForegroundColor Red }
   if ($Setup -or $Test) { Write-Host 'Something went wrong. Check the password, the internet, and checker.log in this folder.' -ForegroundColor Red }
   exit 1
 }
