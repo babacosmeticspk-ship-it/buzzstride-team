@@ -24,8 +24,21 @@ function Log($m) {
 if ($Setup) {
   Write-Host ''
   Write-Host 'Buzzstride office checker setup' -ForegroundColor Green
-  Write-Host 'Type the checker password you chose in the app (Attendance > Office check).'
+  Write-Host 'Choose a password for the office checker (at least 8 letters). Keep it safe.'
   $p = Read-Host 'Checker password' -AsSecureString
+  $plain = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($p))
+  if ($plain.Length -lt 8) { Write-Host 'The password must have at least 8 letters. Run setup again.' -ForegroundColor Red; exit 1 }
+  $body = @{ email = $Email; password = $plain; returnSecureToken = $true } | ConvertTo-Json
+  try {
+    $null = Invoke-RestMethod -Method Post -Uri "https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=$ApiKey" -ContentType 'application/json' -Body $body
+    Write-Host 'Checker login created.' -ForegroundColor Green
+  } catch {
+    $msg = "$($_.ErrorDetails.Message)"
+    if ($msg -match 'EMAIL_EXISTS') {
+      try { $null = Invoke-RestMethod -Method Post -Uri "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=$ApiKey" -ContentType 'application/json' -Body $body; Write-Host 'Checker login found.' -ForegroundColor Green }
+      catch { Write-Host 'A checker login already exists with a different password. Run setup again and type that password.' -ForegroundColor Red; exit 1 }
+    } else { Write-Host "Could not create the checker login: $msg" -ForegroundColor Red; exit 1 }
+  }
   $p | ConvertFrom-SecureString | Set-Content $PassFile
   $vbs  = Join-Path $Dir 'run-hidden.vbs'
   if (Test-Path $vbs) { $act = New-ScheduledTaskAction -Execute 'wscript.exe' -Argument "`"$vbs`"" }
@@ -96,7 +109,7 @@ try {
       at = @{ integerValue = $ms }; seen = @{ integerValue = [string]$users.Count }; devices = @{ integerValue = [string]$macs.Count }
       users = @{ arrayValue = @{ values = @($users | ForEach-Object { @{ stringValue = $_ } }) } }
       other = @{ arrayValue = @{ values = @($other | ForEach-Object { @{ stringValue = $_ } }) } }
-      pc = @{ stringValue = $env:COMPUTERNAME }; net = @{ stringValue = "$net.x" } } } }
+      pc = @{ stringValue = $env:COMPUTERNAME }; net = @{ stringValue = "$net.x" }; login = @{ booleanValue = $true } } } }
   $body = @{ writes = $writes } | ConvertTo-Json -Depth 14
   Invoke-RestMethod -Method Post -Uri "${base}:commit" -Headers $H -ContentType 'application/json' -Body $body | Out-Null
   Log ("OK  network $net.x  devices $($macs.Count)  team phones: " + ($(if ($users.Count) { $users -join ', ' } else { 'none' })))
