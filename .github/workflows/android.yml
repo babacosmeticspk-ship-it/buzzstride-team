@@ -1,0 +1,32 @@
+name: Android app
+on:
+  workflow_dispatch:
+  push:
+    paths: ['android/**', '.github/workflows/android.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - name: Unpack app source
+        run: |
+          mkdir -p build-src
+          cd build-src && unzip -q ../android/buzzstride-android.zip
+      - name: Build APK
+        run: |
+          cd build-src
+          gradle assembleRelease --no-daemon --stacktrace
+          ls -la app/build/outputs/apk/release/
+          cp app/build/outputs/apk/release/app-release.apk ../Buzzstride.apk
+      - name: Publish as release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="app-v${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" Buzzstride.apk --title "Buzzstride app 1.${GITHUB_RUN_NUMBER}" --notes "Team board + automatic office attendance" --latest
