@@ -30,6 +30,7 @@ function prevRange(a,b){if(isFullMonth(a,b)){const d=dObj(a);const p=new Date(d.
 const units=t=>{const tg=Math.max(1,+t.target||1);return{tg,n:t.status==='done'?tg:Math.min(tg,Math.max(0,+t.doneN||0))}};
 const OKCH=new Set('“”‘’–—…•€'.split(''));
 function T(s){s=String(s??'');let o='',drop=0;for(const ch of s){const c=ch.codePointAt(0);if(c<256||OKCH.has(ch))o+=ch;else if(c>=0x600&&c<=0x6FF)drop++}o=o.replace(/\s+/g,' ').trim();if(drop>2)o=(o?o+' ':'')+'[Urdu text]';return o}
+const wifiMs=sl=>{let t=0;for(let i=1;i<sl.length;i++){const d=sl[i]-sl[i-1];if(d<=12*60e3)t+=d}return sl.length?t+2*60e3:0};
 const delta=(c,p)=>p?Math.round((c-p)/p*100):(c?null:0);
 
 function loadJsPDF(){if(window.jspdf)return Promise.resolve(window.jspdf);
@@ -228,7 +229,7 @@ export async function buildReport(ctx,o,progress=()=>{}){
     const today=ds(new Date()),OFF=ctx.OFFICE,wds=[];for(let i=0;i<len;i++){const d=addD(o.from,i);if(d<=today&&OFF[dObj(d).getDay()])wds.push(d)}
     const rows=ids.map(u=>{let pr=0,late=0,tot=0,si=0,so=0,no=0;const lvN=C.lv.filter(r=>String(r.id).endsWith('_'+u)||r.u===u||r.by===u).length;
       for(const r of C.att.filter(r=>String(r.id).slice(11)===u)){if(!r.in)continue;pr++;const a=new Date(r.in),mi=a.getHours()*60+a.getMinutes();si+=mi;if(mi>9*60+15)late++;
-        const day=String(r.id).slice(0,10),end=Math.max(r.out||0,r.last||0,r.in);if(r.wslots?.length||day<today||r.out){tot+=r.wslots?.length?r.wslots.length*5*60e3:Math.max(0,end-r.in);const b=new Date(end);so+=b.getHours()*60+b.getMinutes();no++}}
+        const day=String(r.id).slice(0,10),end=Math.max(r.out||0,r.last||0,r.in);if(r.wslots?.length||day<today||r.out){tot+=r.wslots?.length?wifiMs(r.wslots):Math.max(0,end-r.in);const b=new Date(end);so+=b.getHours()*60+b.getMinutes();no++}}
       const ab=Math.max(0,wds.length-pr-lvN),tm=v=>{const h=Math.floor(v/60),m=v%60;return `${h%12||12}:${pad(m)} ${h<12?'AM':'PM'}`};
       return [u,String(pr),String(late),String(lvN),String(ab),pr?tm(Math.round(si/pr)):'–',no?tm(Math.round(so/no)):'–',hfmt(tot)]});
     need(40);sec('Attendance',`Office days in this period: ${wds.length}  ·  late means after 9:15 AM  ·  office time counts minutes seen on the office Wi-Fi when the checker is on`);

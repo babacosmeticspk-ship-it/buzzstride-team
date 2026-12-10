@@ -1687,9 +1687,10 @@ function officeCheck(force){if(offBusy)return offBusy;if(!force&&offState.at&&Da
 let openW=0;
 function noteOpen(st){const now=Date.now();if(now-openW<10*60e3)return;openW=now;const T=todayS();
   setDoc(doc(db,'appopen',`${T}_${me}`),{u:me,date:T,month:T.slice(0,7),opens:arrayUnion(now),last:now,dist:st.dist??null,why:st.dist==null?'location off':'away'},{merge:true}).catch(()=>{})}
-async function beat(force){if(!meDoc||document.hidden)return;const T=todayS(),ref=doc(db,'attendance',`${T}_${me}`),mine=todayAtt(me);let extra={};
+let hidBeat=0;
+async function beat(force){if(!meDoc)return;if(document.hidden){if(Date.now()-hidBeat<5*60e3)return;hidBeat=Date.now()}const T=todayS(),ref=doc(db,'attendance',`${T}_${me}`),mine=todayAtt(me);let extra={};
   if(officeOn()){const st=await officeCheck(force);if(!st.ok){noteOpen(st);return false}extra={via:st.via,vlast:Date.now()}}
-  const now=Date.now(),lp=(mine?.pings||[]).slice(-1)[0]||0;if(officeOn()&&mine&&now-lp>25*60e3)extra.pings=arrayUnion(now);
+  const now=Date.now(),lp=(mine?.pings||[]).slice(-1)[0]||0;if(officeOn()&&mine&&now-lp>5*60e3)extra.pings=arrayUnion(now);
   try{if(!mine)await setDoc(ref,{u:me,date:T,month:T.slice(0,7),in:now,last:now,workday:!!OFFICE[new Date().getDay()],...extra,...(officeOn()?{pings:[now]}:{})});else if(!mine.out||now-mine.out>60e3)await updateDoc(ref,{last:now,...extra,...(mine.out?{out:null}:{})})}catch(e){}
   return true}
 setInterval(beat,90e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)beat();else lastSeen()});addEventListener('pagehide',lastSeen);
@@ -1722,7 +1723,7 @@ function pingBar(u,r,day){if(!r)return '';if(!officeOn()&&!r.wslots)return '';co
     if(!fut){if(hit){c='y';w=' · at office';ok++;n++}else if(away){c='n';w=' · not at office'}else{c='x';w=' · not confirmed';n++}}
     h+=`<i class="${c}" title="${esc(t12(pad(Math.floor(t/60))+':'+pad(t%60)))}${w}"></i>`}
   return `<div class="pbar2" aria-label="Office checks every 30 minutes: ${ok} of ${n} confirmed"><div class="pbt">${h}</div><small>${esc(t12(o[0]))}</small><small class="r">${ok}/${n} half-hours confirmed</small><small>${esc(t12(o[1]))}</small></div>${wifiLine(r)}`}
-function hoursOf(u,r,day){if(!r||!r.in)return 0;if(r.wslots?.length)return r.wslots.length*5*60e3;const end=leftAt(u,r,day)||(day===todayS()?Date.now():(r.last||r.in));return Math.max(0,end-r.in)}
+function hoursOf(u,r,day){if(!r||!r.in)return 0;if(r.wslots?.length)return wifiMs(r.wslots);const end=leftAt(u,r,day)||(day===todayS()?Date.now():(r.last||r.in));return Math.max(0,end-r.in)}
 const hfmt=ms=>{const m=Math.round((ms||0)/6e4);return `${Math.floor(m/60)}h ${pad(m%60)}m`};
 function attMonth(u,wds){let pr=0,lt=0,ab=0,lv=0,sum=0,ls=0,ln=0,tot=0,tn=0;for(const d of wds){const s=attStatus(u,d);if(s.k==='ab')ab++;else if(s.k==='lv')lv++;else if(s.k!=='off'){pr++;if(s.k==='late'||/late/i.test(s.t))lt++;const r=att.find(x=>x.id===`${d}_${u}`);if(r){const x=new Date(r.in);sum+=x.getHours()*60+x.getMinutes();const l=leftAt(u,r,d);if(l){const y=new Date(l);ls+=y.getHours()*60+y.getMinutes();ln++}const h=hoursOf(u,r,d);if(h>0){tot+=h;tn++}}}}
   const tm=v=>t12(pad(Math.floor(v/60))+':'+pad(v%60));return{pr,lt,ab,lv,ot:pr?Math.round((pr-lt)/pr*100):0,avIn:pr?tm(Math.round(sum/pr)):'–',avOut:ln?tm(Math.round(ls/ln)):'–',tot,avH:tn?tot/tn:0}}
@@ -2112,22 +2113,24 @@ function mergeAtt(){const m=new Map(attRaw.map(r=>[r.id,{...r}]));
   for(const w of wifi){const sl=(w.slots||[]).map(Number).filter(Boolean).sort((a,b)=>a-b);if(!sl.length)continue;const f=Math.min(+w.first||sl[0],sl[0]),l=Math.max(+w.last||0,sl[sl.length-1]),r=m.get(w.id);
     if(r){r.in=Math.min(r.in||f,f);r.last=Math.max(r.last||0,l);r.wslots=sl;r.wifi=true;if(!r.via)r.via='wifi'}else m.set(w.id,{id:w.id,u:w.u,date:w.date,month:w.month,in:f,last:l,wslots:sl,wifi:true,via:'wifi'})}
   att=[...m.values()]}
-function wifiGaps(sl){const g=[];for(let i=1;i<sl.length;i++)if(sl[i]-sl[i-1]>22*60e3)g.push([sl[i-1],sl[i]]);return g}
-function wifiLine(r){if(!r?.wslots?.length)return '';const sl=r.wslots,g=wifiGaps(sl),mins=sl.length*5;
+function wifiGaps(sl){const g=[];for(let i=1;i<sl.length;i++)if(sl[i]-sl[i-1]>12*60e3)g.push([sl[i-1],sl[i]]);return g}
+/* minutes on office Wi-Fi: add up the time between checks, skipping gaps longer than 12 minutes (away) */
+function wifiMs(sl){let t=0;for(let i=1;i<(sl||[]).length;i++){const d=sl[i]-sl[i-1];if(d<=12*60e3)t+=d}return (sl||[]).length?t+2*60e3:0}
+function wifiLine(r){if(!r?.wslots?.length)return '';const sl=r.wslots,g=wifiGaps(sl),mins=Math.round(wifiMs(sl)/6e4);
   return `<p class="wfl">${svgI('wifi',2)}<span><b>On office Wi-Fi ${esc(hfmt(mins*60e3))}</b> · first ${esc(hm(sl[0]))}, last ${esc(hm(sl[sl.length-1]))}${g.length?` · away ${g.slice(0,3).map(([a,b])=>esc(hm(a))+'–'+esc(hm(b))).join(', ')}${g.length>3?' …':''}`:''}</span></p>`}
 const normMac=v=>String(v||'').toUpperCase().replace(/[^0-9A-F]/g,'').replace(/(..)(?!$)/g,'$1:');
 const okMac=v=>/^([0-9A-F]{2}:){5}[0-9A-F]{2}$/.test(v);
-function ckrCard(){const on=ckr.at&&Date.now()-ckr.at<15*60e3,ms=memberList(),seen=new Set(ckr.users||[]);
+function ckrCard(){const on=ckr.at&&Date.now()-ckr.at<10*60e3,ms=memberList(),seen=new Set(ckr.users||[]);
   return `<div class="ckr"><div class="chd"><h3>${svgI('wifi',2)} Automatic Wi-Fi checker</h3><span class="spill ${on?'g':ckr.at?'r':'n'}">${on?'Running':ckr.at?'Stopped':'Not set up'}</span></div>
-   <p class="mut">One computer at the office checks every 5 minutes which team phones are on the office Wi-Fi, even when the app is closed. Each person's minutes at the office are saved on their own.${ckr.at?` Last check ${esc(ago(ckr.at))} on ${esc(ckr.pc||'the office computer')}: ${ckr.devices||0} devices on the Wi-Fi, ${ckr.seen||0} team phones.`:''}</p>
+   <p class="mut">One computer at the office checks every 2 minutes which team phones and computers are on the office Wi-Fi, even when the app is closed. Each person's minutes at the office are saved on their own.${ckr.at?` Last check ${esc(ago(ckr.at))} on ${esc(ckr.pc||'the office computer')}: ${ckr.devices||0} devices on the Wi-Fi, ${ckr.seen||0} team phones.`:''}</p>
    <h4>Team phones</h4><ul class="ckml">${ms.map(m=>{const v=(m.macs||[]).join(', ');return `<li>${avH(m.id,'s')}<span class="ckn"><b>${esc(m.name)}</b><small>${seen.has(m.id)&&on?'<em class="ckon">Here now</em>':v?'Phone linked':'No phone linked yet'}</small></span><input data-mac="${esc(m.id)}" value="${esc(v)}" placeholder="AA:BB:CC:DD:EE:FF" aria-label="Wi-Fi ID of ${esc(m.name)}'s phone" autocomplete="off" spellcheck="false"><button type="button" data-macsave="${esc(m.id)}">Save</button></li>`}).join('')}</ul>
    ${(ckr.other||[]).length&&on?`<details class="howto"><summary>Devices on the Wi-Fi that are not linked (${ckr.other.length})</summary><p class="mut">Phones, laptops, printers and the TV all show here. To find someone's phone, ask them to turn their Wi-Fi off for a minute: the ID that disappears on the next check is theirs.</p><p class="mono ckoth">${ckr.other.map(esc).join('<br>')}</p></details>`:''}
    <details class="howto"><summary>How to find a phone's Wi-Fi ID (Android)</summary><ol><li>On the phone, open <b>Settings → Wi-Fi</b> (or Connections → Wi-Fi).</li><li>Tap the gear or arrow next to the office Wi-Fi.</li><li>Under <b>Privacy</b> or <b>MAC address type</b>, choose <b>Use device MAC</b> (this keeps the ID the same every day).</li><li>Copy the <b>MAC address</b> shown there (looks like 3A:F1:22:9B:10:7C) and put it next to that person above.</li></ol><p class="mut">Phones must keep Wi-Fi on at the office. If someone leaves their phone at the office, it will look like they stayed, so the app check-in still matters.</p></details>
    <details class="howto" ${ckr.at?'':'open'}><summary>Set up the office computer (one time)</summary><ol>
     <li>Make a password for the checker here. You will type the same password on the office computer.<div class="ckpw"><input type="password" id="ckPw" placeholder="New checker password (8+ letters)" autocomplete="new-password" value="${esc(ckPw)}"><button type="button" id="ckMake" ${ckBusy?'disabled':''}>${ckBusy?'Saving…':ckr.login?'Change password':'Create checker login'}</button></div></li>
     <li>On a Windows computer that stays on at the office during work hours and is on the office Wi-Fi or cable, download <a href="checker/buzzstride-checker.zip" download>buzzstride-checker.zip</a> and unzip it into a folder such as <code>C:\\Buzzstride</code>.</li>
-    <li>Double-click <b>setup-checker.cmd</b>, type the checker password and press Enter. It runs a first check and then repeats every 5 minutes, Monday to Saturday, 7 AM to 8 PM.</li>
-    <li>Come back here. The badge turns <b>Running</b> within 5 minutes.</li></ol></details></div>`}
+    <li>Double-click <b>setup-checker.cmd</b>, type the checker password and press Enter. It runs a first check and then repeats every 2 minutes, Monday to Saturday, 7 AM to 8 PM.</li>
+    <li>Come back here. The badge turns <b>Running</b> within 2 minutes.</li></ol></details></div>`}
 async function ckMake(){const pw=($('#ckPw')?.value||'').trim();if(pw.length<8){toast('Use at least 8 letters for the checker password.');return}ckBusy=true;render();
   try{const k=FB_CONFIG.apiKey,body=JSON.stringify({email:'office-checker'+DOMAIN,password:pw,returnSecureToken:true});
     let r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${k}`,{method:'POST',headers:{'content-type':'application/json'},body}),j=await r.json();
