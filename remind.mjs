@@ -14,7 +14,7 @@ const today = `${pk.getUTCFullYear()}-${pad(pk.getUTCMonth() + 1)}-${pad(pk.getU
 const office = OFFICE[dow];
 const force = process.env.FORCE === '1';
 if (!office && !force) { console.log('Sunday: office closed.'); process.exit(0); }
-if (!force && (mins < hm(office[0]) - 10 || mins > hm(office[1]) + 15)) { console.log('Outside office hours.'); process.exit(0); }
+if (!force && (mins < hm(office[0]) - 10 || mins > hm(office[1]) + 60)) { console.log('Outside office hours.'); process.exit(0); }
 const dueMs = t => { if (!t.due) return null; const [y, m, d] = t.due.split('-').map(Number); const wd = new Date(Date.UTC(y, m - 1, d)).getUTCDay(); const close = (OFFICE[wd] || ['09:00', '16:00'])[1]; const [h, mi] = (t.dueTime || close).split(':').map(Number); return Date.UTC(y, m - 1, d, h, mi) - PK; };
 const t12 = ms => { const d = new Date(ms + PK); let h = d.getUTCHours(); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return `${h}:${pad(d.getUTCMinutes())} ${ap}`; };
 
@@ -130,20 +130,18 @@ if (office && mins >= hm(office[1]) - 30 && mins < hm(office[1])) {
   }
 }
 
-// 2e. Office check every 30 minutes (when turned on in the app): ask people who are at the office to open the app,
-// so their time at the office is confirmed. Stops for someone once they have not been seen at the office for over an hour.
-if (office && mins >= hm(office[0]) + 30 && mins < hm(office[1])) {
-  const oc = (await db.doc('config/office').get()).data() || {};
-  const slot = Math.floor(mins / 30);
-  const pr = db.doc(`meta/ping-${today}-${slot}`);
-  if (oc.on && oc.pingPush && !(await pr.get()).exists) {
-    await pr.set({ at: Date.now() });
+// 2e. Check-out reminder at closing time: everyone who checked in today and has not checked out yet.
+// Time counts from check-in to check-out, and check-out must be done at the office.
+if (office && mins >= hm(office[1]) - 5 && mins <= hm(office[1]) + 60) {
+  const rf = db.doc('meta/coutrem-' + today);
+  if (!(await rf.get()).exists) {
+    await rf.set({ at: Date.now() });
     const att = (await db.collection('attendance').where('date', '==', today).get()).docs.map(d => d.data());
+    const close = t12(Date.UTC(pk.getUTCFullYear(), pk.getUTCMonth(), pk.getUTCDate(), ...office[1].split(':').map(Number)) - PK);
     for (const r of att) {
-      if (!members[r.u] || members[r.u].admin) continue;
-      const lastSeen = Math.max(r.last || 0, ...(r.pings || []), r.in || 0);
-      if (now - lastSeen > 25 * 60e3 && now - lastSeen < 70 * 60e3)
-        await push(r.u, 'Office check', 'Open the app for a moment so your time at the office is counted.', 'officeping');
+      if (!members[r.u] || r.out) continue;
+      await push(r.u, 'Time to check out', `It's ${close}, closing time. Please check out in the app before you leave the office.`, 'checkout-' + today);
+      await note(r.u, `It's ${close}, closing time. Check out before you leave the office.`, '', 'remind');
     }
   }
 }

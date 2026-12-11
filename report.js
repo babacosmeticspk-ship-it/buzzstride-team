@@ -59,13 +59,9 @@ export async function buildReport(ctx,o,progress=()=>{}){
   progress('Loading the PDF tool…');const {jsPDF}=await loadJsPDF();
   const [pa,pb]=prevRange(o.from,o.to),months=monthsIn(pa,o.to),F=ctx.F;
   progress('Collecting the data…');
-  const [tasks,logs,ups,dsp,disp,att0,lv,inv,wf0,pf]=await Promise.all([grab(F,'tasks',months),grab(F,'worklog',months),grab(F,'uploads',months),grab(F,'dspPhotos',months),grab(F,'dispatch',months),
-    o.sec.team?grab(F,'attendance',monthsIn(o.from,o.to)):[],o.sec.team?grab(F,'leaves',monthsIn(o.from,o.to)):[],o.sec.bill&&ctx.canBill?grab(F,'invoices',monthsIn(o.from,o.to)):[],o.sec.team?grab(F,'wifiseen',monthsIn(o.from,o.to)):[],o.sec.team?grab(F,'phoneseen',monthsIn(o.from,o.to)):[]]);
-  const wfm=new Map();for(const w of [...wf0,...pf]){const e=wfm.get(w.id);if(e)e.slots=[...(e.slots||[]),...(w.slots||[])];else wfm.set(w.id,{...w,slots:[...(w.slots||[])]})}const wf=[...wfm.values()];
-  // office Wi-Fi checker minutes are the most reliable record: merge them into attendance
-  const am=new Map(att0.map(r=>[r.id,{...r}]));for(const w of wf){const sl=[...new Set((w.slots||[]).map(Number).filter(Boolean))].sort((a,b)=>a-b);if(!sl.length)continue;const r=am.get(w.id);
-    if(r){r.in=Math.min(r.in||sl[0],sl[0]);r.last=Math.max(r.last||0,sl[sl.length-1]);r.wslots=sl}else am.set(w.id,{id:w.id,u:w.u,date:w.date,month:w.month,in:sl[0],last:sl[sl.length-1],wslots:sl})}
-  const att=[...am.values()];
+  const [tasks,logs,ups,dsp,disp,att0,lv,inv]=await Promise.all([grab(F,'tasks',months),grab(F,'worklog',months),grab(F,'uploads',months),grab(F,'dspPhotos',months),grab(F,'dispatch',months),
+    o.sec.team?grab(F,'attendance',monthsIn(o.from,o.to)):[],o.sec.team?grab(F,'leaves',monthsIn(o.from,o.to)):[],o.sec.bill&&ctx.canBill?grab(F,'invoices',monthsIn(o.from,o.to)):[]]);
+  const att=att0.map(r=>({...r}));
   const raw={tasks,logs,ups,dsp,disp,att,lv,inv},C=crunch(raw,o.from,o.to,o.client),P=crunch(raw,pa,pb,o.client);
   const members=ctx.members,clients=ctx.clients,mName=u=>T(members[u]?.name||u||'–'),cName=id=>T(clients[id]?.name||id||'–'),catName=k=>T(ctx.catName(k));
   const who=o.client?cName(o.client):'All clients',period=periodLabel(o.from,o.to),single=o.from===o.to,len=nDays(o.from,o.to);
@@ -228,12 +224,16 @@ export async function buildReport(ctx,o,progress=()=>{}){
   // attendance
   if(o.sec.team&&!o.client){const ids=Object.keys(members).filter(u=>!members[u]?.admin).sort((a,b)=>(members[a]?.order??9)-(members[b]?.order??9));
     const today=ds(new Date()),OFF=ctx.OFFICE,wds=[];for(let i=0;i<len;i++){const d=addD(o.from,i);if(d<=today&&OFF[dObj(d).getDay()])wds.push(d)}
-    const rows=ids.map(u=>{let pr=0,late=0,tot=0,si=0,so=0,no=0;const lvN=C.lv.filter(r=>String(r.id).endsWith('_'+u)||r.u===u||r.by===u).length;
+    let ncAll=0;const rows=ids.map(u=>{let pr=0,late=0,tot=0,si=0,so=0,no=0,nc=0;const lvN=C.lv.filter(r=>String(r.id).endsWith('_'+u)||r.u===u||r.by===u).length;
       for(const r of C.att.filter(r=>String(r.id).slice(11)===u)){if(!r.in)continue;pr++;const a=new Date(r.in),mi=a.getHours()*60+a.getMinutes();si+=mi;if(mi>9*60+15)late++;
-        const day=String(r.id).slice(0,10),end=Math.max(r.out||0,r.last||0,r.in);if(r.wslots?.length||day<today||r.out){tot+=r.wslots?.length?wifiMs(r.wslots):Math.max(0,end-r.in);const b=new Date(end);so+=b.getHours()*60+b.getMinutes();no++}}
+        const day=String(r.id).slice(0,10);let end=null;
+        if(day<'2026-12-11'){if(day<today||r.out)end=Math.max(r.out||0,r.last||0,r.in)}
+        else if(r.out&&r.outOk!==false)end=r.out;            // checked in and out at the office
+        else if(r.out||day<today){end=r.vlast||r.in;nc++}      // no check-out at the office: only until last seen there
+        if(end){tot+=Math.max(0,end-r.in);const b=new Date(end);so+=b.getHours()*60+b.getMinutes();no++}}
       const ab=Math.max(0,wds.length-pr-lvN),tm=v=>{const h=Math.floor(v/60),m=v%60;return `${h%12||12}:${pad(m)} ${h<12?'AM':'PM'}`};
-      return [u,String(pr),String(late),String(lvN),String(ab),pr?tm(Math.round(si/pr)):'–',no?tm(Math.round(so/no)):'–',hfmt(tot)]});
-    need(40);sec('Attendance',`Office days in this period: ${wds.length}  ·  late means after 9:15 AM  ·  office time counts minutes seen on the office Wi-Fi when the checker is on`);
+      ncAll+=nc;return [u,String(pr),String(late),String(lvN),String(ab),pr?tm(Math.round(si/pr)):'–',no?tm(Math.round(so/no)):'–',hfmt(tot)]});
+    need(40);sec('Attendance',`Office days in this period: ${wds.length}  ·  late means after 9:15 AM  ·  office time = check-in to check-out at the office${ncAll?`  ·  ${ncAll} day(s) without an office check-out count only until last seen at the office`:''}`);
     table([{h:'Person',w:44,t:'person'},{h:'Present',w:18,al:'r',b:1},{h:'Late',w:14,al:'r'},{h:'Leave',w:15,al:'r'},{h:'Absent',w:16,al:'r'},{h:'Avg in',w:24,al:'r'},{h:'Avg out',w:24,al:'r'},{h:'Office time',w:27,al:'r',b:1}],rows,{rh:8.6})}
 
   // tasks
