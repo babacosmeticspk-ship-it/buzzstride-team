@@ -151,6 +151,11 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
     // Leave days
+    // Daily expenses: everyone can see; only Mafia Mehtab and Hamza can add, change or delete
+    match /expenses/{id} {
+      allow read: if member();
+      allow create, update, delete: if member() && (uname() == 'mehtab' || uname() == 'hamza');
+    }
     match /leaves/{id} {
       allow read: if member();
       allow create, update: if isAdmin() || (member() && request.resource.data.u == uname() && request.resource.data.by == uname());
