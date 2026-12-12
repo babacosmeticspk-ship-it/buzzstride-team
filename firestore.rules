@@ -155,6 +155,10 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
     // Leave days
+    // Ad and UGC spending per client: admins and billing people only
+    match /spend/{id} {
+      allow read, create, update, delete: if billing();
+    }
     // Daily expenses: everyone can see; only Mafia Mehtab and Hamza can add, change or delete
     match /expenses/{id} {
       allow read: if member();

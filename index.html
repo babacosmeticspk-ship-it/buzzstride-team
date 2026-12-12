@@ -338,6 +338,7 @@ button.shc:hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 #fff,0 0 0 
 .task .chk .cd{display:none}
 .task .chk.k-cre{background:radial-gradient(120% 120% at 30% 15%,#F7FFC2,#E4FA6A 55%,#C5EE00)!important}
 .task .chk.k-ugc{background:radial-gradient(120% 120% at 30% 15%,#E3F1FF,#B9DCFF 55%,#86BEFA)!important;color:#0F3C7A}
+.task .chk.k-anim{background:radial-gradient(120% 120% at 30% 15%,#EFE7FF,#D6C6FF 55%,#B39BFA)!important;color:#3B1C7A}
 .task .chk.k-ai{background:radial-gradient(120% 120% at 30% 15%,#FFE6F4,#FBC2E2 55%,#F28DC6)!important;color:#6E1247}
 .task .chk.k-plan{background:radial-gradient(120% 120% at 30% 15%,#FFF2D9,#FFDCA0 55%,#FFBF5C)!important;color:#6A3D00}
 .task .chk.k-acc{background:radial-gradient(120% 120% at 30% 15%,#E4FBEF,#B8EFD2 55%,#7FDDB0)!important;color:#0B5333}
@@ -414,6 +415,18 @@ body.hastick .toast{bottom:62px}
 .lb .x{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;background:#fff!important;color:var(--ink)!important;border-radius:99px;padding:8px 14px;font-weight:700}
 /* billing */
 .invl{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.pkrows{display:grid;gap:8px;margin-top:12px}.pkr{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;background:#F7F8F2;border-radius:14px;padding:10px 12px}
+.pkr .chip{white-space:nowrap}.pkb{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;align-items:center;min-width:0}.pkb b{font-size:20px;line-height:1}.pkb b small{font-size:13px;color:#6B6F60;font-weight:600}.pkb .mini{height:6px;border-radius:6px;background:#E6E8DC;overflow:hidden}.pkb .mini i{display:block;height:100%;background:#9CC400;border-radius:6px}.pkb>small{grid-column:1/-1;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pkadd{width:44px;height:44px;min-height:44px;padding:0!important;border-radius:50%!important;display:inline-flex;align-items:center;justify-content:center}.pkadd svg{width:20px;height:20px}.pkadd::after{display:none!important}
+.pkdone{width:36px;height:36px;border-radius:50%;background:#D1FB01;display:inline-flex;align-items:center;justify-content:center}.pkdone svg{width:16px;height:16px}
+.pkop{min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid #D9DCCD;background:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.pkf{display:grid;gap:8px}.pkfr{display:grid;grid-template-columns:150px 90px minmax(0,1fr);gap:8px;align-items:center}.pkfr .chip{justify-self:start}.pkfr input,.pkfr select{min-height:44px;width:100%}
+@media(max-width:560px){.pkr{grid-template-columns:minmax(0,1fr) auto auto}.pkr .chip{grid-column:1/-1;justify-self:start}.pkfr{grid-template-columns:80px minmax(0,1fr)}.pkfr .chip{grid-column:1/-1}}
+.sphd .go,.sphd .ghost{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;min-height:44px;padding:8px 16px;border-radius:999px}.sphd .go svg,.sphd .ghost svg{width:18px;height:18px;flex:none}.sphd .go::after{display:none!important}.sphd .ghost{background:transparent;border:1.5px solid #0E1116;color:#0E1116;font-weight:600;cursor:pointer}
+.sphd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.sphd small{display:block;margin-top:4px}
+.sptiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:12px}.spt{border-radius:14px;padding:12px 14px;background:#F7F8F2;display:flex;flex-direction:column;gap:2px;min-width:0}.spt small{font-weight:700;font-size:13px;color:#55594A}.spt b{font-size:22px;line-height:1.2}.spt span{font-size:12px;color:#6B6F60}
+.sp-google{background:#EAF1FE}.sp-ugc{background:#FDEEF3}.sp-meta{background:#EDEFFD}.sp-tiktok{background:#EEF7F6}
+.spf{margin-top:14px;padding-top:12px;border-top:1px solid #ECEEE4}
 .exbtn{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.exbtn .ghost{background:transparent;border:1.5px solid #0E1116;color:#0E1116;border-radius:999px;padding:9px 18px;font-weight:600;cursor:pointer;min-height:44px}
 .exro{display:flex;gap:12px;align-items:flex-start}.exro svg{width:22px;height:22px;flex:none;margin-top:2px}.exro p{margin:0;color:#55594A;line-height:1.5}
 .exc{list-style:none;margin:0;padding:0;display:grid;gap:12px}.exc li{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}.exc li span{font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.exc li b{font-size:14px}.exc li i{grid-column:1;height:8px;border-radius:8px;background:linear-gradient(90deg,#B5E61D var(--w),#ECEEE4 var(--w))}.exc li small{color:#6B6F60;font-size:12px;text-align:right}
@@ -1095,7 +1108,7 @@ body.hastick main.wrap{padding-bottom:70px}
 .tt:hover{text-decoration:underline;text-underline-offset:3px}
 .meta{font-size:13px;color:var(--mute);margin-top:6px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
 .chip{border-radius:99px;padding:2px 10px;font-size:12px;font-weight:600;color:var(--ink);background:var(--line);border:1px solid var(--ink);white-space:nowrap}
-.c-oth{background:#FFC9A8}.c-cre{background:var(--lime)}.c-ugc{background:#BFE7FF}.c-ai{background:#FFD8F0}.c-plan{background:#FFE6A8}.c-acc{background:#D9F5DD}.c-del{background:#E6DEFF}
+.c-oth{background:#FFC9A8}.c-cre{background:var(--lime)}.c-ugc{background:#BFE7FF}.c-ai{background:#FFD8F0}.c-anim{background:#E2D8FF}.c-plan{background:#FFE6A8}.c-acc{background:#D9F5DD}.c-del{background:#E6DEFF}
 .when{font-weight:600;color:var(--ink);white-space:nowrap}
 .late{color:var(--red-t)!important;font-weight:700}
 .soon{color:#B86E00!important;font-weight:700}
@@ -1467,12 +1480,12 @@ const app=initializeApp(FB_CONFIG),auth=getAuth(app),db=getFirestore(app);
 setPersistence(auth,browserLocalPersistence).catch(()=>{});
 const SITE='https://babacosmeticspk-ship-it.github.io/buzzstride-team/';
 const DOMAIN='@buzzstride.team';
-const CATS=[{k:'oth',n:'Other tasks'},{k:'cre',n:'Social creatives'},{k:'ugc',n:'UGC videos'},{k:'ai',n:'AI videos'},{k:'plan',n:'Planning & scheduling'},{k:'acc',n:'Payments & invoices'},{k:'del',n:'Parcels & delivery'}];
+const CATS=[{k:'oth',n:'Other tasks'},{k:'cre',n:'Social creatives'},{k:'ugc',n:'UGC videos'},{k:'ai',n:'AI videos'},{k:'anim',n:'Animations'},{k:'plan',n:'Planning & scheduling'},{k:'acc',n:'Payments & invoices'},{k:'del',n:'Parcels & delivery'}];
 const PLAN_DEF={oth:0,cre:12,ugc:4,ai:4,plan:1,acc:1,del:0};
 /* Office hours: Sun off, Fri 9–1, other days 9–4 (getDay: 0 = Sunday) */
 const OFFICE={0:null,1:['09:00','16:00'],2:['09:00','16:00'],3:['09:00','16:00'],4:['09:00','16:00'],5:['09:00','13:00'],6:['09:00','16:00']};
 const DAYN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-const CATI={oth:'star',cre:'img',ugc:'cam',ai:'ai',plan:'cal',acc:'rcpt',del:'box'};
+const CATI={oth:'star',cre:'img',ugc:'cam',ai:'ai',anim:'play',plan:'cal',acc:'rcpt',del:'box'};
 const catName=k=>(CATS.find(c=>c.k===k)||{n:k}).n;
 const catIx=k=>{const i=CATS.findIndex(c=>c.k===k);return i<0?99:i};
 const $=s=>document.querySelector(s);
@@ -1499,7 +1512,7 @@ const uname=s=>String(s).trim().toLowerCase().replace(/[^a-z0-9._-]/g,'');
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function officeNow(){const d=new Date(),o=OFFICE[d.getDay()];if(!o)return{open:false,o};const n=d.getHours()*60+d.getMinutes(),[a,b]=o.map(x=>{const[h,m]=x.split(':').map(Number);return h*60+m});return{open:n>=a&&n<b,o,before:n<a}}
 
-const IC={eye:'<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',wallet:'<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><rect x="4" y="8" width="16" height="11" rx="2.5"/><path d="M15.5 13.5h1.5"/>',phone:'<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>',trend:'<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>',wifi:'<path d="M2 8.8a15 15 0 0 1 20 0M5.2 12.4a10 10 0 0 1 13.6 0M8.5 15.9a5 5 0 0 1 7 0"/><circle cx="12" cy="19.3" r="1.2"/>',star:'<path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1-4.5-4.2 6.1-.8z"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',bill:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',img2:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',check:'<path d="m5 12.5 4.5 4.5L19 7"/>',img:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',cam:'<rect x="2" y="6" width="14" height="12" rx="3"/><path d="m16 10 6-3v10l-6-3"/>',ai:'<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',rcpt:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',box:'<path d="m3 7 9-4 9 4v10l-9 4-9-4z"/><path d="m3 7 9 4 9-4M12 11v10"/>',spark:'<path d="M4 18l5-6 4 3 7-9"/>',ring:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',next:'<path d="m9 5 7 7-7 7"/>',back:'<path d="M15 5 8 12l7 7"/>',plus:'<path d="M12 5v14M5 12h14"/>',home:'<path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',list:'<path d="M9 6h12M9 12h12M9 18h12"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',more:'<circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/>',box:'<path d="M3 7 12 3l9 4v10l-9 4-9-4z"/><path d="m3 7 9 4 9-4M12 11v10"/>',team:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2c3 .2 5.5 2.6 5.5 5.8"/>',plan:'<path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/>',book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>',out:'<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11"/>'};
+const IC={play:'<rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="M10.5 9.5v5l4-2.5z"/>',eye:'<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',wallet:'<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><rect x="4" y="8" width="16" height="11" rx="2.5"/><path d="M15.5 13.5h1.5"/>',phone:'<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>',trend:'<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>',wifi:'<path d="M2 8.8a15 15 0 0 1 20 0M5.2 12.4a10 10 0 0 1 13.6 0M8.5 15.9a5 5 0 0 1 7 0"/><circle cx="12" cy="19.3" r="1.2"/>',star:'<path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1-4.5-4.2 6.1-.8z"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',bill:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',img2:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',check:'<path d="m5 12.5 4.5 4.5L19 7"/>',img:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',cam:'<rect x="2" y="6" width="14" height="12" rx="3"/><path d="m16 10 6-3v10l-6-3"/>',ai:'<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',rcpt:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',box:'<path d="m3 7 9-4 9 4v10l-9 4-9-4z"/><path d="m3 7 9 4 9-4M12 11v10"/>',spark:'<path d="M4 18l5-6 4 3 7-9"/>',ring:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',next:'<path d="m9 5 7 7-7 7"/>',back:'<path d="M15 5 8 12l7 7"/>',plus:'<path d="M12 5v14M5 12h14"/>',home:'<path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',list:'<path d="M9 6h12M9 12h12M9 18h12"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',more:'<circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/>',box:'<path d="M3 7 12 3l9 4v10l-9 4-9-4z"/><path d="m3 7 9 4 9-4M12 11v10"/>',team:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2c3 .2 5.5 2.6 5.5 5.8"/>',plan:'<path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/>',book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>',out:'<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11"/>'};
 const svgI=(k,sw=2)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
 function tileH(go,icon,title,sub,p,dark){const C=2*Math.PI*29,off=C*(1-(p||0)/100);return `<button class="tile" data-go="${go}"><div class="ico">${p!=null?`<svg class="rg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="none" stroke="#EEF2E2" stroke-width="4"/><circle cx="32" cy="32" r="29" fill="none" stroke="#090B03" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off}"/></svg>`:''}<span class="${dark?'dk':''}">${svgI(icon)}</span></div><b>${esc(title)}</b><small>${esc(sub)}</small></button>`}
 function tiles(){const mineT=tasks.filter(t=>t.who===me&&t.month===month),ms=sum(mineT),open=mineT.filter(t=>t.status!=='done').length,unr=Object.keys(rooms).filter(unread).length,on=memberList().filter(m=>presence(m.id)==='on').length,T=todayS(),pt=dispatches.filter(d=>d.date===T).reduce((a,d)=>a+(+d.count||0),0),myAtt=todayAtt(me);
@@ -1629,7 +1642,7 @@ function start(user,retry=0){
   unsubs.forEach(u=>u());unsubs=[];members={};clients={};tasks=[];meDoc=null;notifs=[];
   me=user.email.split('@')[0];show('appView');status('Loading…');if(window.BzNative){try{BzNative.session(user.refreshToken,me)}catch(e){}}
   const err=()=>{if(retry<2)setTimeout(()=>start(user,retry+1),1500);else status('Your login is not active. Ask Hamza to check the team list.')};
-  unsubs.push(onSnapshot(collection(db,'members'),s=>{members={};s.forEach(d=>members[d.id]=d.data());const had=!!meDoc,hadB=canBill();meDoc=members[me]||null;if(canBill()!==hadB||(meDoc&&!had))subInv();status(meDoc?'':'Your login is not active. Ask Hamza.');rr();pushPrompt();if(meDoc&&!had)beat()},err));
+  unsubs.push(onSnapshot(collection(db,'members'),s=>{members={};s.forEach(d=>members[d.id]=d.data());const had=!!meDoc,hadB=canBill();meDoc=members[me]||null;if(canBill()!==hadB||(meDoc&&!had)){subInv();subSpend()}status(meDoc?'':'Your login is not active. Ask Hamza.');rr();pushPrompt();if(meDoc&&!had)beat()},err));
   unsubs.push(onSnapshot(collection(db,'clients'),s=>{clients={};s.forEach(d=>clients[d.id]=d.data());rr()},()=>{}));
   unsubs.push(onSnapshot(collection(db,'tasks'),s=>{tasks=s.docs.map(d=>({id:d.id,...d.data()}));rr();makeRecurring()},()=>{}));
   unsubs.push(onSnapshot(collection(db,'recurring'),s=>{recs={};s.forEach(d=>recs[d.id]=d.data());if(tab==='manage')rr();makeRecurring()},()=>{}));
@@ -1651,7 +1664,7 @@ function start(user,retry=0){
 }
 let dpUnsub=null;function subDsp(){if(dpUnsub)dpUnsub();dpUnsub=onSnapshot(query(collection(db,'dspPhotos'),where('month','==',month)),s=>{dphotos=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at);if(tab==='dash'||tab==='client')rr();if(openTask)drawSheet()},()=>{});if(dspUnsub)dspUnsub();dspUnsub=onSnapshot(query(collection(db,'dispatch'),where('month','==',month)),s=>{dispatches=s.docs.map(d=>({id:d.id,...d.data()}));if(tab==='dash')rr();if(openTask)drawSheet()},()=>{});unsubs.push(()=>dspUnsub&&dspUnsub())}
 function subInv(){if(invUnsub){invUnsub();invUnsub=null}if(!canBill()){invoices=[];return}invUnsub=onSnapshot(query(collection(db,'invoices'),where('month','==',month)),s=>{invoices=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.at-a.at);if(tab==='bill'||tab==='client')rr()},()=>{});unsubs.push(()=>invUnsub&&invUnsub())}
-function subActs(){subDsp();subInv();subExp();if(actUnsub)actUnsub();actUnsub=onSnapshot(query(collection(db,'acts'),where('month','==',month)),s=>{acts=s.docs.map(d=>d.data());if(tab==='dash')rr()},()=>{});unsubs.push(()=>actUnsub&&actUnsub())}
+function subActs(){subDsp();subInv();subExp();subSpend();if(actUnsub)actUnsub();actUnsub=onSnapshot(query(collection(db,'acts'),where('month','==',month)),s=>{acts=s.docs.map(d=>d.data());if(tab==='dash')rr()},()=>{});unsubs.push(()=>actUnsub&&actUnsub())}
 
 /* recurring tasks: today's copy is made by the reminder robot, and by an admin's app as a backup */
 async function makeRecurring(){if(recDone||!admin()||!tasks.length&&!Object.keys(recs).length)return;const t=todayS(),dw=new Date().getDay();if(!OFFICE[dw])return;const os=officeNow();if(!(os.open||os.before))return;
@@ -1887,6 +1900,7 @@ function render(){document.body.dataset.tab=tab;
   if(keep&&tab==='all'&&keep==='fq'){const q=$('#fq');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
   const v=$('#v-'+tab);if(lastTab!==tab||(tab==='client'&&v.dataset.c!==curC)){v.dataset.c=curC;v.querySelectorAll(':scope>*').forEach(x=>x.classList.add('rv'));lastTab=tab}
   if(openTask&&!$('#sheet').contains(document.activeElement))drawSheet();
+  if(a&&pkgSynced!==thisMonth)setTimeout(pkgAuto,1500);
 }
 
 const RG={'#9CC400':['#E9FF5C','#8DBB00'],'#090B03':['#4A4F3A','#090B03'],'#4C7DFF':['#8FB2FF','#3A63F0'],'#FF6A3D':['#FFB08F','#F0442A']};
@@ -2004,6 +2018,48 @@ function expView(){const T=todayS(),ed=canExp(),L=[...expenses].sort((a,b)=>b.da
   </div>
   <div class="grid2" style="margin-top:14px">${form}${cats}</div>
   <div class="card" style="margin-top:14px"><h2 class="exhd">Expense sheet · ${esc(mLabel(month))}<span>${L.length?`<b>${rs(tot)}</b><button id="expCsv">Download CSV</button>`:''}</span></h2>${sheet}</div>`}
+/* ---------- ad and UGC spending per client (admins and billing people) ---------- */
+let spend=[],spUnsub=null,spEdit=null,spOpen=false;
+const SP_CH=[['google','Google Ads'],['ugc','UGC'],['meta','Meta Ads'],['tiktok','TikTok Ads'],['other','Other']];
+const spName=k=>(SP_CH.find(x=>x[0]===k)||SP_CH[SP_CH.length-1])[1];
+function subSpend(){if(spUnsub){spUnsub();spUnsub=null}if(!canBill()){spend=[];return}spUnsub=onSnapshot(query(collection(db,'spend'),where('month','==',month)),s=>{spend=s.docs.map(d=>({id:d.id,...d.data()}));if(tab==='client'||tab==='bill')rr()},()=>{});unsubs.push(()=>spUnsub&&spUnsub())}
+/* ---------- monthly package per client: only the admin sets it; everyone sees it and adds work with pictures ---------- */
+const PKG_CATS=['cre','ugc','anim','ai','plan','acc'];
+let pkgEdit=false,pkgSynced='';
+function pkgTaskId(m,c,k){return `${m}_${c}_${k}`}
+async function pkgSync(c,m,only){const pkg=clients[c]?.pkg||{};const due=lastWorkDay(m);let n=0;
+  for(const k of PKG_CATS){const P=pkg[k];const tg=Math.max(0,Math.round(+P?.n||0));const id=pkgTaskId(m,c,k),t=tasks.find(x=>x.id===id);
+    if(tg>0&&!t){await setDoc(doc(db,'tasks',id),{client:c,cat:k,title:`${catName(k)}, ${mLabel(m)}`,who:P.who||'',target:tg,doneN:0,status:'todo',due,dueTime:closeOf(due),month:m,created:Date.now(),pkg:true});n++;if(P.who&&P.who!==me)notify(P.who,`New monthly work: ${catName(k)} × ${tg} for ${clientName(c)}`,id,'assign')}
+    else if(t&&!only){const ch={};if(tg>0&&tg!==(+t.target||1))ch.target=tg;if(tg>0&&P.who&&P.who!==t.who)ch.who=P.who;
+      if(tg>0&&ch.target){const dn=Math.min(+t.doneN||0,tg);ch.doneN=dn;ch.status=dn>=tg?'done':dn?'doing':'todo'}
+      if(Object.keys(ch).length){await updateDoc(doc(db,'tasks',id),ch);n++}
+      else if(tg===0&&t.pkg&&!(+t.doneN)&&!t.pf){await deleteDoc(doc(db,'tasks',id));n++}}}
+  return n}
+/* new month: the admin's app creates each client's package tasks once */
+async function pkgAuto(){if(!admin()||pkgSynced===thisMonth||!tasks.length)return;pkgSynced=thisMonth;for(const c of clientList().map(x=>x.id))if(clients[c]?.pkg)try{await pkgSync(c,thisMonth,true)}catch(e){}}
+function pkgCard(c,L){const a=admin(),pkg=clients[c]?.pkg||{},has=PKG_CATS.some(k=>+pkg[k]?.n>0);if(!has&&!a)return '';
+  const rows=PKG_CATS.filter(k=>+pkg[k]?.n>0).map(k=>{const t=tasks.find(x=>x.id===pkgTaskId(month,c,k))||L.find(x=>x.cat===k&&x.client===c);const u=t?units(t):{n:0,tg:+pkg[k].n};const mine=t&&(t.who===me||a);
+    return `<div class="pkr"><span class="chip c-${k}">${esc(catName(k))}</span><div class="pkb"><b class="px">${u.n}<small>/${u.tg}</small></b><div class="mini"><i style="width:${pct(u.n,u.tg)}%"></i></div><small class="mut">${esc(members[t?.who||pkg[k].who]?.name||'Not assigned')}</small></div>
+      ${t?`${mine&&t.status!=='done'?`<button class="go pkadd" data-pkadd="${esc(t.id)}" aria-label="Add finished ${esc(catName(k))} with a picture">${svgI('plus',2.6)}</button>`:t.status==='done'?`<span class="pkdone">${svgI('check',3)}</span>`:''}<button class="pkop" data-open="${esc(t.id)}">Open</button>`:`<span class="mut" style="font-size:12px">${month===thisMonth?'not created':'—'}</span>`}</div>`}).join('');
+  const form=a&&pkgEdit?`<form id="pkgF" class="spf"><p class="mut" style="margin:0 0 10px;font-size:13px">How many pieces this client gets every month, and who makes them. Saving updates ${esc(mLabel(month))} too.</p>
+    <div class="pkf">${PKG_CATS.map(k=>`<div class="pkfr"><span class="chip c-${k}">${esc(catName(k))}</span><input name="n_${k}" type="number" min="0" max="500" step="1" inputmode="numeric" value="${+pkg[k]?.n||0}" aria-label="${esc(catName(k))} per month"><select name="w_${k}" aria-label="${esc(catName(k))} made by">${opt('','Who makes it',pkg[k]?.who||'')}${memberList().map(m=>opt(m.id,m.name,pkg[k]?.who||'')).join('')}</select></div>`).join('')}</div>
+    <div class="exbtn"><button class="go" type="submit">Save package</button><button type="button" class="ghost" id="pkgCancel">Cancel</button></div></form>`:'';
+  return `<div class="card pkc" style="margin-top:14px"><div class="sphd"><div><h2 style="margin:0">Monthly package</h2><small class="mut">${has?`${esc(mLabel(month))} · ${a?'only you can change this':'set by the admin · add your work with a picture'}`:'Not set yet'}</small></div>${a?`<button class="${pkgEdit?'ghost':'go'}" id="pkgEdit">${svgI(pkgEdit?'back':'plan',2.2)}<span>${pkgEdit?'Close':has?'Change package':'Set package'}</span></button>`:''}</div>
+   ${rows?`<div class="pkrows">${rows}</div>`:''}${form}</div>`}
+function spendCard(c){if(!canBill())return '';const T=todayS(),L=spend.filter(r=>r.client===c).sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at),tot=L.reduce((a,r)=>a+(+r.amount||0),0);
+  const by=k=>L.filter(r=>(r.ch||'other')===k).reduce((a,r)=>a+(+r.amount||0),0);
+  const tiles=SP_CH.filter(([k])=>k==='google'||k==='ugc'||by(k)>0).map(([k,n])=>`<div class="spt sp-${k}"><small>${esc(n)}</small><b>${rs(by(k))}</b><span>${L.filter(r=>(r.ch||'other')===k).length} entr${L.filter(r=>(r.ch||'other')===k).length===1?'y':'ies'}</span></div>`).join('');
+  const E=spEdit?spend.find(r=>r.id===spEdit):null;
+  const form=spOpen?`<form id="spF" class="spf"><input type="hidden" name="client" value="${esc(c)}">
+    <div class="formg">
+     <label>Spent on<select name="ch">${SP_CH.map(([k,n])=>opt(k,n,E?.ch||'google')).join('')}</select></label>
+     <label>Amount (Rs)<input name="amount" type="number" min="1" step="1" required inputmode="numeric" autocomplete="off" placeholder="e.g. 15000" value="${E?esc(E.amount):''}"></label>
+     <label>Date<input name="date" type="date" required value="${esc(E?.date||T)}"></label>
+     <label>Note (optional)<input name="note" maxlength="160" autocomplete="off" placeholder="e.g. Search campaign, creator name" value="${esc(E?.note||'')}"></label>
+    </div><div class="exbtn"><button class="go" type="submit">${E?'Save changes':'Save spending'}</button><button type="button" class="ghost" id="spCancel">Cancel</button></div></form>`:'';
+  const rows=L.length?`<div class="exrows" style="margin-top:12px">${L.map(r=>`<div class="exr${spEdit===r.id?' on':''}"><div class="exi"><b>${esc(spName(r.ch))}${r.note?` · ${esc(r.note)}`:''}</b><small>${esc(fmtD(r.date))} · added by ${esc(members[r.by]?.name||r.by)}</small></div><div class="exa">${rs(r.amount)}</div><div class="exb"><button data-spedit="${esc(r.id)}">Edit</button><button class="del" data-spdel="${esc(r.id)}">Delete</button></div></div>`).join('')}</div>`:'<p class="mut" style="margin:10px 0 0">Nothing spent on ads or UGC for this client this month yet.</p>';
+  return `<div class="card spc" style="margin-top:14px"><div class="sphd"><div><h2 style="margin:0">Ad & UGC spending</h2><small class="mut">${esc(mLabel(month))} · total <b>${rs(tot)}</b></small></div><button class="go" id="spAdd" aria-expanded="${spOpen}">${svgI(spOpen?'back':'plus',2.4)}<span>${spOpen?'Close':'Add spending'}</span></button></div>
+   <div class="sptiles">${tiles}</div>${form}${rows}</div>`}
 function billCard(c){if(!canBill())return'';const L=invoices.filter(r=>r.client===c),b=billSummary(L);
   return `<div class="card" style="margin-top:14px"><h2 style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">Billing this month<span class="mono mut" style="font-size:14px">${rs(b.inv)} invoiced · ${rs(b.paid)} received</span></h2>${L.length?`<ul class="invl">${L.map(invRow).join('')}</ul>`:'<p class="mut">No invoices or payments this month.</p>'}<button class="go" data-go="bill" style="margin-top:10px">Add invoice or payment</button></div>`}
 
@@ -2446,6 +2502,8 @@ function clientView(){
       <div class="kpis"><div class="kpi"><b class="px">${L.length}</b><span>tasks</span></div><div class="kpi"><b class="px">${done}</b><span>done</span></div><div class="kpi"><b class="px">${open}</b><span>open</span></div><div class="kpi ${late?'bad':''}"><b class="px">${late}</b><span>late</span></div></div>
     </div>
   </div>
+  ${pkgCard(c,L)}
+  ${spendCard(c)}
   ${cats.length?`<p class="mono mut sect">■ Work types · tap one to open</p>
   <div class="ccats">
     <button class="ccat ${ccat?'':'on'}" data-ccat="" aria-pressed="${!ccat}">${ring(s.p)}<div><b>All work</b><small>${s.d}/${s.t} pieces · ${open} open</small></div><span class="px">${s.p}%</span></button>
@@ -2477,7 +2535,7 @@ function item(t){
   <div><div class="tt" data-open="${esc(t.id)}">${t.priority==='high'?'<span class="chip" style="background:#FFD5CC;margin-right:6px">Urgent</span>':''}${esc(t.title)}</div>
     <div class="meta"><span class="chip c-${esc(t.cat)}">${esc(catName(t.cat))}</span><button class="clink" data-client="${esc(t.client)}">${logo(t.client)}<span>${esc(clientName(t.client))}</span></button><span>· ${esc(members[t.who]?.name||'Unassigned')}</span>${whenTxt(t)}${t.rec?'<span>· repeats</span>':''}${t.cc?`<span>· ${t.cc} comment${t.cc>1?'s':''}</span>`:''}${t.pf?`<span class="pfc">· ${svgI('img2',2)} ${t.pf} proof${t.pf>1?'s':''}</span>`:(t.status==='done'&&t.cat!=='del'?'<span class="mut">· no proof</span>':'')}</div>
     ${t.note?`<div class="mut" style="font-size:14px;margin-top:6px">${esc(t.note)}</div>`:''}
-    ${u.tg>1?`<div class="cnt">${can?'<button data-act="dec" aria-label="One less">−</button>':''}<span class="px">${u.n}/${u.tg}</span>${can?'<button data-act="inc" aria-label="One more">+</button>':''}<div class="mini"><i style="width:${pct(u.n,u.tg)}%"></i></div></div>`:''}
+    ${u.tg>1?`<div class="cnt">${can&&(a||t.cat==='del')?'<button data-act="dec" aria-label="One less">−</button>':''}<span class="px">${u.n}/${u.tg}</span>${can?`<button data-act="inc" aria-label="${a||t.cat==='del'?'One more':'Add one with a picture'}">+</button>`:''}<div class="mini"><i style="width:${pct(u.n,u.tg)}%"></i></div></div>`:''}
   </div>
   <div class="acts">${can&&t.status==='todo'?'<button data-act="start">Start</button>':''}<button data-open="${esc(t.id)}" ${t.cat==='del'?'class="go"':''}>${t.cat==='del'?'Parcel report':'Open'}</button>${a?`<button data-act="edit">Edit</button><button data-act="del">${armed?'Tap again to delete':'Delete'}</button>`:''}</div></li>`;
 }
@@ -2657,12 +2715,17 @@ async function bigImg(file,max,q,kind,name,month){const d=await shot(file,max,q)
 async function shot(file,max,q){const url=URL.createObjectURL(file);try{const img=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=url});
   const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
   let d=c.toDataURL('image/jpeg',q);while(d.length>900000&&q>.35){q-=.1;d=c.toDataURL('image/jpeg',q)}return d}finally{URL.revokeObjectURL(url)}}
-async function addProofs(files){const t=tasks.find(x=>x.id===openTask);if(!t||!files.length)return;proofBusy=true;drawSheet();let ok=0;
+async function addProofs(files,tid){const t=tasks.find(x=>x.id===(tid||openTask));if(!t||!files.length)return;proofBusy=true;drawSheet();if(tid&&tid!==openTask)toast('Uploading your picture…');let ok=0;
   const FL=[...files].slice(0,6),BG=await Promise.all(FL.map(f=>bigImg(f,1400,.72,'proof',`${clientName(t.client)} ${t.title} ${me}`,t.month||thisMonth).catch(()=>null)));
   for(const [fi,f] of FL.entries()){try{const img=BG[fi]||await shot(f,1400,.72),thumb=await shot(f,260,.7);const pr=await addDoc(collection(db,'tasks',t.id,'proofs'),{by:me,at:Date.now(),img,thumb});await setDoc(doc(db,'uploads',pr.id),{kind:'proof',taskId:t.id,title:t.title,client:t.client,cat:t.cat,by:me,at:Date.now(),date:todayS(),month:todayS().slice(0,7),thumb}).catch(()=>{});ok++}catch(e){}}
-  if(ok){await updateDoc(doc(db,'tasks',t.id),{pf:increment(ok),lastAct:Date.now()}).catch(()=>{});t.pf=(t.pf||0)+ok;
-    if(!admin())memberList().filter(m=>m.admin).forEach(m=>notify(m.id,`${meDoc.name} added ${ok} proof screenshot${ok>1?'s':''}: ${t.title}`,t.id,'proof'));toast(`${ok} screenshot${ok>1?'s':''} added`)}
-  else toast('Could not add the screenshot. Try a smaller image.');proofBusy=false;drawSheet()}
+  if(ok){const can=admin()||t.who===me,patch={pf:increment(ok),lastAct:Date.now()};let got=0,fin=false;
+    if(can&&t.cat!=='del'){const u=units(t),nn=Math.min(u.tg,u.n+ok);got=nn-u.n;fin=nn>=u.tg&&t.status!=='done';patch.doneN=nn;if(fin){patch.status='done';patch.doneAt=Date.now();patch.by=me}else if(t.status==='todo'&&got)patch.status='doing'}
+    await updateDoc(doc(db,'tasks',t.id),patch).catch(()=>{});t.pf=(t.pf||0)+ok;if(got)logAct(t,got,fin?'done':'piece');if(fin)chime('done');
+    if(!admin())memberList().filter(m=>m.admin).forEach(m=>notify(m.id,`${meDoc.name} ${got?`finished ${got} with proof`:`added ${ok} proof screenshot${ok>1?'s':''}`}: ${t.title} (${clientName(t.client)})`,t.id,fin?'done':'proof'));
+    toast(got?`${got} added with proof · ${Math.min(units(t).tg,units(t).n+got)}/${units(t).tg}${fin?' · all done!':''}`:`${ok} screenshot${ok>1?'s':''} added`)}
+  else toast('Could not add the screenshot. Try a smaller image.');proofBusy=false;drawSheet();if(tid)render()}
+/* team members add work only with a picture: one picture = one piece */
+function pickProof(id){const i=document.createElement('input');i.type='file';i.accept='image/*';i.multiple=true;i.onchange=()=>{if(i.files.length)addProofs(i.files,id)};i.click()}
 function lightbox(src,cap){const b=$('#lb');b.innerHTML=`<figure><img src="${src}" alt="${esc(cap||'Screenshot')}"><figcaption>${esc(cap||'')}</figcaption></figure><button class="x" aria-label="Close">Close</button>`;b.hidden=false}
 function proofBlock(t,can){return `<h3 style="margin:18px 0 8px;display:flex;align-items:center;gap:8px">${svgI('img2',2)} Proof of work <span class="mono mut" style="font-size:13px">${proofs.length}</span></h3>
   ${proofs.length?`<div class="pfg">${proofs.map(p=>`<figure><button class="pfi" data-pf="${esc(p.id)}" aria-label="Open screenshot"><img src="${p.thumb}" alt="Proof screenshot"></button><figcaption>${esc(members[p.by]?.name?.split(' ')[0]||p.by)} · ${esc(ago(p.at))}${admin()||p.by===me?` <button class="pfx" data-pfdel="${esc(p.id)}" aria-label="Delete screenshot">${msgArm==='p'+p.id?'Delete?':svgI('trash',2)}</button>`:''}</figcaption></figure>`).join('')}</div>`:`<p class="mut" style="margin:0 0 8px">${t.cat==='del'?'Optional for parcels.':'No screenshots yet. Add one to show the work is done.'}</p>`}
@@ -2706,8 +2769,8 @@ function drawSheet(){const t=tasks.find(x=>x.id===openTask);if(!t){closeSheet();
   <h2 style="font-size:26px">${t.priority==='high'?'<span class="chip" style="background:#FFD5CC">Urgent</span> ':''}${esc(t.title)}</h2>
   <div class="meta" style="font-size:14px">${logo(t.client)}<b>${esc(clientName(t.client))}</b><span>· ${esc(members[t.who]?.name||'Unassigned')}</span>${whenTxt(t)}</div>
   ${t.note?`<div class="cm" style="margin-top:14px"><b>Brief</b><p>${linkify(t.note)}</p></div>`:''}
-  <div class="card" style="margin:14px 0;padding:14px"><div class="cnt" style="margin:0">${can&&u.tg>1?'<button data-sact="dec">−</button>':''}<span class="px">${u.n}/${u.tg}</span>${can&&u.tg>1?'<button data-sact="inc">+</button>':''}<div class="mini"><i style="width:${pct(u.n,u.tg)}%"></i></div></div>
-   ${can?`<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">${t.status==='todo'?'<button data-sact="start">Start</button>':''}<button class="go" data-sact="toggle">${t.status==='done'?'Mark not done':'Mark done'}</button></div>`:''}</div>
+  <div class="card" style="margin:14px 0;padding:14px"><div class="cnt" style="margin:0">${can&&u.tg>1&&(admin()||t.cat==='del')?'<button data-sact="dec">−</button>':''}<span class="px">${u.n}/${u.tg}</span>${can&&u.tg>1?'<button data-sact="inc" aria-label="Add one">+</button>':''}<div class="mini"><i style="width:${pct(u.n,u.tg)}%"></i></div></div>
+   ${can?`<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">${t.status==='todo'?'<button data-sact="start">Start</button>':''}${admin()||t.cat==='del'?`<button class="go" data-sact="toggle">${t.status==='done'?'Mark not done':'Mark done'}</button>`:t.status!=='done'?`<button class="go" data-sact="inc">${svgI('plus',2.4)} Add finished work with a picture</button>`:''}</div>${!admin()&&t.cat!=='del'?'<p class="mut" style="font-size:13px;margin:8px 0 0">Every picture you add counts as one finished piece.</p>':''}`:''}</div>
   ${t.cat==='del'?dspBlock(t,can):''}
   ${t.cat==='del'?'':proofBlock(t,can)}
   <h3 style="margin:18px 0 8px">Comments</h3>
@@ -2725,6 +2788,9 @@ async function write(id,patch){
   finally{busy.delete(id)}
 }
 async function taskAct(id,a){const t=tasks.find(x=>x.id===id);if(!t)return;const u=units(t);
+  if(!admin()&&t.cat!=='del'){ // team: work counts only with a picture
+    if(a==='inc'||(a==='toggle'&&t.status!=='done')){if(t.who!==me){toast('Only the person this task is for can add to it.');return}pickProof(id);return}
+    if(a==='dec'||a==='toggle'){toast('To take one back, delete its picture in the task.');if(openTask!==id)openSheet(id);return}}
   const finishing=(a==='toggle'&&t.status!=='done')||(a==='inc'&&u.n+1>=u.tg);
   if(finishing&&needsProof(t)){if(openTask!==id)openSheet(id);toast('Add a screenshot of your work first, then mark it done.');setTimeout(()=>$('#pfIn')?.closest('label')?.scrollIntoView({block:'center',behavior:'smooth'}),250);return}
   if(a==='toggle'){if(t.status==='done'){if(await write(id,{status:u.tg>1?'doing':'todo',doneN:u.tg>1?u.tg-1:0,doneAt:null}))logAct(t,-1,'undo')}
@@ -2769,6 +2835,14 @@ document.addEventListener('click',async e=>{
     const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download=`Buzzstride attendance ${thisMonth}.csv`;a.click();return}
   if(e.target.closest('[data-expedit]')){if(!canExp())return;expEdit=e.target.closest('[data-expedit]').dataset.expedit;render();setTimeout(()=>{const f=$('#expF');f&&f.scrollIntoView({behavior:'smooth',block:'center'});f?.item?.focus()},80);return}
   if(e.target.id==='expCancel'){expEdit=null;render();return}
+  if(e.target.closest('#pkgEdit')){if(!admin())return;pkgEdit=!pkgEdit;render();return}
+  if(e.target.id==='pkgCancel'){pkgEdit=false;render();return}
+  if(e.target.closest('[data-pkadd]')){taskAct(e.target.closest('[data-pkadd]').dataset.pkadd,'inc');return}
+  if(e.target.closest('#spAdd')){spOpen=!spOpen;spEdit=null;render();if(spOpen)setTimeout(()=>{const f=$('#spF');f&&f.scrollIntoView({behavior:'smooth',block:'center'});f?.amount?.focus()},80);return}
+  if(e.target.closest('[data-spedit]')){if(!canBill())return;spEdit=e.target.closest('[data-spedit]').dataset.spedit;spOpen=true;render();setTimeout(()=>{const f=$('#spF');f&&f.scrollIntoView({behavior:'smooth',block:'center'})},80);return}
+  if(e.target.id==='spCancel'){spEdit=null;spOpen=false;render();return}
+  if(e.target.closest('[data-spdel]')){if(!canBill())return;const b=e.target.closest('[data-spdel]');if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Tap again';b.classList.add('sure');setTimeout(()=>{if(document.body.contains(b)){delete b.dataset.sure;b.textContent='Delete';b.classList.remove('sure')}},3000);return}
+    try{await deleteDoc(doc(db,'spend',b.dataset.spdel));if(spEdit===b.dataset.spdel){spEdit=null;spOpen=false}toast('Deleted')}catch(err){toast('Could not delete. Check your internet.')}return}
   if(e.target.closest('[data-expdel]')){if(!canExp())return;const b=e.target.closest('[data-expdel]');if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Tap again';b.classList.add('sure');setTimeout(()=>{if(document.body.contains(b)){delete b.dataset.sure;b.textContent='Delete';b.classList.remove('sure')}},3000);return}
     try{await deleteDoc(doc(db,'expenses',b.dataset.expdel));if(expEdit===b.dataset.expdel)expEdit=null;toast('Expense deleted')}catch(err){toast('Could not delete. Check your internet.')}return}
   if(e.target.id==='expCsv'){const rows=[['Date','Item','Category','Paid by','Amount (Rs)','Note','Added by']];for(const r of [...expenses].sort((a,b)=>a.date.localeCompare(b.date)||a.at-b.at))rows.push([r.date,r.item,expCat(r.cat),expWho(r.paid),r.amount,r.note||'',members[r.by]?.name||r.by]);
@@ -2778,7 +2852,9 @@ document.addEventListener('click',async e=>{
     const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download=`Buzzstride billing ${month}.csv`;a.click();return}
   if(e.target.closest('#lb')){$('#lb').hidden=true;$('#lb').innerHTML='';return}
   const pv=e.target.closest('[data-pf]');if(pv){const p=proofs.find(x=>x.id===pv.dataset.pf);if(p)lightbox(p.img,`${members[p.by]?.name||p.by} · ${new Date(p.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}`);return}
-  const pd=e.target.closest('[data-pfdel]');if(pd){const id=pd.dataset.pfdel;if(msgArm!=='p'+id){msgArm='p'+id;drawSheet();return}msgArm='';try{await deleteDoc(doc(db,'tasks',openTask,'proofs',id));deleteDoc(doc(db,'uploads',id)).catch(()=>{});await updateDoc(doc(db,'tasks',openTask),{pf:increment(-1)}).catch(()=>{});toast('Screenshot deleted')}catch(err){toast('Could not delete.')}return}
+  const pd=e.target.closest('[data-pfdel]');if(pd){const id=pd.dataset.pfdel;if(msgArm!=='p'+id){msgArm='p'+id;drawSheet();return}msgArm='';try{await deleteDoc(doc(db,'tasks',openTask,'proofs',id));deleteDoc(doc(db,'uploads',id)).catch(()=>{});const t=tasks.find(x=>x.id===openTask),patch={pf:increment(-1)};
+    if(t&&t.cat!=='del'&&!admin()&&t.who===me){const u=units(t);if(u.n>0){patch.doneN=u.n-1;patch.status=u.n-1?'doing':'todo';patch.doneAt=null;logAct(t,-1,'undo')}}
+    await updateDoc(doc(db,'tasks',openTask),patch).catch(()=>{});toast('Screenshot deleted')}catch(err){toast('Could not delete.')}return}
   const iv2=e.target.closest('[data-invimg]');if(iv2){const id=iv2.dataset.invimg,r=invoices.find(x=>x.id===id);iv2.classList.add('ld');try{const d=await getDoc(doc(db,'invImg',id));lightbox(d.data()?.img||r?.thumb,r?`${clientName(r.client)} · ${r.kind==='paid'?'Payment received':'Invoice'} · Rs ${(+r.amount||0).toLocaleString('en-PK')} · ${fmtD(r.date)}`:'')}catch(err){toast('Could not open the screenshot.')}iv2.classList.remove('ld');return}
   const idl=e.target.closest('[data-invdel]');if(idl){const id=idl.dataset.invdel;if(msgArm!=='i'+id){msgArm='i'+id;render();return}msgArm='';try{await deleteDoc(doc(db,'invoices',id));await deleteDoc(doc(db,'invImg',id)).catch(()=>{});toast('Entry deleted')}catch(err){toast('Could not delete.')}return}
   const bt=e.target.closest('[data-billu]');if(bt){const u=bt.dataset.billu;try{await updateDoc(doc(db,'members',u),{billing:!members[u]?.billing});toast('Billing access updated')}catch(err){toast('Could not update.')}return}
@@ -2845,7 +2921,7 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('submit',async e=>{
   if(e.target.id==='chatF'){e.preventDefault();const ta=e.target.t,txt=ta.value.trim();if(!txt)return;ta.value='';try{await sendMsg(txt)}catch(err){toast('Message not sent. Check your internet.');ta.value=txt}return}
-  const f=e.target;if(!['tf','uf','cf','rf','cmf','invF','lvF','sdF','pfF','evF','lgF','expF'].includes(f.id))return;e.preventDefault();const btn=f.querySelector('[type=submit]');btn.disabled=true;
+  const f=e.target;if(!['tf','uf','cf','rf','cmf','invF','lvF','sdF','pfF','evF','lgF','expF','spF','pkgF'].includes(f.id))return;e.preventDefault();const btn=f.querySelector('[type=submit]');btn.disabled=true;
   try{
     if(f.id==='tf'){const due=workDay(f.due.value||lastWorkDay(month));const close=closeOf(due);let time=f.dueTime.value||close;if(time>close)time=close;if(time<'09:00')time='09:00';
       const data={client:f.client.value,cat:f.cat.value,who:f.who.value,title:f.title.value.trim(),note:f.note.value.trim(),target:Math.max(1,+f.target.value||1),due,dueTime:time,priority:f.priority.value,month:due.slice(0,7),r1:false,rLate:false};
@@ -2868,6 +2944,15 @@ document.addEventListener('submit',async e=>{
     if(f.id==='lvF'){const u=admin()&&f.u?f.u.value:me,date=f.date.value;if(!date)throw{msg:'Pick the date.'};
       await setDoc(doc(db,'leaves',`${date}_${u}`),{u,date,month:date.slice(0,7),reason:f.reason.value.trim(),by:me,at:Date.now()});toast('Leave saved for '+fmtD(date));
       if(!admin())memberList().filter(m=>m.admin).forEach(m=>notify(m.id,`${meDoc.name} marked leave for ${fmtD(date)}${f.reason.value.trim()?': '+f.reason.value.trim():''}`,'','leave'))}
+    if(f.id==='pkgF'){if(!admin())throw{msg:'Only the admin can change the package.'};const c=curC,pkg={};
+      for(const k of PKG_CATS){const n=Math.max(0,Math.round(+f['n_'+k].value||0));if(n)pkg[k]={n,who:f['w_'+k].value||''}}
+      await updateDoc(doc(db,'clients',c),{pkg});clients[c]={...clients[c],pkg};const ch=await pkgSync(c,month);pkgEdit=false;toast(`Package saved${ch?` · ${ch} task${ch>1?'s':''} updated for ${mLabel(month)}`:''}`);render()}
+    if(f.id==='spF'){if(!canBill())throw{msg:'Only admins and billing can add spending.'};const amount=Math.round(+f.amount.value||0),date=f.date.value;
+      if(!amount||amount<0)throw{msg:'Enter the amount.'};if(!date)throw{msg:'Pick the date.'};
+      const data={client:f.client.value,ch:f.ch.value,amount,date,month:date.slice(0,7),note:f.note.value.trim()};
+      if(spEdit){await updateDoc(doc(db,'spend',spEdit),{...data,upd:me,updAt:Date.now()});toast('Spending updated')}
+      else{await addDoc(collection(db,'spend'),{...data,by:me,at:Date.now()});toast(`Saved: ${spName(data.ch)} · ${rs(amount)}`)}
+      if(date.slice(0,7)!==month)toast('Saved in '+mLabel(date.slice(0,7)));spEdit=null;spOpen=false;render()}
     if(f.id==='expF'){if(!canExp())throw{msg:'Only Mafia Mehtab and Hamza can change expenses.'};const amount=Math.round(+f.amount.value||0),date=f.date.value,item=f.item.value.trim();
       if(!item)throw{msg:'Write what the money was spent on.'};if(!amount||amount<0)throw{msg:'Enter the amount.'};if(!date)throw{msg:'Pick the date.'};
       const data={date,month:date.slice(0,7),item,cat:f.cat.value,amount,paid:f.paid.value,note:f.note.value.trim()};
