@@ -89,6 +89,19 @@ const FCM_ = {
 function fetch(u, o) { const r = UrlFetchApp.fetch(u, { muteHttpExceptions: true, followRedirects: true }); const c = r.getResponseCode(); return { ok: c < 300, status: c, text: function () { return r.getContentText(); }, json: function () { return JSON.parse(r.getContentText()); } }; }
 const AbortSignal = { timeout: function () { return undefined; } };
 
+
+/** Sends one in-app notification to the person's phones at once. Used by the app (Code.gs op "push") and the robot. */
+const BZ_TITLES = { assign: 'New work for you', comment: 'New comment', done: 'Work finished', due: 'Deadline soon', remind: 'Reminder', late: 'Work is late', bill: 'Billing', event: 'New event', leave: 'Leave', daysum: "Today's team work" };
+function bzPushTo_(u, n, id) {
+  const t = bzDoc_('tokens/' + u).get(); const list = (t.exists && t.data().list) || []; if (!list.length) return 0;
+  let title = BZ_TITLES[n.kind] || 'Buzzstride', body = String(n.text || '');
+  if (n.kind === 'chat') { const m = body.match(/^(Team chat · )?([^:]{1,60}): ([\s\S]*)$/); if (m) { title = m[2] + (m[1] ? ' · Team chat' : ' sent you a message'); body = m[3]; } else title = 'New message'; }
+  const r = FCM_.sendEachForMulticast({ tokens: list, data: { title: title, body: body.slice(0, 300), tag: 'n-' + (id || Date.now()), url: 'https://babacosmeticspk-ship-it.github.io/buzzstride-team/' }, webpush: { headers: { Urgency: 'high', TTL: '7200' } } });
+  const bad = []; r.responses.forEach((x, i) => { if (!x.success && /not-registered|invalid-argument/.test(x.error.code)) bad.push(list[i]); });
+  if (bad.length) bzDoc_('tokens/' + u).set({ list: list.filter(x => bad.indexOf(x) < 0) }, { merge: true });
+  return r.successCount;
+}
+
 /** The timer calls this every 10 minutes. */
 function robot() { const L = LockService.getScriptLock(); if (!L.tryLock(5000)) return; try { bzRobot_(false); } finally { L.releaseLock(); } }
 /** Run once by hand to test, even outside office hours. */
@@ -311,7 +324,7 @@ for (const t of open) {
 
 // 4. Push the in-app notifications made since the last run (new tasks, comments, finished work)
 const pend = (db.collection('notifs').where('pushed', '==', false).limit(300).get()).docs;
-for (const d of pend) { const n = d.data(); push(n.to, 'Buzzstride', n.text, 'n-' + d.id); d.ref.update({ pushed: true }); }
+for (const d of pend) { const n = d.data(); sent += bzPushTo_(n.to, n, d.id); d.ref.update({ pushed: true }); }
 
 // 5. Trends board: refresh what is trending (Pakistan searches, Instagram and TikTok formats) a few times a day
 try {
