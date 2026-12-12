@@ -1531,8 +1531,8 @@ function tiles(){const mineT=tasks.filter(t=>t.who===me&&t.month===month),ms=sum
 const TABI={mcl:'brief',exp:'wallet',log:'plus',work:'img',parcels:'box',reports:'img2',dash:'ring',mine:'check',all:'list',manage:'plan',team:'team',chat:'chat',att:'cal',bill:'bill',days:'star',trends:'trend',guide:'book'};
 function tabIcons(){document.querySelectorAll('#tabs button').forEach(x=>{if(x.dataset.ic)return;x.dataset.ic='1';x.insertAdjacentHTML('afterbegin',svgI(TABI[x.dataset.tab]||'list',2))})}
 let bfDone=false;
-function bnav(){tabIcons();if(!bfDone&&meDoc&&admin()&&tasks.length){bfDone=true;setTimeout(backfillUploads,3000)}const b=$('#bnav');if(!b)return;const home=admin()?'dash':'mine',map={home:[home,'home','Home'],all:['all','list','Tasks'],chat:['chat','chat','Chat'],log:['log','plus','Log work'],att:['att','cal','Check-in'],more:['more','more','More']};const unr=Object.keys(rooms).filter(unread).length;
-  b.querySelectorAll('button').forEach(x=>{const [t,ic,lb]=map[x.dataset.go];x.innerHTML=svgI(ic,x.classList.contains('mid')?2.4:2)+(x.classList.contains('mid')?'':`<small>${lb}</small>`)+(x.dataset.go==='chat'&&unr?`<b>${unr}</b>`:'');x.setAttribute('aria-pressed',tab===t||(x.dataset.go==='home'&&tab==='client')||(x.dataset.go==='more'&&['manage','team','guide','more','bill','days','profile','reports','parcels','work','exp','trends','mcl'].includes(tab)))})}
+function bnav(){tabIcons();if(!bfDone&&meDoc&&admin()&&tasks.length){bfDone=true;setTimeout(backfillUploads,3000)}const b=$('#bnav');if(!b)return;const home=admin()?'dash':'mine',map={home:[home,'home','Home'],all:['all','list','Tasks'],chat:['chat','chat','Chat'],log:admin()?['manage','plus','Give a task']:['log','plus','Log work'],att:['att','cal','Check-in'],more:['more','more','More']};const unr=Object.keys(rooms).filter(unread).length;
+  b.querySelectorAll('button').forEach(x=>{const [t,ic,lb]=map[x.dataset.go];x.setAttribute('aria-label',lb);x.innerHTML=svgI(ic,x.classList.contains('mid')?2.4:2)+(x.classList.contains('mid')?'':`<small>${lb}</small>`)+(x.dataset.go==='chat'&&unr?`<b>${unr}</b>`:'');x.setAttribute('aria-pressed',tab===t||(x.dataset.go==='home'&&tab==='client')||(x.dataset.go==='more'&&['manage','team','guide','more','bill','days','profile','reports','parcels','work','exp','trends','mcl'].includes(tab)&&!(admin()&&tab==='manage')))})}
 function more(){const a=admin(),it=[['work','img','Daily work','Company → date → screenshots'],['parcels','box','Daily parcel lists','Company → date → list photo'],['reports','img2','Reports','Daily report, uploads, PDF export'],...(a?[['mcl','brief','Manage clients','Add clients, their work, deadlines, ads and agreements'],['manage','plan','Tasks & plan','Add tasks, monthly plan, repeating jobs'],['team','team','Team & clients','People, invites, logos']]:[]),...(canBill()?[['bill','bill','Billing & invoices','Invoices and payment screenshots']]:[]),['exp','wallet','Daily expenses','Office spending sheet'],['trends','trend','Trends this week','Trending posters, formats and hashtags'],['days','star','Events & special days','Exhibitions, national and Islamic days'],['all','list','All tasks','Search and filter'],['guide','book','Guide','How the board works']];
   $('#v-more').innerHTML=`<button class="mprof" data-prof="">${avH(me,'m')}<span><b>${esc(meDoc.name)}</b><small>${esc(meDoc.title||meDoc.role||'')} · View profile</small></span>${svgI('next',2)}</button><div class="tiles">${it.map(([t,i,n,d],k)=>tileH(t,i,n,d,null,k%2==1)).join('')}<button class="tile" id="signout2"><div class="ico"><span class="dk">${svgI('out')}</span></div><b>Sign out</b><small>${esc(me)}</small></button></div>`}
 const hello=()=>{const h=new Date().getHours();return `<div class="hello"><small>${h<12?'Good morning':h<17?'Good afternoon':'Good evening'}, ${esc(meDoc.name.split(' ')[0])}</small><h1>${tab==='dash'?'Team overview':tab==='mine'?'Your work today':''}</h1></div>`};
@@ -1902,8 +1902,9 @@ let lastTab='';
 let rrq=0;const rr=()=>{if(rrq)return;rrq=requestAnimationFrame(()=>{rrq=0;render()})};
 function render(){document.body.dataset.tab=tab;
   if(!meDoc)return;const a=admin();
+  if(a&&(tab==='mine'||tab==='log'))tab='dash';
   if(!tab||(['dash','manage','team','mcl'].includes(tab)&&!a)||(tab==='bill'&&!canBill())||(tab==='client'&&!curC))tab=a?'dash':'mine';
-  document.querySelectorAll('#tabs button').forEach(b=>{const k=b.dataset.tab;b.hidden=(['dash','manage','team','mcl'].includes(k)&&!a)||(k==='bill'&&!canBill());b.setAttribute('aria-pressed',k===tab||(k==='dash'&&tab==='client'))});
+  document.querySelectorAll('#tabs button').forEach(b=>{const k=b.dataset.tab;b.hidden=(['dash','manage','team','mcl'].includes(k)&&!a)||(a&&(k==='mine'||k==='log'))||(k==='bill'&&!canBill());b.setAttribute('aria-pressed',k===tab||(k==='dash'&&tab==='client'))});
   ['dash','mine','all','manage','team','chat','att','guide','more','client','bill','days','trends','profile','reports','parcels','work','log','exp','mcl'].forEach(k=>{const v=$('#v-'+k);v.hidden=k!==tab;if(k!==tab&&k!=='chat'&&v.childElementCount)v.textContent=''});bnav();if(!history.state?.bz)history.replaceState({bz:1,tab,curC,ccat},'');
   {const c=$('#meChip');if(c){const sig=meDoc.name+'|'+(meDoc.photo||'').length;if(c.dataset.sig!==sig){c.dataset.sig=sig;c.innerHTML=avH(me)+`<span class="nm">${esc(meDoc.name.split(' ')[0])}</span>`}}}
   months();hours();
@@ -1967,6 +1968,7 @@ function dash(){
 }
 
 /* ---------- billing & invoices ---------- */
+const teamList=()=>memberList().filter(m=>!m.admin);
 const canBill=()=>!!meDoc&&(meDoc.admin||meDoc.billing);
 const rs=n=>'Rs '+(Math.round(+n||0)).toLocaleString('en-PK');
 function invRow(r){const own=admin()||r.by===me;return `<li class="invr"><button class="invt" data-invimg="${esc(r.id)}" aria-label="Open screenshot"><img src="${r.thumb}" alt="Screenshot"></button>
@@ -2054,7 +2056,7 @@ function pkgCard(c,L){const a=admin(),pkg=clients[c]?.pkg||{},has=PKG_CATS.some(
     return `<div class="pkr"><span class="chip c-${k}">${esc(catName(k))}</span><div class="pkb"><b class="px">${u.n}<small>/${u.tg}</small></b><div class="mini"><i style="width:${pct(u.n,u.tg)}%"></i></div><small class="mut">${esc(members[t?.who||pkg[k].who]?.name||'Not assigned')}</small></div>
       ${t?`${mine&&t.status!=='done'?`<button class="go pkadd" data-pkadd="${esc(t.id)}" aria-label="Add finished ${esc(catName(k))} with a picture">${svgI('plus',2.6)}</button>`:t.status==='done'?`<span class="pkdone">${svgI('check',3)}</span>`:''}<button class="pkop" data-open="${esc(t.id)}">Open</button>`:`<span class="mut" style="font-size:12px">${month===thisMonth?'not created':'—'}</span>`}</div>`}).join('');
   const form=a&&pkgEdit?`<form id="pkgF" class="spf"><p class="mut" style="margin:0 0 10px;font-size:13px">How many pieces this client gets every month, and who makes them. Saving updates ${esc(mLabel(month))} too.</p>
-    <div class="pkf">${PKG_CATS.map(k=>`<div class="pkfr"><span class="chip c-${k}">${esc(catName(k))}</span><input name="n_${k}" type="number" min="0" max="500" step="1" inputmode="numeric" value="${+pkg[k]?.n||0}" aria-label="${esc(catName(k))} per month"><select name="w_${k}" aria-label="${esc(catName(k))} made by">${opt('','Who makes it',pkg[k]?.who||'')}${memberList().map(m=>opt(m.id,m.name,pkg[k]?.who||'')).join('')}</select></div>`).join('')}</div>
+    <div class="pkf">${PKG_CATS.map(k=>`<div class="pkfr"><span class="chip c-${k}">${esc(catName(k))}</span><input name="n_${k}" type="number" min="0" max="500" step="1" inputmode="numeric" value="${+pkg[k]?.n||0}" aria-label="${esc(catName(k))} per month"><select name="w_${k}" aria-label="${esc(catName(k))} made by">${opt('','Who makes it',pkg[k]?.who||'')}${teamList().map(m=>opt(m.id,m.name,pkg[k]?.who||'')).join('')}</select></div>`).join('')}</div>
     <div class="exbtn"><button class="go" type="submit">Save package</button><button type="button" class="ghost" id="pkgCancel">Cancel</button></div></form>`:'';
   return `<div class="card pkc" style="margin-top:14px"><div class="sphd"><div><h2 style="margin:0">Monthly package</h2><small class="mut">${has?`${esc(mLabel(month))} · ${a?'only you can change this':'set by the admin · add your work with a picture'}`:'Not set yet'}</small></div>${a?`<button class="go" data-mcl="${esc(c)}">${svgI('brief',2.2)}<span>Manage client</span></button>`:''}</div>
    ${rows?`<div class="pkrows">${rows}</div>`:''}${form}</div>`}
@@ -2074,7 +2076,7 @@ function mclView(){if(!admin()){tab='dash';render();return}const v=$('#v-mcl');
 function mcSetup(c){const C=clients[c],P=C.pkg||{},A=C.ads||{},ag=agrs.filter(a=>a.client===c),armed=mcArm===c;
   const svc=MC_CATS.map(([k,n,d])=>{const on=+P[k]?.n>0;return `<div class="mcs ${on?'on':''}"><label class="mct"><input type="checkbox" name="on_${k}" ${on?'checked':''}><span class="chip c-${k}">${esc(n)}</span><small class="mut">${esc(d)}</small></label>
     <div class="mcf"><label>Per month<input name="n_${k}" type="number" min="0" max="500" step="1" inputmode="numeric" value="${on?+P[k].n:''}" placeholder="e.g. 18"></label>
-    <label>Made by<select name="w_${k}">${opt('','Choose',P[k]?.who||'')}${memberList().map(m=>opt(m.id,m.name,P[k]?.who||'')).join('')}</select></label>
+    <label>Made by<select name="w_${k}">${opt('','Choose',P[k]?.who||'')}${teamList().map(m=>opt(m.id,m.name,P[k]?.who||'')).join('')}</select></label>
     <label>Deadline<select name="d_${k}">${opt('0','Month end',String(+P[k]?.day||0))}${Array.from({length:28},(_,i)=>opt(String(i+1),`By the ${ord(i+1)}`,String(+P[k]?.day||0))).join('')}</select></label></div></div>`}).join('');
   return `<div class="cbar"><button class="back" id="mcBack" aria-label="Back to all clients">${svgI('back',2.4)}<span>All clients</span></button><button class="go" data-client="${esc(c)}">${svgI('next',2.4)}<span>Open board</span></button></div>
   <div class="card mchead">${logo(c,'l')}<div><h1 style="margin:0">${esc(C.name)}</h1><small class="mut">${mcSum(c).join(' · ')||'Not set up yet'}</small></div></div>
@@ -2660,7 +2662,7 @@ function all(){
 }
 
 function manage(){
-  const t=editing?tasks.find(x=>x.id===editing):null,cl=clientList(),ms=memberList();
+  const t=editing?tasks.find(x=>x.id===editing):null,cl=clientList(),ms=teamList();
   const dDue=t?.due||(month===thisMonth?workDay(todayS()):lastWorkDay(month));
   $('#v-manage').innerHTML=`
   <div class="card"><h2>${t?'Edit task':'Add a task'}</h2>
@@ -2942,7 +2944,7 @@ document.addEventListener('click',async e=>{
   const cct=e.target.closest('[data-ccat]');if(cct){ccat=cct.dataset.ccat;history.replaceState({bz:1,tab,curC,ccat},'');render();setTimeout(()=>$('#ctl')?.scrollIntoView({behavior:'smooth',block:'start'}),30);return}
   if(e.target.closest('[data-back]')){if(history.state?.bz&&history.length>1&&history.state.tab==='client')history.back();else{tab=admin()?'dash':'mine';render()}return}
   const af=e.target.closest('[data-addfor]');if(af){preC=af.dataset.addfor;preK=ccat;editing='';tab='manage';history.pushState({bz:1,tab,curC,ccat},'');render();scrollTo({top:0,behavior:'smooth'});return}
-  const go=e.target.closest('[data-go]');if(go){let t=go.dataset.go;if(go.dataset.flt!==undefined){flt={q:'',c:'',w:'',k:'',s:go.dataset.flt}}if(t==='home')t=admin()?'dash':'mine';if(t==='dash-parcels'){tab='dash';render();setTimeout(()=>{const c=[...document.querySelectorAll('#v-dash .card')].find(x=>x.textContent.includes('Dispatch lists'));c&&c.scrollIntoView({behavior:'smooth',block:'center'})},50);return}
+  const go=e.target.closest('[data-go]');if(go){let t=go.dataset.go;if(t==='log'&&admin())t='manage';if(go.dataset.flt!==undefined){flt={q:'',c:'',w:'',k:'',s:go.dataset.flt}}if(t==='home')t=admin()?'dash':'mine';if(t==='dash-parcels'){tab='dash';render();setTimeout(()=>{const c=[...document.querySelectorAll('#v-dash .card')].find(x=>x.textContent.includes('Dispatch lists'));c&&c.scrollIntoView({behavior:'smooth',block:'center'})},50);return}
     if(t==='chat')chatOpen=innerWidth>700;if(t!=='manage'){preC='';preK=''}const nav=t!==tab;tab=t;ls('bz_tab',tab);delArm='';if(nav)history.pushState({bz:1,tab,curC,ccat},'');render();scrollTo({top:0,behavior:'smooth'});return}
   if(e.target.closest('#signout2')){signOut(auth);return}
   const pf=e.target.closest('[data-prof]');if(pf){profU=pf.dataset.prof||me;tab='profile';render();scrollTo({top:0,behavior:'smooth'});return}
