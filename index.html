@@ -415,6 +415,16 @@ body.hastick .toast{bottom:62px}
 .lb .x{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;background:#fff!important;color:var(--ink)!important;border-radius:99px;padding:8px 14px;font-weight:700}
 /* billing */
 .invl{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.stg{position:fixed;inset:0;z-index:200;background:rgba(9,11,3,.55);display:flex;align-items:flex-end;justify-content:center;padding:0}.stg[hidden]{display:none}
+.stgc{background:#fff;width:min(560px,100%);max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.25);animation:stgUp .22s cubic-bezier(.2,0,0,1)}
+@keyframes stgUp{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}
+.stgc h2{margin:0 0 4px;font-size:20px;overflow-wrap:anywhere}.stgc p{margin:0 0 12px;font-size:14px;line-height:1.45}
+.stgg{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}.stgg figure{margin:0;position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;background:#F2F3EC}.stgg img{width:100%;height:100%;object-fit:cover;display:block}
+.stgx{position:absolute;top:6px;right:6px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(9,11,3,.72);color:#fff;font-size:20px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.stga{aspect-ratio:1/1;border:2px dashed #C9CDB8;border-radius:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#55594A}.stga svg{width:26px;height:26px}
+.stgb{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}.stgb .go{flex:1 1 160px;justify-content:center;min-height:50px;font-size:17px}.stgb .ghost{background:transparent;border:1.5px solid #0E1116;color:#0E1116;border-radius:999px;padding:10px 20px;font-weight:600;cursor:pointer;min-height:50px}
+@media(min-width:700px){.stg{align-items:center}.stgc{border-radius:22px}}
+body.stgon{overflow:hidden}
 .mcl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:14px}.mcc{display:flex;align-items:center;gap:12px;text-align:left;cursor:pointer;border:0;width:100%;font:inherit;color:inherit;min-height:72px}.mcc>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.mcc small{font-size:12.5px;color:#6B6F60;overflow-wrap:anywhere}.mcc small.red{color:#B3261E}.mcc>svg{width:18px;height:18px;flex:none;opacity:.6}
 .mchead{display:flex;align-items:center;gap:14px;margin-top:12px}.mchead h1{font-size:28px;overflow-wrap:anywhere}
 .mcsv{display:grid;gap:10px}.mcs{border:1px solid #E6E8DC;border-radius:14px;padding:12px;background:#FAFBF6}.mcs.on{border-color:#C9E37A;background:#F6FBE6}.mct{display:flex;align-items:center;gap:10px;cursor:pointer;flex-wrap:wrap;min-height:36px}.mct input{width:22px;height:22px;accent-color:#0E1116;flex:none}.mct small{font-size:12.5px}
@@ -2788,7 +2798,17 @@ async function addProofs(files,tid){const t=tasks.find(x=>x.id===(tid||openTask)
     toast(got?`${got} added with proof · ${Math.min(units(t).tg,units(t).n+got)}/${units(t).tg}${fin?' · all done!':''}`:`${ok} screenshot${ok>1?'s':''} added`)}
   else toast('Could not add the screenshot. Try a smaller image.');proofBusy=false;drawSheet();if(tid)render()}
 /* team members add work only with a picture: one picture = one piece */
-function pickProof(id){const i=document.createElement('input');i.type='file';i.accept='image/*';i.multiple=true;i.onchange=()=>{if(i.files.length)addProofs(i.files,id)};i.click()}
+function pickProof(id){const t=tasks.find(x=>x.id===id);const i=document.createElement('input');i.type='file';i.accept='image/*';i.multiple=true;i.onchange=()=>{if(i.files.length)stageOpen(t?`${catName(t.cat)} · ${clientName(t.client)}`:'Add work',i.files,fs=>addProofs(fs,id),'Each picture counts as one finished piece.')};i.click()}
+/* ---------- pictures wait for Save: pick → check → Save ---------- */
+let stg=null;
+function stageOpen(title,files,onSave,hint){if(stg)stageClose();stg={title,hint:hint||'',files:[...files].slice(0,10),onSave,busy:false};stg.urls=stg.files.map(f=>URL.createObjectURL(f));drawStg()}
+function stageClose(){if(stg)stg.urls.forEach(u=>URL.revokeObjectURL(u));stg=null;drawStg()}
+function drawStg(){let el=$('#stg');if(!el){el=document.createElement('div');el.id='stg';el.className='stg';document.body.appendChild(el)}
+  if(!stg){el.hidden=true;el.innerHTML='';document.body.classList.remove('stgon');return}el.hidden=false;document.body.classList.add('stgon');const n=stg.files.length;
+  el.innerHTML=`<div class="stgc" role="dialog" aria-modal="true" aria-label="${esc(stg.title)}"><h2>${esc(stg.title)}</h2><p class="mut">${n?`${n} picture${n>1?'s':''} ready. Check them, then press <b>Save</b>.`:'No pictures. Add one to save.'}${stg.hint?' '+esc(stg.hint):''}</p>
+   <div class="stgg">${stg.urls.map((u,i)=>`<figure><img src="${u}" alt="Picture ${i+1}"><button class="stgx" data-stgx="${i}" aria-label="Remove picture ${i+1}" ${stg.busy?'disabled':''}>×</button></figure>`).join('')}${stg.busy||n>=10?'':`<label class="stga" aria-label="Add more pictures">${svgI('plus',2.4)}<input type="file" accept="image/*" multiple id="stgMore" hidden></label>`}</div>
+   <div class="stgb"><button class="go" id="stgSave" ${stg.busy||!n?'disabled':''}>${stg.busy?'Saving…':'Save'}</button><button class="ghost" id="stgCancel" ${stg.busy?'disabled':''}>Cancel</button></div></div>`}
+async function stageSave(){if(!stg||stg.busy||!stg.files.length)return;stg.busy=true;drawStg();const S=stg;try{await S.onSave(S.files)}catch(e){toast('Could not save. Try again.')}if(stg===S)stageClose()}
 function lightbox(src,cap){const b=$('#lb');b.innerHTML=`<figure><img src="${src}" alt="${esc(cap||'Screenshot')}"><figcaption>${esc(cap||'')}</figcaption></figure><button class="x" aria-label="Close">Close</button>`;b.hidden=false}
 function proofBlock(t,can){return `<h3 style="margin:18px 0 8px;display:flex;align-items:center;gap:8px">${svgI('img2',2)} Proof of work <span class="mono mut" style="font-size:13px">${proofs.length}</span></h3>
   ${proofs.length?`<div class="pfg">${proofs.map(p=>`<figure><button class="pfi" data-pf="${esc(p.id)}" aria-label="Open screenshot"><img src="${p.thumb}" alt="Proof screenshot"></button><figcaption>${esc(members[p.by]?.name?.split(' ')[0]||p.by)} · ${esc(ago(p.at))}${admin()||p.by===me?` <button class="pfx" data-pfdel="${esc(p.id)}" aria-label="Delete screenshot">${msgArm==='p'+p.id?'Delete?':svgI('trash',2)}</button>`:''}</figcaption></figure>`).join('')}</div>`:`<p class="mut" style="margin:0 0 8px">${t.cat==='del'?'Optional for parcels.':'No screenshots yet. Add one to show the work is done.'}</p>`}
@@ -2833,7 +2853,7 @@ function drawSheet(){const t=tasks.find(x=>x.id===openTask);if(!t){closeSheet();
   <div class="meta" style="font-size:14px">${logo(t.client)}<b>${esc(clientName(t.client))}</b><span>· ${esc(members[t.who]?.name||'Unassigned')}</span>${whenTxt(t)}</div>
   ${t.note?`<div class="cm" style="margin-top:14px"><b>Brief</b><p>${linkify(t.note)}</p></div>`:''}
   <div class="card" style="margin:14px 0;padding:14px"><div class="cnt" style="margin:0">${can&&u.tg>1&&(admin()||t.cat==='del')?'<button data-sact="dec">−</button>':''}<span class="px">${u.n}/${u.tg}</span>${can&&u.tg>1?'<button data-sact="inc" aria-label="Add one">+</button>':''}<div class="mini"><i style="width:${pct(u.n,u.tg)}%"></i></div></div>
-   ${can?`<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">${t.status==='todo'?'<button data-sact="start">Start</button>':''}${admin()||t.cat==='del'?`<button class="go" data-sact="toggle">${t.status==='done'?'Mark not done':'Mark done'}</button>`:t.status!=='done'?`<button class="go" data-sact="inc">${svgI('plus',2.4)} Add finished work with a picture</button>`:''}</div>${!admin()&&t.cat!=='del'?'<p class="mut" style="font-size:13px;margin:8px 0 0">Every picture you add counts as one finished piece.</p>':''}`:''}</div>
+   ${can?`<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">${t.status==='todo'?'<button data-sact="start">Start</button>':''}${admin()||t.cat==='del'?`<button class="go" data-sact="toggle">${t.status==='done'?'Mark not done':'Mark done'}</button>`:t.status!=='done'?`<button class="go" data-sact="inc">${svgI('plus',2.4)} Add finished work</button>`:''}</div>${!admin()&&t.cat!=='del'?'<p class="mut" style="font-size:13px;margin:8px 0 0">Every picture you add counts as one finished piece.</p>':''}`:''}</div>
   ${t.cat==='del'?dspBlock(t,can):''}
   ${t.cat==='del'?'':proofBlock(t,can)}
   <h3 style="margin:18px 0 8px">Comments</h3>
@@ -2898,6 +2918,9 @@ document.addEventListener('click',async e=>{
     const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download=`Buzzstride attendance ${thisMonth}.csv`;a.click();return}
   if(e.target.closest('[data-expedit]')){if(!canExp())return;expEdit=e.target.closest('[data-expedit]').dataset.expedit;render();setTimeout(()=>{const f=$('#expF');f&&f.scrollIntoView({behavior:'smooth',block:'center'});f?.item?.focus()},80);return}
   if(e.target.id==='expCancel'){expEdit=null;render();return}
+  if(e.target.closest('#stgSave')){stageSave();return}
+  if(e.target.closest('#stgCancel')||(e.target.id==='stg'&&!stg?.busy)){stageClose();return}
+  const sx=e.target.closest('[data-stgx]');if(sx&&stg&&!stg.busy){const i=+sx.dataset.stgx;URL.revokeObjectURL(stg.urls[i]);stg.files.splice(i,1);stg.urls.splice(i,1);drawStg();return}
   if(e.target.closest('[data-mcl]')){if(!admin())return;mcSel=e.target.closest('[data-mcl]').dataset.mcl;mcArm='';const nav=tab!=='mcl';tab='mcl';if(nav)history.pushState({bz:1,tab,curC,ccat},'');render();scrollTo({top:0,behavior:'smooth'});return}
   if(e.target.closest('#mcBack')){mcSel='';mcArm='';render();scrollTo({top:0,behavior:'smooth'});return}
   if(e.target.closest('#mcDel')){const c=mcSel;if(mcArm!==c){mcArm=c;render();return}mcArm='';try{await deleteDoc(doc(db,'clients',c));mcSel='';toast('Client removed')}catch(err){toast('Could not remove.')}render();return}
@@ -3059,18 +3082,19 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',async e=>{
   if(e.target.id==='month'){month=e.target.value;subActs();render()}
-  if(e.target.id==='dspPhoto'&&e.target.files.length){saveDspPhotos(e.target.files);return}
+  if(e.target.id==='dspPhoto'&&e.target.files.length){const fs=[...e.target.files];e.target.value='';stageOpen('Parcel list photo',fs,saveDspPhotos);return}
   if(e.target.dataset&&e.target.dataset.rolep!==undefined){const cur=JSON.parse(JSON.stringify(R()));cur.parcels=cur.parcels||{};if(e.target.value)cur.parcels[e.target.dataset.rolep]=e.target.value;else delete cur.parcels[e.target.dataset.rolep];try{await setDoc(doc(db,'config','roles'),cur);toast('Saved')}catch(err){toast('Could not save.')}return}
   if(e.target.form&&['tf','rf'].includes(e.target.form.id)&&['cat','client'].includes(e.target.name)){const f=e.target.form,w=roleWho(f.cat.value,f.client.value);if(w&&f.who&&[...f.who.options].some(o=>o.value===w))f.who.value=w}
   if(e.target.id==='lgIn'&&e.target.files.length){const f=$('#lgF');if(f)lgNote=f.note.value;for(const x of [...e.target.files].slice(0,8-lgFiles.length))lgFiles.push({f:x,u:URL.createObjectURL(x)});render();return}
   if(e.target.id==='lgDay'){const f=$('#lgF');if(f)lgNote=f.note.value;lgDay=e.target.value||todayS();render();return}
-  if(e.target.id==='pcUp'&&e.target.files.length){pcUpload(e.target.files);return}
+  if(e.target.id==='pcUp'&&e.target.files.length){const fs=[...e.target.files];e.target.value='';stageOpen('Parcel list photo',fs,pcUpload);return}
   if(e.target.id==='repDay'){repDay=e.target.value||todayS();render();return}
   if(e.target.id==='attWho'){attWho=e.target.value;render();return}
   if(e.target.id==='offRad'){await setDoc(doc(db,'config','office'),{radius:+e.target.value},{merge:true});toast('Office area updated');return}
   if(e.target.id==='dspDate'){dspDay=e.target.value||todayS();drawSheet();return}
-  if(e.target.id==='pfIn'&&e.target.files.length){addProofs(e.target.files);return}
-  if(e.target.id==='agrIn'&&e.target.files.length){addAgr(e.target.files);return}
+  if(e.target.id==='pfIn'&&e.target.files.length){const fs=[...e.target.files],t=tasks.find(x=>x.id===openTask),id=openTask;e.target.value='';stageOpen(t?`${catName(t.cat)} · ${clientName(t.client)}`:'Proof of work',fs,f=>addProofs(f,id),t&&t.cat!=='del'&&(admin()||t.who===me)?'Each picture counts as one finished piece.':'');return}
+  if(e.target.id==='stgMore'&&e.target.files.length&&stg){for(const f of [...e.target.files].slice(0,10-stg.files.length)){stg.files.push(f);stg.urls.push(URL.createObjectURL(f))}drawStg();return}
+  if(e.target.id==='agrIn'&&e.target.files.length){const fs=[...e.target.files];e.target.value='';stageOpen('Agreement pictures',fs,addAgr,'Kept privately; only you can see them.');return}
   if(e.target.id==='pfPhoto'&&e.target.files[0]){const u=e.target.dataset.u||me;try{const ph=await squarePhoto(e.target.files[0],256);await updateDoc(doc(db,'members',u),{photo:ph});toast('Profile picture updated');const n=$('#phNudge');if(n){n.hidden=true;n.dataset.on=''}}catch(err){toast('Could not update the picture.')}return}
   if(e.target.id==='invImgIn'){const f=e.target.files[0],p=$('#invPrev');if(f&&p){p.src=URL.createObjectURL(f);p.hidden=false}return}
   if(e.target.dataset.f){flt[e.target.dataset.f]=e.target.value;all()}
