@@ -2342,7 +2342,8 @@ function parcelsView(){subPc();const T=todayS();
    <div class="card">${P.length?`<div class="pcphotos">${P.map(p=>`<button class="pcp" data-upimg="dispatch||${esc(p.id)}" aria-label="Open the list photo"><img src="${p.thumb}" alt="Dispatch list"><span>${esc(members[p.by]?.name||p.by)} · ${esc(hm(p.at))}</span></button>`).join('')}</div>`:`<p class="mut">No list photo was uploaded for this day.</p>`}
    <label class="go" style="display:inline-flex;cursor:pointer;margin-top:12px">${pcBusy?'Saving…':P.length?'Add another photo':'Upload the list photo'}<input type="file" accept="image/*" capture="environment" multiple id="pcUp" hidden ${pcBusy?'disabled':''}></label></div>`}
 async function pcUpload(files){if(!pcC||!pcD)return;pcBusy=true;render();let ok=0;const t=tasks.find(x=>x.cat==='del'&&x.client===pcC&&x.due===pcD);
-  for(const f of [...files].slice(0,6)){try{const img=await shot(f,1600,.75),thumb=await shot(f,260,.7),ref=doc(collection(db,'dspPhotos'));await setDoc(doc(db,'dspFull',ref.id),{img,at:Date.now()});await setDoc(ref,{client:pcC,date:pcD,month:ymOf(pcD),by:me,at:Date.now(),thumb,taskId:t?.id||''});ok++}catch(e){}}
+  const FL=[...files].slice(0,6),BG=await Promise.all(FL.map(f=>bigImg(f,1600,.75,'parcels',`${clientName(pcC)} parcel list ${pcD}`,ymOf(pcD)).catch(()=>null)));
+  for(const [fi,f] of FL.entries()){try{const img=BG[fi]||await shot(f,1600,.75),thumb=await shot(f,260,.7),ref=doc(collection(db,'dspPhotos'));await setDoc(doc(db,'dspFull',ref.id),{img,at:Date.now()});await setDoc(ref,{client:pcC,date:pcD,month:ymOf(pcD),by:me,at:Date.now(),thumb,taskId:t?.id||''});ok++}catch(e){}}
   if(ok){await setDoc(doc(db,'dispatch',`${pcD}_${pcC}`),{client:pcC,date:pcD,month:ymOf(pcD),by:me,at:Date.now(),photos:increment(ok)},{merge:true}).catch(()=>{});
     if(t&&t.status!=='done'&&(admin()||t.who===me))await write(t.id,{status:'done',doneN:units(t).tg,doneAt:Date.now(),by:me});
     memberList().filter(m=>m.admin&&m.id!==me).forEach(m=>notify(m.id,`${meDoc.name}: ${clientName(pcC)} dispatch list photo for ${fmtD(pcD)}`,t?.id||'','dispatch'));toast('List photo saved')}else toast('Could not save the photo.');
@@ -2412,7 +2413,8 @@ function logView(){subLogs();const D=lgDay||todayS(),T=todayS(),dayL=myLogs.filt
   </div>`}
 async function saveLog(f){if(!lgC)throw{msg:'Pick the company.'};if(!lgK)throw{msg:'Pick the type of work.'};const D=f.date.value||todayS(),n=Math.max(1,lgN),note=f.note.value.trim();lgBusy=true;render();
   const ref=doc(collection(db,'worklog')),ups=[],thumbs=[];
-  for(const x of lgFiles.slice(0,8)){try{const img=await shot(x.f,1400,.72),thumb=await shot(x.f,260,.7),u=doc(collection(db,'uploads'));await setDoc(doc(db,'logFull',u.id),{img,at:Date.now()});
+  const LF=lgFiles.slice(0,8),BG=await Promise.all(LF.map(x=>bigImg(x.f,1400,.72,'log',`${clientName(lgC)} ${catName(lgK)} ${D} ${me}`,ymOf(D)).catch(()=>null)));
+  for(const [xi,x] of LF.entries()){try{const img=BG[xi]||await shot(x.f,1400,.72),thumb=await shot(x.f,260,.7),u=doc(collection(db,'uploads'));await setDoc(doc(db,'logFull',u.id),{img,at:Date.now()});
     await setDoc(u,{kind:'log',logId:ref.id,title:`${catName(lgK)} × ${n}${note?' · '+note:''}`,client:lgC,cat:lgK,by:me,at:Date.now(),date:D,month:ymOf(D),thumb});ups.push(u.id);thumbs.push(thumb)}catch(e){}}
   await setDoc(ref,{by:me,date:D,month:ymOf(D),client:lgC,cat:lgK,n,note,at:Date.now(),ups,thumbs});
   // move the matching monthly task forward too
@@ -2643,11 +2645,21 @@ function openSheet(id){openTask=id;$('#sheet').hidden=false;document.body.style.
   cmUnsub=onSnapshot(collection(db,'tasks',id,'comments'),s=>{comments=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.at-b.at);drawSheet()},()=>{});drawSheet()}
 function closeSheet(){openTask='';$('#sheet').hidden=true;document.body.style.overflow='';if(cmUnsub){cmUnsub();cmUnsub=null}if(pfUnsub){pfUnsub();pfUnsub=null}}
 const needsProof=t=>!admin()&&t.cat!=='del'&&!(t.pf>0);
+/* Full-size pictures go to the Baba Cosmetics Google Drive ("Buzzstride App Files"); the database keeps only the link and a small preview.
+   If Drive cannot be reached, the picture is kept in the database as before, so nothing is lost. */
+const DRIVE_URL='https://script.google.com/macros/s/AKfycbzAVlvCF3FABdRJidqCLYzvPY5ynfnY8rRpD75QtMRZ5_xjoy1HXB0c-fhpq2xZ6xnMcw/exec';
+let driveWarm=0;function warmDrive(){if(!DRIVE_URL||Date.now()-driveWarm<5*60e3)return;driveWarm=Date.now();fetch(DRIVE_URL).catch(()=>{})}
+async function driveUp(dataUrl,kind,name,month){if(!DRIVE_URL)return null;const t=await auth.currentUser.getIdToken();const i=dataUrl.indexOf(','),mime=(dataUrl.slice(0,i).match(/data:([^;]+)/)||[])[1]||'image/jpeg';
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),45000);
+  try{const r=await fetch(DRIVE_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({t,kind,month,mime,name:(name||kind)+' '+Date.now().toString(36)+'.jpg',data:dataUrl.slice(i+1)}),signal:ctl.signal});const j=await r.json();if(!j.url)throw new Error(j.error||'upload failed');return j}finally{clearTimeout(tm)}}
+document.addEventListener('pointerdown',e=>{const l=e.target.closest&&e.target.closest('label');if(l&&l.querySelector('input[type=file]'))warmDrive()},true);
+async function bigImg(file,max,q,kind,name,month){const d=await shot(file,max,q);try{const j=await driveUp(d,kind,name,month);if(j?.url)return j.url}catch(e){console.warn('Drive upload',e)}return d}
 async function shot(file,max,q){const url=URL.createObjectURL(file);try{const img=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=url});
   const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
   let d=c.toDataURL('image/jpeg',q);while(d.length>900000&&q>.35){q-=.1;d=c.toDataURL('image/jpeg',q)}return d}finally{URL.revokeObjectURL(url)}}
 async function addProofs(files){const t=tasks.find(x=>x.id===openTask);if(!t||!files.length)return;proofBusy=true;drawSheet();let ok=0;
-  for(const f of [...files].slice(0,6)){try{const img=await shot(f,1400,.72),thumb=await shot(f,260,.7);const pr=await addDoc(collection(db,'tasks',t.id,'proofs'),{by:me,at:Date.now(),img,thumb});await setDoc(doc(db,'uploads',pr.id),{kind:'proof',taskId:t.id,title:t.title,client:t.client,cat:t.cat,by:me,at:Date.now(),date:todayS(),month:todayS().slice(0,7),thumb}).catch(()=>{});ok++}catch(e){}}
+  const FL=[...files].slice(0,6),BG=await Promise.all(FL.map(f=>bigImg(f,1400,.72,'proof',`${clientName(t.client)} ${t.title} ${me}`,t.month||thisMonth).catch(()=>null)));
+  for(const [fi,f] of FL.entries()){try{const img=BG[fi]||await shot(f,1400,.72),thumb=await shot(f,260,.7);const pr=await addDoc(collection(db,'tasks',t.id,'proofs'),{by:me,at:Date.now(),img,thumb});await setDoc(doc(db,'uploads',pr.id),{kind:'proof',taskId:t.id,title:t.title,client:t.client,cat:t.cat,by:me,at:Date.now(),date:todayS(),month:todayS().slice(0,7),thumb}).catch(()=>{});ok++}catch(e){}}
   if(ok){await updateDoc(doc(db,'tasks',t.id),{pf:increment(ok),lastAct:Date.now()}).catch(()=>{});t.pf=(t.pf||0)+ok;
     if(!admin())memberList().filter(m=>m.admin).forEach(m=>notify(m.id,`${meDoc.name} added ${ok} proof screenshot${ok>1?'s':''}: ${t.title}`,t.id,'proof'));toast(`${ok} screenshot${ok>1?'s':''} added`)}
   else toast('Could not add the screenshot. Try a smaller image.');proofBusy=false;drawSheet()}
@@ -2677,7 +2689,8 @@ function dspBlock(t,can){if(dsp.task!==t.id){dsp={task:t.id};dspDay=t.due&&t.due
   ${can?`<label class="go" style="display:inline-flex;cursor:pointer;margin-top:6px">${dspBusy?'Saving…':ph.length?'Add another photo':'Take photo of the list'}<input type="file" accept="image/*" capture="environment" multiple id="dspPhoto" hidden ${dspBusy?'disabled':''}></label>
   <p class="mut" style="font-size:13px;margin:8px 0 0">Before 4 PM (1 PM on Friday). The photo is saved under this date and the task is marked done.</p>`:''}</div>`}
 async function saveDspPhotos(files){const t=tasks.find(x=>x.id===openTask);if(!t||!files.length)return;const day=dspDay||todayS();dspBusy=true;drawSheet();let ok=0;
-  for(const f of [...files].slice(0,6)){try{const img=await shot(f,1600,.75),thumb=await shot(f,260,.7),ref=doc(collection(db,'dspPhotos'));
+  const FL=[...files].slice(0,6),BG=await Promise.all(FL.map(f=>bigImg(f,1600,.75,'parcels',`${clientName(t.client)} parcel list ${day}`,day.slice(0,7)).catch(()=>null)));
+  for(const [fi,f] of FL.entries()){try{const img=BG[fi]||await shot(f,1600,.75),thumb=await shot(f,260,.7),ref=doc(collection(db,'dspPhotos'));
     await setDoc(doc(db,'dspFull',ref.id),{img,at:Date.now()});await setDoc(ref,{client:t.client,date:day,month:day.slice(0,7),by:me,at:Date.now(),thumb,taskId:t.id});ok++}catch(e){}}
   if(ok){const n=Math.max(0,Math.round(+dspN||0)),d={client:t.client,date:day,month:day.slice(0,7),by:me,at:Date.now(),taskId:t.id,photos:increment(ok)};if(n)d.count=n;
     await setDoc(doc(db,'dispatch',`${day}_${t.client}`),d,{merge:true}).catch(()=>{});
@@ -2862,7 +2875,7 @@ document.addEventListener('submit',async e=>{
       else{await addDoc(collection(db,'expenses'),{...data,by:me,at:Date.now()});toast(`Saved: ${item} · ${rs(amount)}`)}
       if(date.slice(0,7)!==month)toast('Saved in '+mLabel(date.slice(0,7)));f.reset();render()}
     if(f.id==='invF'){const file=f.img.files[0],amount=Math.round(+f.amount.value||0),date=f.date.value;if(!file)throw{msg:'Add the screenshot first.'};if(!date)throw{msg:'Pick the date.'};
-      const img=await shot(file,1600,.75),thumb=await shot(file,280,.7),ref=doc(collection(db,'invoices'));
+      const img=await bigImg(file,1600,.75,'invoice',`${clientName(f.client.value)} ${f.kind.value==='paid'?'payment':'invoice'} ${date}`,date.slice(0,7)),thumb=await shot(file,280,.7),ref=doc(collection(db,'invoices'));
       await setDoc(doc(db,'invImg',ref.id),{img,at:Date.now()});
       await setDoc(ref,{client:f.client.value,kind:f.kind.value,amount,date,month:date.slice(0,7),note:f.note.value.trim(),by:me,at:Date.now(),thumb});
       if(date.slice(0,7)!==month)toast('Saved in '+mLabel(date.slice(0,7)));else toast('Saved');

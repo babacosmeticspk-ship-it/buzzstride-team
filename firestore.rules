@@ -54,6 +54,7 @@ service cloud.firestore {
         allow read: if member();
         allow create: if member() && request.resource.data.by == uname();
         allow delete: if isAdmin() || (member() && resource.data.by == uname());
+        allow update: if isAdmin(); // admin moves full pictures to Google Drive
       }
     }
     // Billing & invoices: admins and members with billing access
@@ -65,6 +66,7 @@ service cloud.firestore {
     match /invImg/{id} {
       allow read, create: if billing();
       allow delete: if isAdmin() || billing();
+      allow update: if isAdmin();
     }
     match /notifs/{id} {
       allow read: if member() && (resource.data.to == uname() || isAdmin());
@@ -92,6 +94,7 @@ service cloud.firestore {
     match /dspFull/{id} {
       allow read, create: if member();
       allow delete: if member();
+      allow update: if isAdmin();
     }
     // Special days added by the admin (client launches, brand anniversaries)
     match /sdays/{id} {
@@ -128,6 +131,7 @@ service cloud.firestore {
     match /logFull/{id} {
       allow read, create: if member();
       allow delete: if member();
+      allow update: if isAdmin();
     }
     // Office Wi-Fi checker: an office computer saves which team phones are on the office Wi-Fi
     // Buzzstride Android app: each phone writes its own office minutes
