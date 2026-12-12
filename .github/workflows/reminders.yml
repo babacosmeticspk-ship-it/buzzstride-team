@@ -1,8 +1,7 @@
 name: Reminders
+# The reminder robot now runs every 10 minutes on Google Apps Script (Baba Cosmetics account, "Buzzstride App Storage" project, Robot.gs).
+# GitHub's timer ran it only a few times a day, so the schedule here is off. This copy can still be run by hand for a test.
 on:
-  schedule:
-    # Every 15 minutes, 9:00 to 16:45 Pakistan time (04:00–11:45 UTC), Monday to Saturday
-    - cron: '*/15 4-11 * * 1-6'
   workflow_dispatch:
     inputs:
       force:
@@ -10,7 +9,6 @@ on:
         default: '0'
 permissions:
   contents: read
-  actions: write
 jobs:
   remind:
     runs-on: ubuntu-latest
@@ -25,5 +23,3 @@ jobs:
         env:
           FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
           FORCE: ${{ github.event.inputs.force }}
-      # Keeps the schedule alive: GitHub pauses scheduled jobs after 60 quiet days.
-      - uses: liskin/gh-workflow-keepalive@v1
