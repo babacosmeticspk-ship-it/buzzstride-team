@@ -11,9 +11,13 @@ const PK = 5 * 3600e3, pad = n => String(n).padStart(2, '0');
 const hm = s => { const [a, b] = s.split(':').map(Number); return a * 60 + b; };
 const now = Date.now(), pk = new Date(now + PK), dow = pk.getUTCDay(), mins = pk.getUTCHours() * 60 + pk.getUTCMinutes();
 const today = `${pk.getUTCFullYear()}-${pad(pk.getUTCMonth() + 1)}-${pad(pk.getUTCDate())}`;
-const office = OFFICE[dow];
+// Office hours and holidays come from the app (Attendance → Office hours / Holidays)
+const ocfg = (await db.doc('config/office').get()).data() || {};
+for (const k in (ocfg.hrs || {})) OFFICE[+k] = Array.isArray(ocfg.hrs[k]) && ocfg.hrs[k][0] ? ocfg.hrs[k] : null;
+const HOL = ocfg.hol || {};
+const office = HOL[today] ? null : OFFICE[dow];
 const force = process.env.FORCE === '1';
-if (!office && !force) { console.log('Sunday: office closed.'); process.exit(0); }
+if (!office && !force) { console.log(HOL[today] ? 'Holiday: ' + (HOL[today] || 'office closed') : 'Day off: office closed.'); process.exit(0); }
 if (!force && (mins < hm(office[0]) - 10 || mins > hm(office[1]) + 60)) { console.log('Outside office hours.'); process.exit(0); }
 const dueMs = t => { if (!t.due) return null; const [y, m, d] = t.due.split('-').map(Number); const wd = new Date(Date.UTC(y, m - 1, d)).getUTCDay(); const close = (OFFICE[wd] || ['09:00', '16:00'])[1]; const [h, mi] = (t.dueTime || close).split(':').map(Number); return Date.UTC(y, m - 1, d, h, mi) - PK; };
 const t12 = ms => { const d = new Date(ms + PK); let h = d.getUTCHours(); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return `${h}:${pad(d.getUTCMinutes())} ${ap}`; };
@@ -41,6 +45,31 @@ if (office) for (const r of (await db.collection('recurring').get()).docs) {
   await ref.set({ client: x.client, cat: x.cat, title: x.title, who: x.who, target: Number(x.target) || 1, doneN: 0, status: 'todo', due: today, dueTime: ((x.time || '16:00') > office[1] ? office[1] : (x.time || '16:00')), month: today.slice(0, 7), created: Date.now(), rec: r.id, priority: x.priority || 'normal' });
   made++; await note(x.who, `New for today: ${x.title}`, ref.id, 'assign');
 }
+// 1b. Monthly package work for each client: made by the robot on the first office day of the month,
+// so the team has its work even if the admin has not opened the app yet. Never changes a task that exists.
+const CATN = { cre: 'Social creatives', ugc: 'UGC videos', ai: 'AI videos', anim: 'Animations', plan: 'Planning & scheduling', acc: 'Payments & invoices' };
+const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+if (office) {
+  const m = today.slice(0, 7), flag = db.doc('meta/pkg-' + m);
+  if (!(await flag.get()).exists) {
+    const [y, mo] = m.split('-').map(Number), last = new Date(Date.UTC(y, mo, 0)).getUTCDate();
+    const work = ds => { const d = new Date(Date.UTC(+ds.slice(0, 4), +ds.slice(5, 7) - 1, +ds.slice(8, 10))); for (let i = 0; i < 14; i++) { const k = d.toISOString().slice(0, 10); if (OFFICE[d.getUTCDay()] && !HOL[k]) return k; d.setUTCDate(d.getUTCDate() - 1); } return ds; };
+    let pk = 0;
+    for (const c of (await db.collection('clients').get()).docs) {
+      const pkg = c.data().pkg || {};
+      for (const k of Object.keys(CATN)) {
+        const P = pkg[k], tg = Math.max(0, Math.round(Number(P?.n) || 0)); if (!tg) continue;
+        const ref = db.doc(`tasks/${m}_${c.id}_${k}`); if ((await ref.get()).exists) continue;
+        const day = Number(P.day) || 0, due = work(`${m}-${pad(day ? Math.min(Math.max(1, day), last) : last)}`), dw = new Date(due + 'T00:00:00Z').getUTCDay();
+        await ref.set({ client: c.id, cat: k, title: `${CATN[k]}, ${MON[mo - 1]} ${y}`, who: P.who || '', target: tg, doneN: 0, status: 'todo', due, dueTime: (OFFICE[dw] || ['09:00', '16:00'])[1], month: m, created: Date.now(), pkg: true });
+        pk++; if (P.who) await note(P.who, `New monthly work: ${CATN[k]} × ${tg} for ${c.data().name || c.id}`, ref.id, 'assign');
+      }
+    }
+    await flag.set({ at: Date.now(), made: pk });
+    console.log('Monthly package tasks made:', pk);
+  }
+}
+
 const open = (await db.collection('tasks').where('status', 'in', ['todo', 'doing']).get()).docs.map(d => ({ id: d.id, ref: d.ref, ...d.data() }));
 
 // 2. Morning summary, once a day

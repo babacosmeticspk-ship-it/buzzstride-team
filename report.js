@@ -223,7 +223,7 @@ export async function buildReport(ctx,o,progress=()=>{}){
 
   // attendance
   if(o.sec.team&&!o.client){const ids=Object.keys(members).filter(u=>!members[u]?.admin).sort((a,b)=>(members[a]?.order??9)-(members[b]?.order??9));
-    const today=ds(new Date()),OFF=ctx.OFFICE,wds=[];for(let i=0;i<len;i++){const d=addD(o.from,i);if(d<=today&&OFF[dObj(d).getDay()])wds.push(d)}
+    const today=ds(new Date()),OFF=ctx.OFFICE,isWd=d=>ctx.OH?!!ctx.OH(d):!!OFF[dObj(d).getDay()],wds=[];for(let i=0;i<len;i++){const d=addD(o.from,i);if(d<=today&&isWd(d))wds.push(d)}
     let ncAll=0;const rows=ids.map(u=>{let pr=0,late=0,tot=0,si=0,so=0,no=0,nc=0;const lvN=C.lv.filter(r=>String(r.id).endsWith('_'+u)||r.u===u||r.by===u).length;
       for(const r of C.att.filter(r=>String(r.id).slice(11)===u)){if(!r.in)continue;pr++;const a=new Date(r.in),mi=a.getHours()*60+a.getMinutes();si+=mi;if(mi>9*60+15)late++;
         const day=String(r.id).slice(0,10);let end=null;
