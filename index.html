@@ -1578,6 +1578,7 @@ h1,h2,h3{text-wrap:balance}
 @keyframes annpulse{50%{transform:scale(1.07)}}
 @media(max-width:760px){.annc{margin-top:8px;width:calc(100% - 24px);padding:8px 12px;gap:10px}.annu{font-size:15px;line-height:1.8}.annt small{font-size:12px}}
 @media (prefers-reduced-motion:reduce){.anni{animation:none}}
+.anne{font-size:15px;font-weight:700;line-height:1.4;text-wrap:pretty}@media(max-width:760px){.anne{font-size:14px}}
 </style>
 <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
 <div id="nstack" class="nstack" aria-live="polite"></div>
@@ -1618,9 +1619,9 @@ const dStr=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 // Time from the internet, not from the phone: a phone clock set wrong cannot change check-in times
 let bkBusy=false,bkMeta=null,bkChecked=false,attLoaded=false;
 // Announcement bar for everyone; the admin changes it in Team › Announcement
-const ANN_DEF={on:true,ur:'اپنا روزانہ کا کام لازمی ہر دن ایپ میں اپلوڈ کریں۔ جو کام اپلوڈ نہیں ہوگا، بعد میں اس کی کوئی ذمہ داری نہیں ہوگی۔',en:'Upload your daily work in the app every day. Work that is not uploaded will not be counted later.'};let ann=ANN_DEF;
+const ANN_DEF={on:true,ur:'',en:'Mark your attendance (check in and check out) and upload your daily work and everything else in the app every day. If you are marked absent, it will count as your absence.'};let ann=ANN_DEF;
 function annBar(){const b=document.getElementById('annc');if(!b)return;const a=ann||ANN_DEF;if(!a.on||!(a.ur||a.en)||!meDoc){b.hidden=true;return}
-  b.innerHTML=`<span class="anni" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></span><span class="annt">${a.ur?`<b class="annu" lang="ur" dir="rtl">${esc(a.ur)}</b>`:''}${a.en?`<small>${esc(a.en)}</small>`:''}</span>`;b.hidden=false}
+  b.innerHTML=`<span class="anni" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></span><span class="annt">${a.ur?`<b class="annu" lang="ur" dir="rtl">${esc(a.ur)}</b>`:''}${a.en?(a.ur?`<small>${esc(a.en)}</small>`:`<b class="anne">${esc(a.en)}</b>`):''}</span>`;b.hidden=false}
 let tkA={},tkB={},tkC={},tkCm='',tkCU=null;
 const TK_CUT=(()=>{const n=new Date(),d=new Date(n.getFullYear(),n.getMonth()-2,1);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`})();
 function tkMerge(){tasks=Object.values({...tkC,...tkB,...tkA});rr();makeRecurring()}
