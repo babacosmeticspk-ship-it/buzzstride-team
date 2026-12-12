@@ -937,6 +937,24 @@ body.hastick main.wrap{padding-bottom:70px}
 .loader .bars i:nth-child(1){height:40%}.loader .bars i:nth-child(2){height:70%;animation-delay:.12s}.loader .bars i:nth-child(3){height:100%;animation-delay:.24s}
 @keyframes bar{to{opacity:.35}}
 .loader .mono{color:var(--mute2)}
+/* ===== Clean loading screen (Dec 2026): same light paper as the app, the mark builds itself bar by bar ===== */
+.loader{background:#F3F5EA!important;transition:opacity .35s cubic-bezier(.4,0,1,1)!important}
+.loader.out{opacity:0;transform:none!important}
+.ldi{width:72px!important;height:72px!important;border-radius:22px!important;background:#090B03!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 2px 4px rgba(9,11,3,.10),0 18px 34px -16px rgba(9,11,3,.55)!important;
+ animation:ldin .5s cubic-bezier(.2,0,0,1) both!important}
+.ldi svg{width:42px!important;height:42px!important;overflow:visible}
+.ldi path{fill:#D1FB01;transform-box:fill-box;transform-origin:50% 100%;animation:ldbar .45s cubic-bezier(.2,0,0,1) both}
+.ldi path:nth-child(1){animation-delay:.18s}.ldi path:nth-child(2){animation-delay:.28s}.ldi path:nth-child(3){animation-delay:.38s}
+.ldw{margin-top:20px!important;color:#090B03!important;font-size:22px!important;animation:ldfade .45s .3s cubic-bezier(.2,0,0,1) both!important}
+.ldw span{color:#5E7A00!important;font-weight:500!important}
+.ldt{color:#6B705C!important;letter-spacing:.2em!important;animation:ldfade .45s .38s cubic-bezier(.2,0,0,1) both!important}
+.ldl{margin-top:22px!important;width:96px!important;height:3px!important;background:rgba(9,11,3,.08)!important;animation:ldfade .45s .45s both!important}
+.ldl i{background:#090B03!important}
+@keyframes ldin{from{opacity:0;transform:translateY(6px) scale(.92)}to{opacity:1;transform:none}}
+@keyframes ldbar{from{opacity:0;transform:scaleY(.2)}to{opacity:1;transform:none}}
+@keyframes ldfade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.ldi,.ldi path,.ldw,.ldt,.ldl{animation:none!important}}
 </style>
 <div class="loader" id="loader" role="status" aria-label="Loading"><div class="ldi"><svg viewBox="11 14 49 36" aria-hidden="true"><path d="M14 46 L21 34 H28 L21 46 Z" fill="#090B03"/><path d="M25 46 L36 26 H43 L32 46 Z" fill="#090B03"/><path d="M36 46 L50 18 H57 L43 46 Z" fill="#090B03" opacity=".55"/></svg></div><b class="ldw">buzz<span>stride</span></b><small class="ldt">Team board</small><div class="ldl"><i id="ldp"></i></div></div>
 
@@ -1544,6 +1562,7 @@ h1,h2,h3{text-wrap:balance}
 @media (prefers-reduced-motion:reduce){.task,.cc,.shc,:where(main,.sheet) button:not([class]):not([role]):not([aria-selected]){transition:none!important}.task:hover,.cc:hover,.shc:hover{transform:none!important}}
 .bkm{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}.bkm li{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 12px;border-radius:12px;background:rgba(9,11,3,.04);font-size:14px}
 @media(max-width:760px){#v-team .lrow{flex-wrap:wrap;gap:8px}#v-team .lrow>div:first-child{flex:1 1 100%}#v-team .lrow>button{flex:1 1 calc(50% - 8px);white-space:nowrap;font-size:14px;padding:0 10px}}
+
 </style>
 <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
 <div id="nstack" class="nstack" aria-live="polite"></div>
