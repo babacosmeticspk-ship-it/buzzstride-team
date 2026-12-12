@@ -1634,7 +1634,7 @@ function start(user,retry=0){
   unsubs.push(onSnapshot(collection(db,'tasks'),s=>{tasks=s.docs.map(d=>({id:d.id,...d.data()}));rr();makeRecurring()},()=>{}));
   unsubs.push(onSnapshot(collection(db,'recurring'),s=>{recs={};s.forEach(d=>recs[d.id]=d.data());if(tab==='manage')rr();makeRecurring()},()=>{}));
   unsubs.push(onSnapshot(doc(db,'config','roles'),s=>{roles=s.exists()?s.data():null;if(tab==='team'||tab==='profile')rr()},()=>{}));
-  unsubs.push(onSnapshot(doc(db,'config','office'),s=>{office=s.data()||{};offState.at=0;wxInit();if(tab==='att')rr()},()=>{}));
+  unsubs.push(onSnapshot(doc(db,'config','office'),s=>{const first=!officeReady;office=s.data()||{};officeReady=true;offState.at=0;wxInit();if(first)beat();if(tab==='att')rr()},()=>{}));
   unsubs.push(onSnapshot(doc(db,'config','plan'),s=>{plan=s.data()||{}},()=>{}));
   unsubs.push(onSnapshot(query(collection(db,'notifs'),where('to','==',me)),s=>{notifs=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.at-a.at);
     for(const n of [...notifs].reverse())if(!n.read&&n.at>seenAt){nPop(n);if(document.hidden)sysNotify('Buzzstride',n.text,'n-'+n.id)}seenAt=Math.max(seenAt,...notifs.map(n=>n.at),0);bell()},()=>{}));
@@ -1687,7 +1687,7 @@ const hm=ms=>{const d=new Date(ms);let h=d.getHours();const ap=h>=12?'PM':'AM';h
 const todayAtt=u=>att.find(a=>a.id===`${todayS()}_${u}`);
 function presence(u){const a=todayAtt(u);if(!a)return'off';if(a.out&&a.out>=a.last-1000)return'out';const ago=Date.now()-(a.last||0);return ago<3*60e3?'on':ago<20*60e3?'away':'off'}
 /* ---------- office check: attendance counts only at the office (office Wi-Fi or office location) ---------- */
-let office={},offState={ok:null,via:'',dist:null,ip:'',at:0},offBusy=null;
+let officeReady=false,office={},offState={ok:null,via:'',dist:null,ip:'',at:0},offBusy=null;
 const officeOn=()=>!!(office.on&&(((office.ips||[]).length)||office.lat));
 async function myIP(){try{const r=await fetch('https://api.ipify.org?format=json',{cache:'no-store'});return (await r.json()).ip||''}catch(e){return ''}}
 function myPos(){return new Promise(res=>{if(!navigator.geolocation)return res(null);navigator.geolocation.getCurrentPosition(p=>res(p.coords),()=>res(null),{enableHighAccuracy:true,timeout:12000,maximumAge:60000})})}
@@ -1706,7 +1706,7 @@ const ATT_RULE='2026-12-11';
 function coutNudge(mine){if(!mine||mine.out)return;const o=OFFICE[new Date().getDay()];if(!o)return;const [h,m]=o[1].split(':').map(Number),d=new Date();d.setHours(h,m,0,0);
   const k='bz_cout_'+todayS();if(Date.now()<d.getTime()-5*60e3||ls(k))return;ls(k,'1');const t=`It's ${t12(o[1])}, closing time. Check out before you leave the office.`;
   nPop({kind:'remind',text:t,at:Date.now()});try{sysNotify('Time to check out',t,'cout')}catch(e){}}
-async function beat(force){if(!meDoc)return;if(document.hidden){if(Date.now()-hidBeat<5*60e3)return;hidBeat=Date.now()}const T=todayS(),ref=doc(db,'attendance',`${T}_${me}`),mine=todayAtt(me);const now=Date.now();
+async function beat(force){if(!meDoc)return;if(!officeReady){if(!force)return;for(let i=0;i<50&&!officeReady;i++)await new Promise(r=>setTimeout(r,100))}if(document.hidden){if(Date.now()-hidBeat<5*60e3)return;hidBeat=Date.now()}const T=todayS(),ref=doc(db,'attendance',`${T}_${me}`),mine=todayAtt(me);const now=Date.now();
   if(!force&&mine){ // already in today: keep "online" dots fresh and remind at closing time
     coutNudge(mine);if(mine.out)return true;let extra={};if(officeOn()){const st=await officeCheck();if(st.ok)extra={vlast:now}}
     try{await updateDoc(ref,{last:now,...extra})}catch(e){}return true}
