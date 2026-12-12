@@ -1031,6 +1031,7 @@ body.hastick main.wrap{padding-bottom:70px}
   <button class="bell" id="bellBtn" aria-label="Notifications"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21h4"/></svg><b id="bellN" hidden>0</b></button>
   <button id="meChip" data-prof="" aria-label="My profile"></button>
 </div></header>
+<div class="annc" id="annc" role="note" hidden></div>
 <div class="band" aria-hidden="true"><div id="mq"></div></div>
 <div class="wrap">
   <nav class="tabs" id="tabs">
@@ -1563,6 +1564,20 @@ h1,h2,h3{text-wrap:balance}
 .bkm{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}.bkm li{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 12px;border-radius:12px;background:rgba(9,11,3,.04);font-size:14px}
 @media(max-width:760px){#v-team .lrow{flex-wrap:wrap;gap:8px}#v-team .lrow>div:first-child{flex:1 1 100%}#v-team .lrow>button{flex:1 1 calc(50% - 8px);white-space:nowrap;font-size:14px;padding:0 10px}}
 
+
+/* announcement bar */
+.annc{position:relative;z-index:3;display:flex;align-items:center;gap:12px;max-width:1200px;margin:10px auto 0;padding:10px 16px;width:calc(100% - 32px);box-sizing:border-box;border-radius:18px;
+ background:linear-gradient(180deg,#EEFF7A,#D1FB01 60%,#C4EE00);color:#090B03;border:1.5px solid #090B03;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 3px 0 #090B03,0 12px 22px -12px rgba(60,72,10,.5)}
+.annc[hidden]{display:none}
+.anni{flex:0 0 36px;width:36px;height:36px;border-radius:12px;background:#090B03;color:#D1FB01;display:grid;place-items:center;animation:annpulse 2.6s ease-in-out infinite}
+.anni svg{width:20px;height:20px}
+.annt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.annu{font-family:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq",serif;font-weight:600;font-size:16px;line-height:1.9;text-align:right}
+.annt small{font-size:13px;font-weight:600;color:#2E3A00;line-height:1.35}
+@keyframes annpulse{50%{transform:scale(1.07)}}
+@media(max-width:760px){.annc{margin-top:8px;width:calc(100% - 24px);padding:8px 12px;gap:10px}.annu{font-size:15px;line-height:1.8}.annt small{font-size:12px}}
+@media (prefers-reduced-motion:reduce){.anni{animation:none}}
 </style>
 <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
 <div id="nstack" class="nstack" aria-live="polite"></div>
@@ -1602,6 +1617,10 @@ const dObj=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,m
 const dStr=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 // Time from the internet, not from the phone: a phone clock set wrong cannot change check-in times
 let bkBusy=false,bkMeta=null,bkChecked=false,attLoaded=false;
+// Announcement bar for everyone; the admin changes it in Team › Announcement
+const ANN_DEF={on:true,ur:'اپنا روزانہ کا کام لازمی ہر دن ایپ میں اپلوڈ کریں۔ جو کام اپلوڈ نہیں ہوگا، بعد میں اس کی کوئی ذمہ داری نہیں ہوگی۔',en:'Upload your daily work in the app every day. Work that is not uploaded will not be counted later.'};let ann=ANN_DEF;
+function annBar(){const b=document.getElementById('annc');if(!b)return;const a=ann||ANN_DEF;if(!a.on||!(a.ur||a.en)||!meDoc){b.hidden=true;return}
+  b.innerHTML=`<span class="anni" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></span><span class="annt">${a.ur?`<b class="annu" lang="ur" dir="rtl">${esc(a.ur)}</b>`:''}${a.en?`<small>${esc(a.en)}</small>`:''}</span>`;b.hidden=false}
 let tkA={},tkB={},tkC={},tkCm='',tkCU=null;
 const TK_CUT=(()=>{const n=new Date(),d=new Date(n.getFullYear(),n.getMonth()-2,1);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`})();
 function tkMerge(){tasks=Object.values({...tkC,...tkB,...tkA});rr();makeRecurring()}
@@ -1768,6 +1787,7 @@ function start(user,retry=0){
   unsubs.push(onSnapshot(doc(db,'config','roles'),s=>{roles=s.exists()?s.data():null;if(tab==='team'||tab==='profile')rr()},()=>{}));
   unsubs.push(onSnapshot(doc(db,'config','office'),s=>{const first=!officeReady;office=s.data()||{};{const H=office.hrs||{};OFFICE={...OFFICE_DEF};for(const k in H)OFFICE[+k]=Array.isArray(H[k])&&H[k][0]?H[k]:null;HOL=office.hol||{}}officeReady=true;offState.at=0;wxInit();if(first)beat();if(tab==='att')rr()},()=>{}));
   unsubs.push(onSnapshot(doc(db,'config','plan'),s=>{plan=s.data()||{}},()=>{}));
+  unsubs.push(onSnapshot(doc(db,'config','announce'),s=>{ann=s.exists()?s.data():ANN_DEF;annBar();if(tab==='team')rr()},()=>{annBar()}));
   unsubs.push(onSnapshot(query(collection(db,'notifs'),where('to','==',me)),s=>{notifs=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.at-a.at);
     for(const n of [...notifs].reverse())if(!n.read&&n.at>seenAt){nPop(n);if(document.hidden)sysNotify('Buzzstride',n.text,'n-'+n.id)}seenAt=Math.max(seenAt,...notifs.map(n=>n.at),0);bell()},()=>{}));
   subActs();
@@ -2029,7 +2049,7 @@ function render(){document.body.dataset.tab=tab;
   document.querySelectorAll('#tabs button').forEach(b=>{const k=b.dataset.tab;b.hidden=(['dash','manage','team','mcl'].includes(k)&&!a)||(a&&(k==='mine'||k==='log'))||(k==='bill'&&!canBill());b.setAttribute('aria-pressed',k===tab||(k==='dash'&&tab==='client'))});
   ['dash','mine','all','manage','team','chat','att','guide','more','client','bill','days','trends','profile','reports','parcels','work','log','exp','mcl'].forEach(k=>{const v=$('#v-'+k);v.hidden=k!==tab;if(k!==tab&&k!=='chat'&&v.childElementCount)v.textContent=''});bnav();if(!history.state?.bz)history.replaceState({bz:1,tab,curC,ccat},'');
   {const c=$('#meChip');if(c){const sig=meDoc.name+'|'+(meDoc.photo||'').length;if(c.dataset.sig!==sig){c.dataset.sig=sig;c.innerHTML=avH(me)+`<span class="nm">${esc(meDoc.name.split(' ')[0])}</span>`}}}
-  months();hours();
+  months();hours();annBar();
   const keep=document.activeElement?.id;({dash,mine,all,manage,team,chat:()=>{if(!$('#chatF'))chat();else{drawRooms()}},att:attView,guide,more,client:clientView,bill:billView,days:daysView,trends:trendsView,exp:expView,mcl:mclView,profile:profView,reports:reportsView,parcels:parcelsView,work:workView,log:logView})[tab]();peopleStrip();ticker();sdRender();
   if(keep&&tab==='all'&&keep==='fq'){const q=$('#fq');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
   const v=$('#v-'+tab);if(lastTab!==tab||(tab==='client'&&v.dataset.c!==curC)){v.dataset.c=curC;v.querySelectorAll(':scope>*').forEach(x=>x.classList.add('rv'));lastTab=tab}
@@ -2846,6 +2866,11 @@ function team(){
     <label>Logo<input name="logo" type="file" accept="image/*"></label>
     <button class="go" type="submit" style="justify-self:start">Add client</button>
    </form></div></div>${rolesCard()}
+  <form class="card" id="annF" style="margin-top:16px"><h2>Announcement</h2><p class="mut" style="margin-top:-6px">Shows at the top of the board for the whole team.</p>
+   <div class="formg"><label class="wide">Urdu<textarea name="ur" rows="2" maxlength="300" dir="rtl" lang="ur">${esc((ann||ANN_DEF).ur||'')}</textarea></label>
+    <label class="wide">English<textarea name="en" rows="2" maxlength="300">${esc((ann||ANN_DEF).en||'')}</textarea></label>
+    <label class="ohd wide"><input type="checkbox" name="on" ${(ann||ANN_DEF).on?'checked':''}> Show the announcement</label></div>
+   <button class="go" type="submit" style="margin-top:12px">Save announcement</button></form>
   <div class="card" style="margin-top:16px"><div class="chd"><h2>Backup</h2><button id="bkNow" ${bkBusy?'disabled':''}>${bkBusy?'Saving…':'Back up now'}</button></div>
    <p class="mut" style="margin:0">Every day you open the board, it saves that month's complete records (tasks, pictures' records, attendance, leave, work log, parcels, billing, spending, expenses, clients and team) to the Baba Cosmetics Google Drive, in “Buzzstride App Files › Backups (private)”, one file per month. Old months are never deleted, so a full year and more stays saved. Only that account can open the files. ${bkMeta?.at?`Last copy: <b>${esc(fmtD(dStr(new Date(bkMeta.at))))}, ${esc(hm(bkMeta.at))}</b>.`:'No copy saved yet.'}</p>
    ${Object.keys(bkMeta?.months||{}).length?`<ul class="bkm">${Object.entries(bkMeta.months).sort((a,b)=>b[0].localeCompare(a[0])).map(([m,v])=>`<li><b>${esc(mLabel(m))}</b><span class="mut">saved ${esc(fmtD(dStr(new Date(v.at))))} · ${v.size>=1048576?(v.size/1048576).toFixed(1)+' MB':Math.max(1,Math.round(v.size/1024))+' KB'}</span></li>`).join('')}</ul>`:''}</div>`;
@@ -3165,7 +3190,7 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('submit',async e=>{
   if(e.target.id==='chatF'){e.preventDefault();const ta=e.target.t,txt=ta.value.trim();if(!txt)return;ta.value='';try{await sendMsg(txt)}catch(err){toast('Message not sent. Check your internet.');ta.value=txt}return}
-  const f=e.target;if(!['tf','uf','cf','rf','cmf','invF','lvF','sdF','pfF','evF','lgF','expF','spF','pkgF','mcNew','mcF','ohF','holF','afixF'].includes(f.id))return;e.preventDefault();const btn=f.querySelector('[type=submit]');btn.disabled=true;
+  const f=e.target;if(!['tf','uf','cf','rf','cmf','invF','lvF','sdF','pfF','evF','lgF','expF','spF','pkgF','mcNew','mcF','ohF','holF','afixF','annF'].includes(f.id))return;e.preventDefault();const btn=f.querySelector('[type=submit]');btn.disabled=true;
   try{
     if(f.id==='tf'){const due=workDay(f.due.value||lastWorkDay(month));const close=closeOf(due);let time=f.dueTime.value||close;if(time>close)time=close;if(time<'09:00')time='09:00';
       const data={client:f.client.value,cat:f.cat.value,who:f.who.value,title:f.title.value.trim(),note:f.note.value.trim(),target:Math.max(1,+f.target.value||1),due,dueTime:time,priority:f.priority.value,month:due.slice(0,7),r1:false,rLate:false};
@@ -3185,6 +3210,7 @@ document.addEventListener('submit',async e=>{
       memberList().filter(m=>m.id!==me).forEach(m=>notify(m.id,`New event: ${name} · ${evRange({start,end})}${f.place.value.trim()?' · '+f.place.value.trim():''}`,'','event'))}
     if(f.id==='pfF'){await updateDoc(doc(db,'members',me),{title:f.title.value.trim()});toast('Profile saved')}
     if(f.id==='sdF'){const name=f.name.value.trim(),date=f.date.value;if(!name||!date)throw{msg:'Add the name and date.'};await addDoc(collection(db,'sdays'),{name,date,yearly:f.yearly.checked,by:me,at:Date.now()});toast('Added: '+name)}
+    if(f.id==='annF'){if(!admin())throw{msg:'Only the admin can change the announcement.'};await setDoc(doc(db,'config','announce'),{on:f.on.checked,ur:f.ur.value.trim(),en:f.en.value.trim(),by:me,at:Date.now()});toast('Announcement saved')}
     if(f.id==='ohF'){if(!admin())throw{msg:'Only the admin can change office hours.'};const hrs={};for(const d of [0,1,2,3,4,5,6]){if(f['on'+d].checked){const o=f['o'+d].value,c=f['c'+d].value;if(!o||!c||o>=c)throw{msg:`Check the times for ${DAYN[d]}.`};hrs[d]=[o,c]}else hrs[d]=[]}
       await setDoc(doc(db,'config','office'),{hrs},{merge:true});toast('Office hours saved')}
     if(f.id==='holF'){if(!admin())throw{msg:'Only the admin can add holidays.'};const d=f.d.value;if(!d)throw{msg:'Pick the date.'};await setDoc(doc(db,'config','office'),{hol:{...HOL,[d]:f.n.value.trim()}},{merge:true});toast('Holiday saved: '+fmtD(d))}
