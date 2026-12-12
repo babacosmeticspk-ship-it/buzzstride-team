@@ -1515,6 +1515,34 @@ html{overflow-x:clip}
  .card,.cc,.task,.note,.np,.cm,.shc,.kpi,.tabs button,.lrow-card{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
  .card,.cc,.task,.note,.np,.cm,.lrow-card{background:rgba(255,255,255,.86)!important}
 }
+
+.invnone{display:grid;place-items:center;color:#6B705C;background:rgba(9,11,3,.05);border-radius:12px}.invnone svg{width:22px;height:22px}
+
+/* ===== Soft 3D layer (Dec 2026): one light source from the top, olive-tinted shadows ===== */
+:root{
+ --d3-lo:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -3px 0 rgba(60,72,10,.06),0 1px 2px rgba(60,72,10,.08),0 8px 18px -8px rgba(60,72,10,.22),0 22px 40px -22px rgba(60,72,10,.30);
+ --d3-hi:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -3px 0 rgba(60,72,10,.06),0 2px 4px rgba(60,72,10,.10),0 14px 26px -10px rgba(60,72,10,.28),0 30px 52px -24px rgba(60,72,10,.36);
+ --d3-ease:cubic-bezier(.2,0,0,1)}
+.card,.task,.cc{box-shadow:var(--d3-lo)!important;border-color:rgba(255,255,255,.9)!important}
+.task,.cc,.shc{transition:transform .35s var(--d3-ease),box-shadow .35s var(--d3-ease)}
+@media(hover:hover) and (pointer:fine){
+ .task:hover,.cc:hover{transform:translateY(-3px);box-shadow:var(--d3-hi)!important}
+ .shc:hover{transform:translateY(-3px)}
+}
+/* plain buttons become small physical keys: a dark edge underneath, pressed down when tapped */
+:where(main,.sheet) button:not([class]):not([role]):not([aria-selected]),.ghost{background:linear-gradient(180deg,#fff,#F1F4E6)!important;box-shadow:0 3px 0 var(--ink),0 8px 14px -8px rgba(9,11,3,.45);transition:transform .12s ease,box-shadow .12s ease,background .3s}
+:where(main,.sheet) button:not([class]):not([role]):not([aria-selected]):hover,.ghost:hover{background:linear-gradient(180deg,#fff,#E8F7A0)!important;color:var(--ink)!important}
+:where(main,.sheet) button:not([class]):not([role]):not([aria-selected]):active,.ghost:active{transform:translateY(3px)!important;box-shadow:0 0 0 var(--ink),0 2px 4px rgba(9,11,3,.2)}
+:where(main,.sheet) button:not([class]):not([role]):not([aria-selected]):disabled{opacity:.5;box-shadow:none;transform:none}
+/* the "+ add finished work" key on each task is the main action: lime */
+.task [data-act=inc]{background:linear-gradient(180deg,#EEFF7A,#D1FB01 55%,#B9E000)!important;border-color:var(--ink)!important;font-weight:800}
+/* raised number tiles and pills */
+.kpi,.ahstats>div,.mstats>div{box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -2px 0 rgba(0,0,0,.18)}
+.spill{box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 4px -2px rgba(60,72,10,.3)}
+/* headings sit better on narrow phones */
+h1,h2,h3{text-wrap:balance}
+@media (prefers-reduced-motion:reduce){.task,.cc,.shc,:where(main,.sheet) button:not([class]):not([role]):not([aria-selected]){transition:none!important}.task:hover,.cc:hover,.shc:hover{transform:none!important}}
+.bkm{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}.bkm li{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 12px;border-radius:12px;background:rgba(9,11,3,.04);font-size:14px}
 </style>
 <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
 <div id="nstack" class="nstack" aria-live="polite"></div>
@@ -2042,7 +2070,7 @@ function dash(){
 const teamList=()=>memberList().filter(m=>!m.admin);
 const canBill=()=>!!meDoc&&(meDoc.admin||meDoc.billing);
 const rs=n=>'Rs '+(Math.round(+n||0)).toLocaleString('en-PK');
-function invRow(r){const own=admin()||r.by===me;return `<li class="invr"><button class="invt" data-invimg="${esc(r.id)}" aria-label="Open screenshot"><img src="${r.thumb}" alt="Screenshot"></button>
+function invRow(r){const own=admin()||r.by===me;return `<li class="invr">${r.thumb?`<button class="invt" data-invimg="${esc(r.id)}" aria-label="Open invoice picture"><img src="${r.thumb}" alt="Invoice picture"></button>`:`<span class="invt invnone" title="No picture attached">${svgI('doc',2)}</span>`}
   <div><b>${r.kind==='paid'?'Payment received':'Invoice sent'} · ${rs(r.amount)}</b><div class="mut" style="font-size:14px">${logo(r.client)} ${esc(clientName(r.client))} · ${esc(fmtD(r.date))} · ${esc(members[r.by]?.name||r.by)}</div>${r.note?`<div style="font-size:14px;margin-top:4px">${esc(r.note)}</div>`:''}</div>
   ${own?`<button class="pfx" data-invdel="${esc(r.id)}" aria-label="Delete entry">${msgArm==='i'+r.id?'Delete?':svgI('trash',2)}</button>`:''}</li>`}
 function billSummary(list){const inv=list.filter(r=>r.kind!=='paid').reduce((a,r)=>a+(+r.amount||0),0),paid=list.filter(r=>r.kind==='paid').reduce((a,r)=>a+(+r.amount||0),0);return{inv,paid,due:inv-paid}}
@@ -2052,7 +2080,7 @@ function billView(){const T=todayS(),cids=clientList().map(c=>c.id),all=billSumm
    <div class="shc">${shh('Invoiced',0,'bill','dk')}<div class="stat">${rs(all.inv)}</div><p class="sub">${esc(mLabel(month))}</p></div>
    <div class="shc">${shh('Received',0,'check','lm')}<div class="stat">${rs(all.paid)}</div><p class="sub">${invoices.filter(r=>r.kind==='paid').length} payments</p></div>
    <div class="shc">${shh('Balance',0,'clock',all.due>0?'rd':'lm')}<div class="stat ${all.due>0?'bad':''}">${rs(Math.max(0,all.due))}</div><p class="sub">${all.due>0?'Still to receive':'All received'}</p></div>
-   <div class="shc">${shh('Entries',0,'img2','bl')}<div class="stat">${invoices.length}</div><p class="sub">with screenshots</p></div>
+   <div class="shc">${shh('Entries',0,'img2','bl')}<div class="stat">${invoices.length}</div><p class="sub">${invoices.filter(r=>r.thumb).length} with picture</p></div>
   </div>
   <div class="grid2" style="margin-top:14px">
   <form class="card" id="invF"><h2>Add invoice or payment</h2>
@@ -2062,7 +2090,7 @@ function billView(){const T=todayS(),cids=clientList().map(c=>c.id),all=billSumm
     <label>Amount (Rs)<input name="amount" type="number" min="0" step="1" required inputmode="numeric" autocomplete="off" placeholder="e.g. 45000"></label>
     <label>Date<input name="date" type="date" value="${T}" required></label>
     <label class="wide">Note<input name="note" maxlength="200" autocomplete="off" placeholder="e.g. December retainer, Meezan transfer…"></label>
-    <label class="wide">Screenshot<input name="img" id="invImgIn" type="file" accept="image/*" required></label>
+    <label class="wide">Attach invoice, if you have it <span class="mut" style="font-weight:500">(optional)</span><input name="img" id="invImgIn" type="file" accept="image/*"></label>
     <img id="invPrev" class="invp" hidden alt="Screenshot preview">
    </div><button class="go" type="submit" style="margin-top:12px">Save entry</button></form>
   <div class="card"><h2>By client</h2><ul class="bcl">${cids.map(c=>{const L=invoices.filter(r=>r.client===c),b=billSummary(L);return `<li><button class="clink" data-client="${esc(c)}">${logo(c)}<b>${esc(clientName(c))}</b></button><span>${rs(b.inv)} invoiced</span><span>${rs(b.paid)} received</span><span class="${b.due>0?'late':''}">${b.due>0?rs(b.due)+' due':'Clear'}</span></li>`}).join('')}</ul></div>
@@ -2795,20 +2823,35 @@ function team(){
     <button class="go" type="submit" style="justify-self:start">Add client</button>
    </form></div></div>${rolesCard()}
   <div class="card" style="margin-top:16px"><div class="chd"><h2>Backup</h2><button id="bkNow" ${bkBusy?'disabled':''}>${bkBusy?'Saving…':'Back up now'}</button></div>
-   <p class="mut" style="margin:0">Every week the board saves a copy of all its records (tasks, attendance, billing, expenses, clients and the rest) to the Baba Cosmetics Google Drive, in “Buzzstride App Files › Backups (private)”. Only that account can open it. ${bkMeta?.at?`Last copy: <b>${esc(fmtD(dStr(new Date(bkMeta.at))))}, ${esc(hm(bkMeta.at))}</b>.`:'No copy saved yet.'}</p></div>`;
+   <p class="mut" style="margin:0">Every day you open the board, it saves that month's complete records (tasks, pictures' records, attendance, leave, work log, parcels, billing, spending, expenses, clients and team) to the Baba Cosmetics Google Drive, in “Buzzstride App Files › Backups (private)”, one file per month. Old months are never deleted, so a full year and more stays saved. Only that account can open the files. ${bkMeta?.at?`Last copy: <b>${esc(fmtD(dStr(new Date(bkMeta.at))))}, ${esc(hm(bkMeta.at))}</b>.`:'No copy saved yet.'}</p>
+   ${Object.keys(bkMeta?.months||{}).length?`<ul class="bkm">${Object.entries(bkMeta.months).sort((a,b)=>b[0].localeCompare(a[0])).map(([m,v])=>`<li><b>${esc(mLabel(m))}</b><span class="mut">saved ${esc(fmtD(dStr(new Date(v.at))))} · ${v.size>=1048576?(v.size/1048576).toFixed(1)+' MB':Math.max(1,Math.round(v.size/1024))+' KB'}</span></li>`).join('')}</ul>`:''}</div>`;
 }
-/* ---------- weekly backup (admin's app) ---------- */
-const BK_COLS=['members','clients','config','recurring','tasks','invoices','invImg','acts','dispatch','dspPhotos','dspFull','sdays','events','uploads','worklog','logFull','agreements','spend','expenses','leaves','attendance','meta'];
+/* ---------- monthly backup (admin's app) ----------
+   One file per month in Google Drive › Buzzstride App Files › Backups (private) › YYYY-MM:
+   "buzzstride-YYYY-MM.json" holds every record of that month (tasks with their comments and picture records,
+   attendance, leave, work log, uploads, parcels, invoices, spending, expenses, activity) plus the team, clients
+   and settings. It is refreshed every day the admin opens the board, so each month's file stays complete,
+   and old months are never deleted. */
+const BK_MONTHLY=['tasks','invoices','acts','dispatch','dspPhotos','uploads','worklog','spend','expenses','leaves','attendance'];
+const BK_BASE=['members','clients','config','recurring','sdays','events','agreements','meta'];
+async function backupMonth(m){const out={app:'Buzzstride Team Board',kind:'monthly backup',month:m,at:Date.now(),by:me,data:{}};
+  for(const c of BK_BASE){const q=await getDocs(collection(db,c));out.data[c]=Object.fromEntries(q.docs.map(d=>[d.id,d.data()]))}
+  for(const c of BK_MONTHLY){const q=await getDocs(query(collection(db,c),where('month','==',m)));out.data[c]=Object.fromEntries(q.docs.map(d=>[d.id,d.data()]))}
+  const full=async(c,ids)=>{const o={};for(const id of ids){try{const d=await getDoc(doc(db,c,id));if(d.exists())o[id]=d.data()}catch(e){}}return o};
+  out.data.invImg=await full('invImg',Object.keys(out.data.invoices));out.data.dspFull=await full('dspFull',Object.keys(out.data.dspPhotos));out.data.logFull=await full('logFull',Object.keys(out.data.uploads));
+  out.data.comments={};out.data.proofs={};
+  for(const id of Object.keys(out.data.tasks))for(const g of ['comments','proofs']){try{const q=await getDocs(collection(db,'tasks',id,g));q.docs.forEach(d=>out.data[g][`tasks/${id}/${g}/${d.id}`]=d.data())}catch(e){}}
+  const bytes=new TextEncoder().encode(JSON.stringify(out));let bin='';for(let i=0;i<bytes.length;i+=32768)bin+=String.fromCharCode(...bytes.subarray(i,i+32768));
+  const j=await driveUp('data:application/json;base64,'+btoa(bin),'backup',`buzzstride-${m}.json`,m,{exact:true,replace:true,wait:120000});return{id:j.id,size:bytes.length}}
 async function backupNow(manual){if(!admin()||bkBusy||!DRIVE_URL)return;bkBusy=true;if(tab==='team')render();
-  try{const out={app:'Buzzstride Team Board',at:Date.now(),by:me,data:{}};
-    for(const c of BK_COLS){const q=await getDocs(collection(db,c));out.data[c]=Object.fromEntries(q.docs.map(d=>[d.id,d.data()]))}
-    for(const g of ['comments','proofs']){const q=await getDocs(collectionGroup(db,g));out.data[g]=Object.fromEntries(q.docs.map(d=>[d.ref.path,d.data()]))}
-    const txt=JSON.stringify(out),bytes=new TextEncoder().encode(txt);let bin='';for(let i=0;i<bytes.length;i+=32768)bin+=String.fromCharCode(...bytes.subarray(i,i+32768));
-    const T=todayS(),j=await driveUp('data:application/json;base64,'+btoa(bin),'backup',`buzzstride-backup-${T}.json`,T.slice(0,7));
-    bkMeta={at:Date.now(),by:me,id:j.id,size:bytes.length};await setDoc(doc(db,'meta','backup'),bkMeta);if(manual)toast('Backup saved to Google Drive')}
+  try{const T=todayS(),cur=T.slice(0,7),pd=new Date(+cur.slice(0,4),+cur.slice(5,7)-2,1),prev=`${pd.getFullYear()}-${pad(pd.getMonth()+1)}`;
+    const months={...(bkMeta?.months||{})};
+    // this month, and last month again during the first week (late changes to last month get saved too)
+    for(const m of (+T.slice(8,10)<=7&&prev>='2026-12'?[prev,cur]:[cur])){const r=await backupMonth(m);months[m]={at:Date.now(),id:r.id,size:r.size}}
+    bkMeta={at:Date.now(),by:me,months};await setDoc(doc(db,'meta','backup'),bkMeta);if(manual)toast('Backup saved to Google Drive')}
   catch(e){if(manual)toast('Could not save the backup. Try again.')}
   bkBusy=false;if(tab==='team')render()}
-async function backupAuto(){if(!admin())return;try{const d=await getDoc(doc(db,'meta','backup'));bkMeta=d.data()||null;if(!bkMeta?.at||Date.now()-bkMeta.at>7*864e5)setTimeout(()=>backupNow(false),20e3)}catch(e){}}
+async function backupAuto(){if(!admin())return;try{const d=await getDoc(doc(db,'meta','backup'));bkMeta=d.data()||null;if(!bkMeta?.at||Date.now()-bkMeta.at>20*3600e3)setTimeout(()=>backupNow(false),20e3)}catch(e){}}
 
 function guide(){
   $('#v-guide').innerHTML=`<div class="grid2" style="margin-top:0">
@@ -2861,9 +2904,9 @@ const needsProof=t=>!admin()&&t.cat!=='del'&&!(t.pf>0);
    If Drive cannot be reached, the picture is kept in the database as before, so nothing is lost. */
 const DRIVE_URL='https://script.google.com/macros/s/AKfycbzAVlvCF3FABdRJidqCLYzvPY5ynfnY8rRpD75QtMRZ5_xjoy1HXB0c-fhpq2xZ6xnMcw/exec';
 let driveWarm=0;function warmDrive(){if(!DRIVE_URL||Date.now()-driveWarm<5*60e3)return;driveWarm=Date.now();fetch(DRIVE_URL).catch(()=>{})}
-async function driveUp(dataUrl,kind,name,month){if(!DRIVE_URL)return null;const t=await auth.currentUser.getIdToken();const i=dataUrl.indexOf(','),mime=(dataUrl.slice(0,i).match(/data:([^;]+)/)||[])[1]||'image/jpeg';
-  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),45000);
-  try{const r=await fetch(DRIVE_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({t,kind,month,mime,name:(name||kind)+' '+Date.now().toString(36)+'.jpg',data:dataUrl.slice(i+1)}),signal:ctl.signal});const j=await r.json();if(!j.id)throw new Error(j.error||'upload failed');return j}finally{clearTimeout(tm)}}
+async function driveUp(dataUrl,kind,name,month,opt){if(!DRIVE_URL)return null;const t=await auth.currentUser.getIdToken();const i=dataUrl.indexOf(','),mime=(dataUrl.slice(0,i).match(/data:([^;]+)/)||[])[1]||'image/jpeg';
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),opt?.wait||45000);
+  try{const r=await fetch(DRIVE_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({t,kind,month,mime,name:opt?.exact?name:(name||kind)+' '+Date.now().toString(36)+'.jpg',replace:!!opt?.replace,data:dataUrl.slice(i+1)}),signal:ctl.signal});const j=await r.json();if(!j.id)throw new Error(j.error||'upload failed');return j}finally{clearTimeout(tm)}}
 document.addEventListener('pointerdown',e=>{const l=e.target.closest&&e.target.closest('label');if(l&&l.querySelector('input[type=file]'))warmDrive()},true);
 async function bigImg(file,max,q,kind,name,month){const d=await shot(file,max,q);try{const j=await driveUp(d,kind,name,month);if(j?.url)return j.url}catch(e){console.warn('Drive upload',e)}return d}
 async function shot(file,max,q){const url=URL.createObjectURL(file);try{const img=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=url});
@@ -3151,9 +3194,9 @@ document.addEventListener('submit',async e=>{
       if(expEdit){await updateDoc(doc(db,'expenses',expEdit),{...data,upd:me,updAt:Date.now()});expEdit=null;toast('Expense updated')}
       else{await addDoc(collection(db,'expenses'),{...data,by:me,at:Date.now()});toast(`Saved: ${item} · ${rs(amount)}`)}
       if(date.slice(0,7)!==month)toast('Saved in '+mLabel(date.slice(0,7)));f.reset();render()}
-    if(f.id==='invF'){const file=f.img.files[0],amount=Math.round(+f.amount.value||0),date=f.date.value;if(!file)throw{msg:'Add the screenshot first.'};if(!date)throw{msg:'Pick the date.'};
-      const img=await bigImg(file,1600,.75,'invoice',`${clientName(f.client.value)} ${f.kind.value==='paid'?'payment':'invoice'} ${date}`,date.slice(0,7)),thumb=await shot(file,280,.7),ref=doc(collection(db,'invoices'));
-      await setDoc(doc(db,'invImg',ref.id),{img,at:Date.now()});
+    if(f.id==='invF'){const file=f.img.files[0],amount=Math.round(+f.amount.value||0),date=f.date.value;if(!amount)throw{msg:'Write the amount.'};if(!date)throw{msg:'Pick the date.'};
+      const ref=doc(collection(db,'invoices'));let thumb='';
+      if(file){const img=await bigImg(file,1600,.75,'invoice',`${clientName(f.client.value)} ${f.kind.value==='paid'?'payment':'invoice'} ${date}`,date.slice(0,7));thumb=await shot(file,280,.7);await setDoc(doc(db,'invImg',ref.id),{img,at:Date.now()})}
       await setDoc(ref,{client:f.client.value,kind:f.kind.value,amount,date,month:date.slice(0,7),note:f.note.value.trim(),by:me,at:Date.now(),thumb});
       if(date.slice(0,7)!==month)toast('Saved in '+mLabel(date.slice(0,7)));else toast('Saved');
       memberList().filter(m=>(m.admin||m.billing)&&m.id!==me).forEach(m=>notify(m.id,`${meDoc.name}: ${f.kind.value==='paid'?'payment received':'invoice sent'} · ${clientName(f.client.value)} · Rs ${amount.toLocaleString('en-PK')}`,'','bill'))}
