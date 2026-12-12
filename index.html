@@ -1543,6 +1543,7 @@ html{overflow-x:clip}
 h1,h2,h3{text-wrap:balance}
 @media (prefers-reduced-motion:reduce){.task,.cc,.shc,:where(main,.sheet) button:not([class]):not([role]):not([aria-selected]){transition:none!important}.task:hover,.cc:hover,.shc:hover{transform:none!important}}
 .bkm{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}.bkm li{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 12px;border-radius:12px;background:rgba(9,11,3,.04);font-size:14px}
+@media(max-width:760px){#v-team .lrow{flex-wrap:wrap;gap:8px}#v-team .lrow>div:first-child{flex:1 1 100%}#v-team .lrow>button{flex:1 1 calc(50% - 8px);white-space:nowrap;font-size:14px;padding:0 10px}}
 </style>
 <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
 <div id="nstack" class="nstack" aria-live="polite"></div>
@@ -1667,7 +1668,9 @@ function dbTone(f,at,len,vol){for(const [mul,g,dl] of [[1,1,1],[2,.3,.55],[3.01,
 function chime(kind){if(!soundOn())return;try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume().catch(()=>{});const t=actx.currentTime+.03;
   if(kind==='done'){tone(784,t,.35,.22);tone(1175,t+.09,.6,.22)}
   else{dbTone(659.25,t,1.25,.28);dbTone(523.25,t+.42,1.9,.3)}}catch(e){}}
-async function notify(to,text,taskId,kind){if(!to||to===me)return;try{await addDoc(collection(db,'notifs'),{to,by:me,text,taskId:taskId||'',kind:kind||'info',at:Date.now(),read:false,pushed:false})}catch(e){}}
+async function notify(to,text,taskId,kind){if(!to||to===me)return;try{const r=await addDoc(collection(db,'notifs'),{to,by:me,text,taskId:taskId||'',kind:kind||'info',at:Date.now(),read:false,pushed:false});pushNow(r.id)}catch(e){}}
+// Sends the notification to the person's phone straight away (through the Baba Cosmetics Google script); the robot catches any that fail
+async function pushNow(id){try{if(!DRIVE_URL||!navigator.onLine)return;const t=await auth.currentUser.getIdToken();fetch(DRIVE_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({t,op:'push',id}),keepalive:true}).catch(()=>{})}catch(e){}}
 
 /* ---------- live notification cards: pop up at the bottom, then fly into the bell ---------- */
 const NK={done:['finished a task','M20 6 9 17l-5-5'],dispatch:['sent a dispatch photo','M3 7.5 12 3l9 4.5v9L12 21l-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9'],log:['logged work','M12 5v14M5 12h14'],proof:['added proof','M4 5h16v14H4zM4 15l4-4 4 4 3-3 5 5'],chat:['sent a message','M4 5h16v11H9l-5 4z'],comment:['commented','M4 5h16v11H9l-5 4z'],leave:['marked leave','M4 6h16v14H4zM4 10h16M9 3v5M15 3v5'],bill:['billing update','M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6'],
@@ -1776,10 +1779,10 @@ setInterval(()=>{if(!meDoc)return;const now=Date.now();for(const t of tasks){if(
 /* ---------- push notifications ---------- */
 function pushPrompt(){const n=$('#pushNote');if(!meDoc||!('Notification' in window)){n.hidden=true;return}
   if(Notification.permission==='granted'&&ls('bz_push_'+me)){n.hidden=true;return}
-  const snz=+(ls('bz_pushsnooze')||0);if(Date.now()-snz<3*864e5){n.hidden=true;return} // "Later" hides it for 3 days
+  const snz=+(ls('bz_pushsnooze')||0);if(Notification.permission==='denied'&&Date.now()-snz<864e5){n.hidden=true;return} // "Later" hides the blocked note for a day
   const later='<button class="lnk pnx" id="pushLater" aria-label="Hide for now">Later</button>';
   if(Notification.permission==='denied'){n.innerHTML='<span>Notifications are blocked for this site. Open browser settings → Site settings → Notifications and allow this site to get task reminders.</span>'+later;n.hidden=false;return}
-  n.innerHTML='<span><b>Turn on reminders</b> to get a notification when you get a new task, one hour before a deadline, and a summary every morning.</span><div class="pnb"><button class="go" id="pushOn">Turn on reminders</button>'+later+'</div>';n.hidden=false}
+  n.innerHTML='<span><b>Turn on notifications</b> so messages, new tasks and deadline reminders reach this phone at once, even when the app is closed.</span><div class="pnb"><button class="go" id="pushOn">Turn on notifications</button></div>';n.hidden=false}
 async function enablePush(){
   try{const p=await Notification.requestPermission();if(p!=='granted'){pushPrompt();return}
     if(!FB_CONFIG.vapidKey){ls('bz_push_'+me,'local');toast('Reminders on (while the app is open).');pushPrompt();return}
@@ -1986,7 +1989,7 @@ async function sendMsg(text){const at=Date.now(),other=room==='team'?null:room.s
   await addDoc(collection(db,'chats',room,'msgs'),{by:me,text,at});
   await setDoc(doc(db,'chats',room),room==='team'?{team:true,last:{by:me,text:text.slice(0,200),at}}:{members:[me,other].sort(),last:{by:me,text:text.slice(0,200),at}},{merge:true});
   const to=room==='team'?memberList().map(m=>m.id).filter(u=>u!==me):[other];
-  for(const u of to)if(presence(u)!=='on')notify(u,`${room==='team'?'Team chat · ':''}${meDoc.name}: ${text.slice(0,90)}`,'','chat')}
+  for(const u of to)notify(u,`${room==='team'?'Team chat · ':''}${meDoc.name}: ${text.slice(0,90)}`,'','chat')}
 
 /* ---------- views ---------- */
 function hours(){const h=$('#hours');if(!h)return;const s=officeNow();const d=new Date().getDay();
@@ -2800,11 +2803,13 @@ function manage(){
 }
 
 const invite=(id)=>{const m=members[id];return `Assalam o Alaikum ${m?.name||''}!\nBuzzstride Team Board: ${SITE}\nYour username: ${id}\n\n1. Open the link in Chrome on your phone.\n2. Tap "First time here? Set your password", type your username and choose a password.\n3. Tap "Turn on reminders" and allow notifications.\n4. Chrome menu (⋮) → "Install app" (or "Add to Home screen").\nThen tick your tasks as you finish them.`};
+let pushSt=null;
+async function loadPushSt(){try{const q=await getDocs(collection(db,'tokens'));pushSt={};q.docs.forEach(d=>pushSt[d.id]=(d.data().list||[]).length);if(tab==='team')render()}catch(e){pushSt={}}}
 function team(){
-  const ms=memberList(),cl=clientList();
+  const ms=memberList(),cl=clientList();if(pushSt===null){pushSt={};loadPushSt()}
   $('#v-team').innerHTML=`<div class="grid2" style="margin-top:0">
   <div class="card"><h2>Team</h2>
-   ${ms.map(m=>`<div class="lrow"><div><b>${esc(m.name)}</b>${m.admin?' <span class="chip c-cre">Admin</span>':''}<div class="mut" style="font-size:14px">${esc(m.role||'Team member')}</div><div class="mono mut" style="font-size:12px;margin-top:2px">@${esc(m.id)} · ${m.uid?'signed up':'not signed up yet'}</div></div><button data-inv="${esc(m.id)}">Copy invite</button>${m.admin?'':`<button data-billu="${esc(m.id)}" aria-pressed="${!!m.billing}">${m.billing?'Billing: on':'Billing: off'}</button><button data-expu="${esc(m.id)}" aria-pressed="${!!m.exp}">${m.exp?'Expenses: can edit':'Expenses: view only'}</button>`}${m.id!==me?`<button data-rmu="${esc(m.id)}">${delArm==='u'+m.id?'Tap again':'Remove'}</button>`:''}</div>`).join('')}
+   ${ms.map(m=>`<div class="lrow"><div><b>${esc(m.name)}</b>${m.admin?' <span class="chip c-cre">Admin</span>':''}<div class="mut" style="font-size:14px">${esc(m.role||'Team member')}</div><div class="mono mut" style="font-size:12px;margin-top:2px">@${esc(m.id)} · ${m.uid?'signed up':'not signed up yet'}</div><div style="font-size:13px;margin-top:4px">${pushSt[m.id]?`<span class="spill g">Notifications on · ${pushSt[m.id]} device${pushSt[m.id]>1?'s':''}</span>`:'<span class="spill a">Notifications off</span>'}</div></div><button data-inv="${esc(m.id)}">Copy invite</button>${m.admin?'':`<button data-billu="${esc(m.id)}" aria-pressed="${!!m.billing}">${m.billing?'Billing: on':'Billing: off'}</button><button data-expu="${esc(m.id)}" aria-pressed="${!!m.exp}">${m.exp?'Expenses: can edit':'Expenses: view only'}</button>`}${m.id!==me?`<button data-rmu="${esc(m.id)}">${delArm==='u'+m.id?'Tap again':'Remove'}</button>`:''}</div>`).join('')}
    <h2 style="margin-top:22px;font-size:19px">Add a member</h2>
    <form id="uf" class="form" style="grid-template-columns:1fr 1fr" autocomplete="off">
     <label>Full name<input name="name" id="ufName" required maxlength="40"></label>
