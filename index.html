@@ -1579,6 +1579,17 @@ h1,h2,h3{text-wrap:balance}
 @media(max-width:760px){.annc{margin-top:8px;width:calc(100% - 24px);padding:8px 12px;gap:10px}.annu{font-size:15px;line-height:1.8}.annt small{font-size:12px}}
 @media (prefers-reduced-motion:reduce){.anni{animation:none}}
 .anne{font-size:15px;font-weight:700;line-height:1.4;text-wrap:pretty}@media(max-width:760px){.anne{font-size:14px}}
+
+/* work from home + daily work */
+.cibtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.wfhf,.wfhs{display:grid;gap:8px;margin-top:12px;padding:14px;border-radius:16px;background:rgba(255,255,255,.75);border:1.5px solid rgba(9,11,3,.12);font-size:14px;line-height:1.45;color:#090B03}
+.wfhf b,.wfhs b{font-size:15px}.wfhf label{display:grid;gap:4px;font-weight:600}.wfhf .afb{display:flex;gap:8px;flex-wrap:wrap}
+.wfhs{background:#FFF5D6;border-color:#E9C46A}.wfhs.ok{background:#EAF7D1;border-color:#9BC53D}
+.awk{grid-column:1/-1;display:flex;gap:8px;align-items:center;margin:8px 0 0;font-size:13px;color:#3F4433}.awk svg{width:16px;height:16px;flex:0 0 16px}
+.amw{margin-top:4px!important;color:#3F4433}
+.dlh small{display:block;font-size:11px;font-weight:600;color:#6B705C;margin-top:2px}
+.spill.b{background:#E1ECFF;color:#1D3F8F}
+#wfhBtn{color:#090B03!important}.wfhf{background:#fff!important;border-color:#fff!important}.wfhs{color:#090B03}
 </style>
 <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
 <div id="nstack" class="nstack" aria-live="polite"></div>
@@ -1623,6 +1634,13 @@ const ANN_DEF={on:true,ur:'',en:'Mark your attendance (check in and check out) a
 function annBar(){const b=document.getElementById('annc');if(!b)return;const a=ann||ANN_DEF;if(!a.on||!(a.ur||a.en)||!meDoc){b.hidden=true;return}
   b.innerHTML=`<span class="anni" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></span><span class="annt">${a.ur?`<b class="annu" lang="ur" dir="rtl">${esc(a.ur)}</b>`:''}${a.en?(a.ur?`<small>${esc(a.en)}</small>`:`<b class="anne">${esc(a.en)}</b>`):''}</span>`;b.hidden=false}
 let tkA={},tkB={},tkC={},tkCm='',tkCU=null;
+// Daily work summary per person (pictures of finished work): daywork/{date}_{user} = {n, nAfter, first, last}
+let dw=[],dwSig='',dwUn=null,wfhOpen=false;
+const WFH_MIN=2; // pieces of work a work-from-home day needs to count as a full day
+function subDW(M){if(dwSig===M)return;dwSig=M;if(dwUn)dwUn();dwUn=onSnapshot(query(collection(db,'daywork'),where('month','==',M)),s=>{dw=s.docs.map(d=>({id:d.id,...d.data()}));if(['att','dash','reports','profile'].includes(tab))rr()},()=>{})}
+const dwOf=(u,day)=>dw.find(x=>x.id===`${day}_${u}`)||null;
+async function dayWork(k){if(!k||!meDoc)return;try{const now=srvNow(),d=new Date(now),T=dStr(d),h=OH(d),hhmm=`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`,after=!h||hhmm>=h[1]||hhmm<h[0],cur=dwOf(me,T);
+  await setDoc(doc(db,'daywork',`${T}_${me}`),{u:me,date:T,month:T.slice(0,7),n:increment(k),nAfter:increment(after?k:0),last:now,...(cur?.first?{}:{first:now})},{merge:true})}catch(e){}}
 const TK_CUT=(()=>{const n=new Date(),d=new Date(n.getFullYear(),n.getMonth()-2,1);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`})();
 function tkMerge(){tasks=Object.values({...tkC,...tkB,...tkA});rr();makeRecurring()}
 function tkOld(m){if(!m||m>=TK_CUT||m===tkCm)return;tkCm=m;if(tkCU)tkCU();tkC={};tkCU=onSnapshot(query(collection(db,'tasks'),where('month','==',m)),s=>{tkC=Object.fromEntries(s.docs.map(d=>[d.id,{id:d.id,...d.data()}]));tkMerge()},()=>{})}
@@ -1869,7 +1887,7 @@ function noteOpen(st){const now=Date.now();if(now-openW<10*60e3)return;openW=now
   setDoc(doc(db,'appopen',`${T}_${me}`),{u:me,date:T,month:T.slice(0,7),opens:arrayUnion(now),last:now,dist:st.dist??null,why:st.dist==null?'location off':'away'},{merge:true}).catch(()=>{})}
 let hidBeat=0;
 const ATT_RULE='2026-12-11';
-function coutNudge(mine){if(!mine||mine.out)return;const o=OH(new Date());if(!o)return;const [h,m]=o[1].split(':').map(Number),d=new Date();d.setHours(h,m,0,0);
+function coutNudge(mine){if(!mine||mine.out||mine.wfh)return;const o=OH(new Date());if(!o)return;const [h,m]=o[1].split(':').map(Number),d=new Date();d.setHours(h,m,0,0);
   const k='bz_cout_'+todayS();if(Date.now()<d.getTime()-5*60e3||ls(k))return;ls(k,'1');const t=`It's ${t12(o[1])}, closing time. Check out before you leave the office.`;
   nPop({kind:'remind',text:t,at:Date.now()});try{sysNotify('Time to check out',t,'cout')}catch(e){}}
 async function beat(force){if(!meDoc)return;if(!officeReady){if(!force)return;for(let i=0;i<50&&!officeReady;i++)await new Promise(r=>setTimeout(r,100))}if(document.hidden){if(Date.now()-hidBeat<5*60e3)return;hidBeat=Date.now()}const T=todayS(),ref=doc(db,'attendance',`${T}_${me}`);let mine=todayAtt(me);const now=srvNow();
@@ -1887,7 +1905,7 @@ setInterval(beat,90e3);document.addEventListener('visibilitychange',()=>{if(!doc
 addEventListener('online',()=>{$('#offline').hidden=true});addEventListener('offline',()=>{$('#offline').hidden=false});if(!navigator.onLine)setTimeout(()=>{const o=$('#offline');if(o)o.hidden=false},0);
 function lastSeen(){if(!meDoc)return;if(officeOn()&&!(offState.ok&&Date.now()-offState.at<3*60e3))return;const mine=todayAtt(me);if(mine&&!mine.out)updateDoc(doc(db,'attendance',`${todayS()}_${me}`),{last:srvNow()}).catch(()=>{})}
 // "Left" = manual check-out, or the last time the app was open once the person is no longer online
-function leftAt(u,r,day){if(!r)return null;if(day&&day<ATT_RULE)return Math.max(r.out||0,r.last||0,r.in||0)||null;if(r.out)return r.out;return day===todayS()?null:(r.vlast||null)}
+function leftAt(u,r,day){if(!r)return null;if(r.wfh)return dwOf(u,day)?.last||null;if(day&&day<ATT_RULE)return Math.max(r.out||0,r.last||0,r.in||0)||null;if(r.out)return r.out;return day===todayS()?null:(r.vlast||null)}
 const initials=n=>String(n||'?').split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase();
 function phNudge(){const n=$('#phNudge');if(!n||!meDoc)return;const show=!photoOf(me)&&ls('bz_phskip')!==todayS()&&tab!=='profile';n.hidden=!show;if(!show)return;if(n.dataset.on)return;n.dataset.on='1';
   n.innerHTML=`${avH(me,'s')}<span><b>Add your profile picture</b><small>So the team knows who is who.</small></span><label class="go">Add photo<input type="file" accept="image/*" id="pfPhoto" data-u="${esc(me)}" hidden></label><button id="phSkip" aria-label="Not now">×</button>`}
@@ -1897,6 +1915,9 @@ function attStatus(u,day){const a=att.find(x=>x.id===`${day}_${u}`),wd=OH(dObj(d
   if(lv&&!a&&wd)return{k:'lv',t:'On leave'};
   if(!wd)return a?{k:'in',t:'Worked on day off'}:{k:'off',t:'Day off'};
   if(!a){const past=day<todayS()||(day===todayS()&&new Date().getHours()>=+wd[0].split(':')[0]+1);return past?{k:'ab',t:'Absent'}:{k:'off',t:'Not in yet'}}
+  if(a.wfh){const n=dwOf(u,day)?.n||0,done=day<todayS()||(day===todayS()&&new Date().toTimeString().slice(0,5)>=wd[1]);
+    if(!done)return{k:'wfh',t:`Work from home · ${n} uploaded`};
+    return n>=WFH_MIN?{k:'wfh',t:'Work from home'}:n>=1?{k:'half',t:'Half day (WFH, 1 upload)'}:{k:'ab',t:'Absent (WFH, nothing uploaded)'}}
   const d=new Date(a.in),[oh,om]=wd[0].split(':').map(Number),late=d.getHours()*60+d.getMinutes()>oh*60+om+15;
   const fl=day<ATT_RULE?'':a.out&&a.outOk===false?' · checked out away':!a.out&&day<todayS()?' · no check-out':'';
   return late?{k:'late',t:'Late'+fl}:{k:'in',t:'On time'+fl}}
@@ -1906,7 +1927,7 @@ const AV_BG=[['#D1FB01','#090B03'],['#F4FFB8','#3D4A0A'],['#090B03','#D1FB01'],[
 function defAv(u){let h=0;for(const c of String(u))h=(h*31+c.charCodeAt(0))>>>0;const [bg,fg]=AV_BG[h%AV_BG.length];
   return `<svg class="dav" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="${bg}"/><circle cx="32" cy="25" r="11.5" fill="${fg}"/><path d="M9 64c1.5-14 11-21.5 23-21.5S53.5 50 55 64z" fill="${fg}"/><circle cx="28" cy="21" r="3.2" fill="#fff" opacity=".18"/></svg>`}
 const avH=(u,cls='')=>{const src=photoOf(u);return `<span class="avt ${cls}">${src?`<img src="${src}" alt="">`:defAv(u)}</span>`};
-const ST_COL={on:'g',in:'g',late:'a',ab:'r',out:'k',lv:'b',off:'n'};
+const ST_COL={on:'g',in:'g',late:'a',ab:'r',out:'k',lv:'b',off:'n',wfh:'b',half:'a'};
 function pingBarOld(u,r,day){if(!r)return '';if(!officeOn()&&!r.wslots)return '';const o=OH(dObj(day));if(!o)return '';const tm=x=>{const[h,m]=x.split(':').map(Number);return h*60+m},mn=x=>{const d=new Date(x);return d.getHours()*60+d.getMinutes()};
   const a=tm(o[0]),b=tm(o[1]),I=mn(r.in),L=mn(leftAt(u,r,day)||r.in),P=[r.in,r.last,...(r.pings||[]),...(r.wslots||[])].filter(Boolean).map(mn);
   const now=day===todayS()?new Date().getHours()*60+new Date().getMinutes():24*60;let h='',ok=0,n=0;
@@ -1918,7 +1939,7 @@ const viaT=v=>v==='wifi'?'office Wi-Fi':v==='gps'?'office location':'';
 function pingBar(u,r,day){if(!r)return '';if(day<ATT_RULE)return pingBarOld(u,r,day);const T=todayS(),vi=viaT(r.inVia||r.via);
   const out=r.out?(r.outOk===false?`<b class="red">checked out ${esc(hm(r.out))} away from the office</b>`:`out ${esc(hm(r.out))}${r.outVia?' · '+esc(viaT(r.outVia)):''}`):day===T?'still at work':`<b class="red">no check-out</b>${r.vlast?` · last seen at office ${esc(hm(r.vlast))}`:''}`;
   return `<p class="wfl">${svgI('check',2)}<span>In ${esc(hm(r.in))}${vi?' · '+esc(vi):''} → ${out}</span></p>`}
-function hoursOf(u,r,day){if(!r||!r.in)return 0;
+function hoursOf(u,r,day){if(!r||!r.in)return 0;if(r.wfh){const w=dwOf(u,day);return w?.first&&w?.last?Math.max(0,w.last-w.first):0}
   if(day&&day<ATT_RULE){if(r.wslots?.length)return wifiMs(r.wslots);const end=leftAt(u,r,day)||(day===todayS()?Date.now():(r.last||r.in));return Math.max(0,end-r.in)}
   /* new rule: time from check-in to check-out, both at the office */
   if(r.out&&r.outOk!==false)return Math.max(0,r.out-r.in);
@@ -1926,13 +1947,14 @@ function hoursOf(u,r,day){if(!r||!r.in)return 0;
   return Math.max(0,(r.vlast||r.in)-r.in)}
 const hfmt=ms=>{const m=Math.round((ms||0)/6e4);return `${Math.floor(m/60)}h ${pad(m%60)}m`};
 function attMonth(u,wds){let pr=0,lt=0,ab=0,lv=0,sum=0,ls=0,ln=0,tot=0,tn=0;for(const d of wds){const s=attStatus(u,d);if(s.k==='ab')ab++;else if(s.k==='lv')lv++;else if(s.k!=='off'){pr++;if(s.k==='late'||/late/i.test(s.t))lt++;const r=att.find(x=>x.id===`${d}_${u}`);if(r){const x=new Date(r.in);sum+=x.getHours()*60+x.getMinutes();const l=leftAt(u,r,d);if(l){const y=new Date(l);ls+=y.getHours()*60+y.getMinutes();ln++}const h=hoursOf(u,r,d);if(h>0){tot+=h;tn++}}}}
-  const tm=v=>t12(pad(Math.floor(v/60))+':'+pad(v%60));return{pr,lt,ab,lv,ot:pr?Math.round((pr-lt)/pr*100):0,avIn:pr?tm(Math.round(sum/pr)):'–',avOut:ln?tm(Math.round(ls/ln)):'–',tot,avH:tn?tot/tn:0}}
+  const W=dw.filter(x=>x.u===u&&(!wds.length||x.month===wds[0].slice(0,7))),wn=W.reduce((a,x)=>a+(+x.n||0),0),wa=W.reduce((a,x)=>a+(+x.nAfter||0),0),wf=wds.filter(d=>att.find(x=>x.id===`${d}_${u}`)?.wfh).length;
+  const tm=v=>t12(pad(Math.floor(v/60))+':'+pad(v%60));return{wn,wa,wf,pr,lt,ab,lv,ot:pr?Math.round((pr-lt)/pr*100):0,avIn:pr?tm(Math.round(sum/pr)):'–',avOut:ln?tm(Math.round(ls/ln)):'–',tot,avH:tn?tot/tn:0}}
 function miniRing(p){const r=17,k=2*Math.PI*r;return `<svg viewBox="0 0 42 42" class="mr" aria-hidden="true"><circle cx="21" cy="21" r="${r}" fill="none" stroke="rgba(9,11,3,.08)" stroke-width="5"/><circle cx="21" cy="21" r="${r}" fill="none" stroke="#9CC400" stroke-width="5" stroke-linecap="round" stroke-dasharray="${k}" stroke-dashoffset="${k*(1-p/100)}" transform="rotate(-90 21 21)"/></svg><b>${p}%</b>`}
 function weekStrip(u){const T=todayS(),d=dObj(T),mon=new Date(d);mon.setDate(d.getDate()-((d.getDay()+6)%7));let h='';
   for(let i=0;i<7;i++){const x=new Date(mon);x.setDate(mon.getDate()+i);const ds=dStr(x),fut=ds>T,s=fut?{k:'off'}:attStatus(u,ds);
     h+=`<div class="wd ${ds===T?'td':''} ${fut?'fut':''}"><small>${DAYN[x.getDay()].slice(0,3)}</small><b>${x.getDate()}</b><i class="dot ${fut?'':ST_COL[s.k]||'n'}" title="${esc(fut?'':s.t||'')}"></i></div>`}
   return `<div class="wstrip">${h}</div>`}
-function attView(){if(officeOn()&&(!offState.at||Date.now()-offState.at>45e3))officeCheck();const T=todayS(),a=admin(),mine=todayAtt(me),st=attStatus(me,T),ofc=OH(new Date());
+function attView(){subDW(month);if(officeOn()&&(!offState.at||Date.now()-offState.at>45e3))officeCheck();const T=todayS(),a=admin(),mine=todayAtt(me),st=attStatus(me,T),ofc=OH(new Date());
   const days=[];{const d=dObj(thisMonth+'-01');while(dStr(d)<=T){days.push(dStr(d));d.setDate(d.getDate()+1)}}const wds=days.filter(d=>OH(d));
   const left=leftAt(me,mine,T),hTxt=mine?hfmt(hoursOf(me,mine,T)):'–';
   const ms=a?memberList():memberList().filter(m=>m.id===me),M=attMonth(me,wds);
@@ -1941,8 +1963,10 @@ function attView(){if(officeOn()&&(!offState.at||Date.now()-offState.at>45e3))of
   <div class="ahero">
    <div class="ahtop">${avH(me,'m')}<div style="min-width:0"><b>${esc(meDoc.name)}</b><small>${esc(DAYN[new Date().getDay()])}, ${new Date().getDate()} ${esc(MS[new Date().getMonth()])} · ${ofc?esc(t12(ofc[0])+' – '+t12(ofc[1])):'Office closed'}</small></div><span class="spill ${ST_COL[st.k]||'n'}">${esc(st.t)}</span></div>
    <div class="ahmid"><div><small>Came in</small><strong>${mine?esc(hm(mine.in)):'--:--'}</strong></div>
-    ${!mine?'<button class="go" id="checkin">Check in</button>':mine.out?`<div class="ahout"><small>${mine.outOk===false?'Checked out (away from office)':'Checked out'}</small><strong>${esc(hm(mine.out))}</strong></div>`:'<button class="go" id="checkout">Check out</button>'}</div>
+    ${!mine?'<div class="cibtns"><button class="go" id="checkin">Check in</button><button class="ghost" id="wfhBtn">Work from home</button></div>':mine.wfh?`<div class="ahout"><small>Working from home</small><strong>${dwOf(me,T)?.n||0}/${WFH_MIN}</strong></div>`:mine.out?`<div class="ahout"><small>${mine.outOk===false?'Checked out (away from office)':'Checked out'}</small><strong>${esc(hm(mine.out))}</strong></div>`:'<button class="go" id="checkout">Check out</button>'}</div>
    ${coWarn&&mine&&!mine.out?`<div class="cowarn"><b>You are not at the office right now.</b><span>Connect to the office Wi-Fi or turn on location and press Check out again. If you check out from outside, only the time until you were last seen at the office counts.</span><div><button class="go" id="checkout">Check again</button><button class="ghost" id="checkoutAway">Check out anyway</button></div></div>`:''}
+   ${!mine&&wfhOpen?`<form class="wfhf" id="wfhF"><b>Working from home today?</b><span>No location is needed: Wi-Fi or mobile data both work. Upload each finished work with its picture. You need at least ${WFH_MIN} uploads today, or the day counts as absent (1 upload = half day). The admin gets a notification.</span><label>Reason (optional)<input name="why" maxlength="120" autocomplete="off" placeholder="e.g. Not feeling well, client work"></label><div class="afb"><button class="go" type="submit">Start work from home</button><button type="button" class="ghost" id="wfhCancel">Cancel</button></div></form>`:''}
+   ${mine?.wfh?`<div class="wfhs ${(dwOf(me,T)?.n||0)>=WFH_MIN?'ok':''}"><b>${(dwOf(me,T)?.n||0)>=WFH_MIN?'Today counts as a full day.':`Upload ${WFH_MIN-(dwOf(me,T)?.n||0)} more finished work${WFH_MIN-(dwOf(me,T)?.n||0)>1?'s':''} with pictures today.`}</b><span>Work from home${mine.wfhWhy?` · ${esc(mine.wfhWhy)}`:''} · started ${esc(hm(mine.in))}. Your time counts from your first upload to your last.</span></div>`:''}
    ${mine?.out?'<button class="lnk ciagain" id="checkin">Back at work? Check in again</button>':''}
    ${officeOn()&&!mine?.out?`<div class="offv ${offState.ok===null?'':offState.ok?'ok':'no'}"><span>${offState.ok===null?'Checking that you are at the office…':offState.ok?`${svgI('check',3)} At the office · ${offState.via==='wifi'?'office Wi-Fi':'office location'}`:`Not at the office${offState.dist!=null?` · ${offState.dist>=1000?(offState.dist/1000).toFixed(1)+' km':offState.dist+' m'} away`:''}. Only time at the office counts.`}</span><button id="offRecheck" aria-label="Check again">Check again</button></div>`:''}
    <div class="ahstats"><div><b>${mine?esc(hm(mine.in)):'–'}</b><small>In</small></div><div><b>${esc(hTxt)}</b><small>Total today</small></div><div><b>${left?esc(hm(left)):'–'}</b><small>Left</small></div></div>${mine?pingBar(me,mine,T):''}${appCard(mine)}
@@ -1954,16 +1978,17 @@ function attView(){if(officeOn()&&(!offState.at||Date.now()-offState.at>45e3))of
    <details class="howto"><summary>How attendance works</summary><p>The first time you open the app at the office (on the office Wi-Fi, or with location on inside the office area), you are checked in and marked present for the day. After that you can close the app. Press <b>Check out</b> at the office before you leave; everyone gets a reminder at closing time. Your time is counted from check-in to check-out. If you forget to check out, the day is marked "no check-out". Your first check-in of the day stays fixed, even if you close and open the app again. Coming more than 15 minutes after opening time counts as late. Office: ${esc(hoursTxt())}. Holidays set by the admin are days off.${admin()?`<br><button class="lnk" id="bzCopy" style="margin-top:8px">Copy the Android app link</button>`:''}</p></details></div>
   ${a?`  <div class="card" style="margin-top:16px"><div class="chd"><h2>Who is here</h2><span class="mut" style="font-size:13px">${ms.filter(m=>todayAtt(m.id)).length}/${ms.length} came in</span></div>
    <ul class="attl">${ms.map(m=>{const r=todayAtt(m.id),s=attStatus(m.id,T),l=leftAt(m.id,r,T);return `<li class="c-${ST_COL[s.k]||'n'}"><button class="ahd" data-prof="${esc(m.id)}">${avH(m.id,'s')}<span><b>${esc(m.name)}</b><small>${esc(m.title||m.role||'Team member')}${r?.wslots?` · ${(r.src||['wifi']).includes('phone')?'phone app':'office Wi-Fi'}`:r?.via?` · ${r.via==='wifi'?'office Wi-Fi':'office location'}`:''}${(()=>{const i=phInfo(r);return i?.stale?' · <b class="red">phone app stopped</b>':i?.on?' · counting':''})()}</small></span></button><span class="spill ${ST_COL[s.k]||'n'}">${esc(s.t)}</span>
-    <div class="acells"><div><small>Came in</small><b>${r?esc(hm(r.in)):'–'}</b></div><div><small>Left</small><b>${l?esc(hm(l)):'–'}</b></div><div class="tot"><small>Total</small><b>${r?esc(hfmt(hoursOf(m.id,r,T))):'–'}</b></div></div>${r?`<div class="acp">${pingBar(m.id,r,T)}</div>`:''}
+    <div class="acells"><div><small>Came in</small><b>${r?esc(hm(r.in)):'–'}</b></div><div><small>Left</small><b>${l?esc(hm(l)):'–'}</b></div><div class="tot"><small>Total</small><b>${r?esc(hfmt(hoursOf(m.id,r,T))):'–'}</b></div></div>${r&&!r.wfh?`<div class="acp">${pingBar(m.id,r,T)}</div>`:''}${(()=>{const w=dwOf(m.id,T);return `<p class="awk">${svgI('img',2)}<span>Work today: <b>${w?.n||0}</b> piece${(w?.n||0)===1?'':'s'}${w?.nAfter?` · <b>${w.nAfter}</b> after office hours`:''}${w?.last?` · last at ${esc(hm(w.last))}`:''}</span></p>`})()}
     ${attFix===m.id?`<form class="afix" id="afixF" data-u="${esc(m.id)}"><label>Came in<input type="time" name="in" value="${r?.in?hm24(r.in):''}" required></label><label>Left<input type="time" name="out" value="${r?.out?hm24(r.out):''}"></label><div class="afb"><button class="go" type="submit">Save</button><button type="button" data-afix="">Cancel</button></div><p class="mut">Use this when someone forgot to check in or out. Leave "Left" empty if they are still here.</p></form>`:`<button class="lnk afixb" data-afix="${esc(m.id)}">${r?'Fix time':'Mark present'}</button>`}</li>`}).join('')}</ul></div>
   <div class="card" style="margin-top:16px"><div class="chd"><h2>Month so far</h2><span class="mut" style="font-size:13px">${wds.length} working days</span></div>
    <div class="amgrid">${ms.map(m=>{const X=attMonth(m.id,wds);return `<div class="amc"><div class="amh">${avH(m.id,'s')}<button class="ahd" data-prof="${esc(m.id)}"><b>${esc(m.name)}</b><small>On time</small></button><span class="mrw">${miniRing(X.ot)}</span></div>
     <div class="mstats sm"><div><b>${X.pr}</b><small>Present</small></div><div><b class="${X.lt?'amber':''}">${X.lt}</b><small>Late</small></div><div><b class="${X.ab?'red':''}">${X.ab}</b><small>Absent</small></div><div><b>${X.lv}</b><small>Leave</small></div></div>
-    <p class="amf"><span>Total <b>${esc(hfmt(X.tot))}</b></span><span>Avg ${esc(X.avH?hfmt(X.avH):'–')}/day</span><span>${esc(X.avIn)} – ${esc(X.avOut)}</span></p></div>`}).join('')}</div>
+    <p class="amf"><span>Total <b>${esc(hfmt(X.tot))}</b></span><span>Avg ${esc(X.avH?hfmt(X.avH):'–')}/day</span><span>${esc(X.avIn)} – ${esc(X.avOut)}</span></p>
+    <p class="amf amw"><span>Work done <b>${X.wn}</b> pieces</span>${X.wa?`<span><b>${X.wa}</b> after hours</span>`:''}${X.wf?`<span><b>${X.wf}</b> day${X.wf>1?'s':''} from home</span>`:''}</p></div>`}).join('')}</div>
    <p class="mut" style="font-size:13px;margin-bottom:0">Attendance started on 7 Dec 2026, so days before that show as absent.</p></div>
   <div class="card" style="margin-top:16px"><div class="chd"><h2>Daily hours</h2><button id="attCsv" style="font-size:14px">Download CSV</button></div>
    <label class="dlp">Person<select id="attWho">${ms.map(m=>opt(m.id,m.name,attWho||ms[0]?.id)).join('')}</select></label>
-   ${(()=>{const u=attWho&&members[attWho]?attWho:ms[0]?.id;const rows=[...wds].reverse().map(d=>{const r=att.find(x=>x.id===`${d}_${u}`),s=attStatus(u,d),l=leftAt(u,r,d);return `<li class="c-${ST_COL[s.k]||'n'}"><span class="dld"><b>${dObj(d).getDate()}</b><small>${esc(DAYN[dObj(d).getDay()].slice(0,3))}</small></span><span class="dlt"><b>${r?`${esc(hm(r.in))} – ${l?esc(hm(l)):'–'}`:esc(s.t)}</b><small>${r?esc(s.t):''}</small></span><b class="dlh">${r?esc(hfmt(hoursOf(u,r,d))):'–'}</b></li>`}).join('');return `<ul class="dlog">${rows}</ul>`})()}</div>`:''}
+   ${(()=>{const u=attWho&&members[attWho]?attWho:ms[0]?.id;const rows=[...wds].reverse().map(d=>{const r=att.find(x=>x.id===`${d}_${u}`),s=attStatus(u,d),l=leftAt(u,r,d);return `<li class="c-${ST_COL[s.k]||'n'}"><span class="dld"><b>${dObj(d).getDate()}</b><small>${esc(DAYN[dObj(d).getDay()].slice(0,3))}</small></span><span class="dlt"><b>${r?`${esc(hm(r.in))} – ${l?esc(hm(l)):'–'}`:esc(s.t)}</b><small>${r?esc(s.t):''}</small></span><b class="dlh">${r?esc(hfmt(hoursOf(u,r,d))):'–'}${(()=>{const w=dwOf(u,d);return w?.n?`<small>${w.n} piece${w.n>1?'s':''}${w.nAfter?` · ${w.nAfter} after hours`:''}</small>`:''})()}</b></li>`}).join('');return `<ul class="dlog">${rows}</ul>`})()}</div>`:''}
   <div class="grid2" style="margin-top:16px">
    <form class="card" id="lvF"><h2>Mark leave</h2><p class="mut" style="margin-top:-6px">A leave day is not counted as absent.</p>
     <div class="formg">${a?`<label>Person<select name="u">${memberList().map(m=>opt(m.id,m.name,me)).join('')}</select></label>`:''}
@@ -2615,7 +2640,7 @@ function parcelsView(){subPc();const T=todayS();
 async function pcUpload(files){if(!pcC||!pcD)return;pcBusy=true;render();let ok=0;const t=tasks.find(x=>x.cat==='del'&&x.client===pcC&&x.due===pcD);
   const FL=[...files].slice(0,6),BG=await Promise.all(FL.map(f=>bigImg(f,1600,.75,'parcels',`${clientName(pcC)} parcel list ${pcD}`,ymOf(pcD)).catch(()=>null)));
   for(const [fi,f] of FL.entries()){try{const img=BG[fi]||await shot(f,1600,.75),thumb=await shot(f,260,.7),ref=doc(collection(db,'dspPhotos'));await setDoc(doc(db,'dspFull',ref.id),{img,by:me,at:Date.now()});await setDoc(ref,{client:pcC,date:pcD,month:ymOf(pcD),by:me,at:Date.now(),thumb,taskId:t?.id||''});ok++}catch(e){}}
-  if(ok){await setDoc(doc(db,'dispatch',`${pcD}_${pcC}`),{client:pcC,date:pcD,month:ymOf(pcD),by:me,at:Date.now(),photos:increment(ok)},{merge:true}).catch(()=>{});
+  if(ok){if(pcD===todayS())dayWork(ok);await setDoc(doc(db,'dispatch',`${pcD}_${pcC}`),{client:pcC,date:pcD,month:ymOf(pcD),by:me,at:Date.now(),photos:increment(ok)},{merge:true}).catch(()=>{});
     if(t&&t.status!=='done'&&(admin()||t.who===me))await write(t.id,{status:'done',doneN:units(t).tg,doneAt:Date.now(),by:me});
     memberList().filter(m=>m.admin&&m.id!==me).forEach(m=>notify(m.id,`${meDoc.name}: ${clientName(pcC)} dispatch list photo for ${fmtD(pcD)}`,t?.id||'','dispatch'));toast('List photo saved')}else toast('Could not save the photo.');
   pcBusy=false;render()}
@@ -2652,12 +2677,12 @@ function rolesCard(){const r=R(),ms=memberList().filter(m=>!m.admin),pc=parcelCl
   return `<div class="card" style="margin-top:18px"><div class="chd"><h2>Who does what</h2><span class="mut" style="font-size:13px">New tasks go to this person by default. You can still change any task.</span></div>
    <div class="rolel">${ms.map(m=>`<div class="rolr"><button class="ahd" data-prof="${esc(m.id)}">${avH(m.id,'s')}<span><b>${esc(m.name)}</b><small>${esc(m.title||m.role||'')}</small></span></button><div class="rolc">${CATS.filter(c=>c.k!=='oth').map(c=>`<button class="rch c-${c.k} ${(r.map?.[m.id]||[]).includes(c.k)?'on':''}" data-role="${esc(m.id)}|${c.k}" aria-pressed="${(r.map?.[m.id]||[]).includes(c.k)}">${esc(c.n)}</button>`).join('')}</div></div>`).join('')}</div>
    <h3 style="margin:16px 0 8px">Parcels by company</h3><div class="rolp">${pc.map(c=>`<label>${logo(c.id,'')}<span>${esc(c.name)}</span><select data-rolep="${esc(c.id)}"><option value="">Anyone with parcels</option>${ms.map(m=>opt(m.id,m.name,r.parcels?.[c.id]||'')).join('')}</select></label>`).join('')}</div></div>`}
-function teamTodayCard(){const T=todayS();if(repSig&&repSig!==T)return '';const ms=memberList().filter(m=>!m.admin);
+function teamTodayCard(){subDW(thisMonth);const T=todayS();if(repSig&&repSig!==T)return '';const ms=memberList().filter(m=>!m.admin);
   const rows=ms.map(m=>{const dn=tasks.filter(t=>t.doneAt&&dStr(new Date(t.doneAt))===T&&(t.by===m.id||(!t.by&&t.who===m.id))),up=repItems(m.id),r=todayAtt(m.id),lg=repLogs.filter(l=>l.by===m.id);return{m,dn,up,r,lg}});
   return `<div class="shc wide ttc"><div class="chd" style="margin:0 0 10px">${shh('Team work today',rows.reduce((a,x)=>a+x.lg.reduce((b,l)=>b+(+l.n||0),0),0),'check','lm')}<button data-go="reports">Full report</button></div>
    <div class="ttl">${rows.map(({m,dn,up,r,lg})=>`<div class="ttr"><button class="ahd" data-prof="${esc(m.id)}">${avH(m.id,'s')}<span><b>${esc(m.name.split(' ')[0])}</b><small>${r?`${esc(hm(r.in))} – ${esc(hm(leftAt(m.id,r,T)))}`:'Not in'}</small></span></button>
     <div class="ttw">${lg.map(l=>`<span class="ttg">${logo(l.client)}<span>${esc(catName(l.cat))} × ${l.n}${l.note?' · '+esc(l.note):''}</span></span>`).join('')}${dn.length?dn.slice(0,3).map(t=>`<button class="ttk" data-open="${esc(t.id)}">${logo(t.client)}<span>${esc(t.title)}</span></button>`).join('')+(dn.length>3?`<small class="mut">+${dn.length-3} more</small>`:''):(lg.length?'':'<small class="mut">Nothing logged yet</small>')}</div>
-    <div class="ttn"><b>${lg.reduce((a,l)=>a+(+l.n||0),0)}</b><small>logged</small><b>${up.length}</b><small>uploads</small></div></div>`).join('')}</div></div>`}
+    <div class="ttn"><b>${lg.reduce((a,l)=>a+(+l.n||0),0)}</b><small>logged</small><b>${up.length}</b><small>uploads</small>${dwOf(m.id,T)?.nAfter?`<b>${dwOf(m.id,T).nAfter}</b><small>after hours</small>`:''}</div></div>`).join('')}</div></div>`}
 /* ---------- Log my work: each person picks company + work type, how many, a note and screenshots ---------- */
 let lgNote='',lgC='',lgK='',lgN=1,lgFiles=[],lgBusy=false,lgDay='',myLogs=[],lgUn=null,lgSig='',repLogs=[],monLogs=[],monUn=null,monSig='';
 function subLogs(){const D=lgDay||todayS(),M=ymOf(D);if(lgSig!==me+M){lgSig=me+M;if(lgUn)lgUn();lgUn=onSnapshot(query(collection(db,'worklog'),where('by','==',me)),s=>{myLogs=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.at-a.at);if(tab==='log'||tab==='mine'||tab==='profile')rr()},()=>{})}}
@@ -2687,7 +2712,7 @@ async function saveLog(f){if(!lgC)throw{msg:'Pick the company.'};if(!lgK)throw{m
   const LF=lgFiles.slice(0,8),BG=await Promise.all(LF.map(x=>bigImg(x.f,1400,.72,'log',`${clientName(lgC)} ${catName(lgK)} ${D} ${me}`,ymOf(D)).catch(()=>null)));
   for(const [xi,x] of LF.entries()){try{const img=BG[xi]||await shot(x.f,1400,.72),thumb=await shot(x.f,260,.7),u=doc(collection(db,'uploads'));await setDoc(doc(db,'logFull',u.id),{img,by:me,at:Date.now()});
     await setDoc(u,{kind:'log',logId:ref.id,title:`${catName(lgK)} × ${n}${note?' · '+note:''}`,client:lgC,cat:lgK,by:me,at:Date.now(),date:D,month:ymOf(D),thumb});ups.push(u.id);thumbs.push(thumb)}catch(e){}}
-  await setDoc(ref,{by:me,date:D,month:ymOf(D),client:lgC,cat:lgK,n,note,at:Date.now(),ups,thumbs});
+  await setDoc(ref,{by:me,date:D,month:ymOf(D),client:lgC,cat:lgK,n,note,at:Date.now(),ups,thumbs});if(D===todayS())dayWork(Math.max(ups.length,1));
   // move the matching monthly task forward too
   const t=tasks.filter(x=>x.client===lgC&&x.cat===lgK&&x.month===ymOf(D)&&x.status!=='done'&&(x.who===me||admin())).sort((a,b)=>(a.who===me?0:1)-(b.who===me?0:1))[0];
   const step=admin()||t?.cat==='del'?n:Math.min(n,ups.length);if(t&&step>0){const u=units(t),nn=Math.min(u.tg,u.n+step),fin=nn>=u.tg;await write(t.id,{doneN:nn,...(fin?{status:'done',doneAt:Date.now(),by:me}:{status:'doing'}),...(ups.length?{pf:increment(ups.length)}:{})}).catch(()=>{})}
@@ -2976,7 +3001,7 @@ async function shot(file,max,q){const url=URL.createObjectURL(file);try{const im
 async function addProofs(files,tid){const t=tasks.find(x=>x.id===(tid||openTask));if(!t||!files.length)return;proofBusy=true;drawSheet();if(tid&&tid!==openTask)toast('Uploading your picture…');let ok=0;
   const FL=[...files].slice(0,6),BG=await Promise.all(FL.map(f=>bigImg(f,1400,.72,'proof',`${clientName(t.client)} ${t.title} ${me}`,t.month||thisMonth).catch(()=>null)));
   for(const [fi,f] of FL.entries()){try{const img=BG[fi]||await shot(f,1400,.72),thumb=await shot(f,260,.7);const pr=await addDoc(collection(db,'tasks',t.id,'proofs'),{by:me,at:Date.now(),img,thumb});await setDoc(doc(db,'uploads',pr.id),{kind:'proof',taskId:t.id,title:t.title,client:t.client,cat:t.cat,by:me,at:Date.now(),date:todayS(),month:todayS().slice(0,7),thumb}).catch(()=>{});ok++}catch(e){}}
-  if(ok){const can=admin()||t.who===me,patch={pf:increment(ok),lastAct:Date.now()};let got=0,fin=false;
+  if(ok){dayWork(ok);const can=admin()||t.who===me,patch={pf:increment(ok),lastAct:Date.now()};let got=0,fin=false;
     if(can&&t.cat!=='del'){const u=units(t),nn=Math.min(u.tg,u.n+ok);got=nn-u.n;fin=nn>=u.tg&&t.status!=='done';patch.doneN=nn;if(fin){patch.status='done';patch.doneAt=Date.now();patch.by=me}else if(t.status==='todo'&&got)patch.status='doing'}
     await updateDoc(doc(db,'tasks',t.id),patch).catch(()=>{});t.pf=(t.pf||0)+ok;if(got)logAct(t,got,fin?'done':'piece');if(fin)chime('done');
     if(!admin())memberList().filter(m=>m.admin).forEach(m=>notify(m.id,`${meDoc.name} ${got?`finished ${got} with proof`:`added ${ok} proof screenshot${ok>1?'s':''}`}: ${t.title} (${clientName(t.client)})`,t.id,fin?'done':'proof'));
@@ -3023,7 +3048,7 @@ async function saveDspPhotos(files){const t=tasks.find(x=>x.id===openTask);if(!t
   const FL=[...files].slice(0,6),BG=await Promise.all(FL.map(f=>bigImg(f,1600,.75,'parcels',`${clientName(t.client)} parcel list ${day}`,day.slice(0,7)).catch(()=>null)));
   for(const [fi,f] of FL.entries()){try{const img=BG[fi]||await shot(f,1600,.75),thumb=await shot(f,260,.7),ref=doc(collection(db,'dspPhotos'));
     await setDoc(doc(db,'dspFull',ref.id),{img,by:me,at:Date.now()});await setDoc(ref,{client:t.client,date:day,month:day.slice(0,7),by:me,at:Date.now(),thumb,taskId:t.id});ok++}catch(e){}}
-  if(ok){const n=Math.max(0,Math.round(+dspN||0)),d={client:t.client,date:day,month:day.slice(0,7),by:me,at:Date.now(),taskId:t.id,photos:increment(ok)};if(n)d.count=n;
+  if(ok){if(day===todayS())dayWork(ok);const n=Math.max(0,Math.round(+dspN||0)),d={client:t.client,date:day,month:day.slice(0,7),by:me,at:Date.now(),taskId:t.id,photos:increment(ok)};if(n)d.count=n;
     await setDoc(doc(db,'dispatch',`${day}_${t.client}`),d,{merge:true}).catch(()=>{});
     if(t.status!=='done'&&day===(t.due||day)&&await write(t.id,{status:'done',doneN:units(t).tg,doneAt:Date.now(),by:me})){chime('done');logAct(t,1,'done')}
     memberList().filter(m=>m.admin&&m.id!==me).forEach(m=>notify(m.id,`${meDoc.name}: ${clientName(t.client)} dispatch list photo for ${fmtD(day)}${n?` · ${n} parcels`:''}`,t.id,'dispatch'));
@@ -3167,6 +3192,8 @@ document.addEventListener('click',async e=>{
   const dm=e.target.closest('[data-dm]');if(dm){if(dm.dataset.dm===me){tab='att';render()}else openRoom(dmId(me,dm.dataset.dm));return}
   const rm=e.target.closest('[data-room]');if(rm){openRoom(rm.dataset.room);return}
   if(e.target.id==='backRooms'){chatOpen=false;chat();return}
+  if(e.target.closest('#wfhBtn')){wfhOpen=true;render();return}
+  if(e.target.closest('#wfhCancel')){wfhOpen=false;render();return}
   if(e.target.closest('#checkin')){toast(officeOn()?'Checking that you are at the office…':'Checking in…');const ok=await beat(true);if(!ok){toast('You are not at the office. Connect to the office Wi-Fi or turn on location.');render();return}coWarn=false;toast('Checked in. Your time is counting.');bzStart();setTimeout(render,600);return}
   if(e.target.closest('#checkout')||e.target.closest('#checkoutAway')){const mine=todayAtt(me);if(!mine||mine.out)return;const away=!!e.target.closest('#checkoutAway');let st={ok:true,via:''};
     if(officeOn()&&!away){toast('Checking that you are at the office…');st=await officeCheck(true);if(!st.ok){coWarn=true;render();return}}
@@ -3202,7 +3229,7 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('submit',async e=>{
   if(e.target.id==='chatF'){e.preventDefault();const ta=e.target.t,txt=ta.value.trim();if(!txt)return;ta.value='';try{await sendMsg(txt)}catch(err){toast('Message not sent. Check your internet.');ta.value=txt}return}
-  const f=e.target;if(!['tf','uf','cf','rf','cmf','invF','lvF','sdF','pfF','evF','lgF','expF','spF','pkgF','mcNew','mcF','ohF','holF','afixF','annF'].includes(f.id))return;e.preventDefault();const btn=f.querySelector('[type=submit]');btn.disabled=true;
+  const f=e.target;if(!['tf','uf','cf','rf','cmf','invF','lvF','sdF','pfF','evF','lgF','expF','spF','pkgF','mcNew','mcF','ohF','holF','afixF','annF','wfhF'].includes(f.id))return;e.preventDefault();const btn=f.querySelector('[type=submit]');btn.disabled=true;
   try{
     if(f.id==='tf'){const due=workDay(f.due.value||lastWorkDay(month));const close=closeOf(due);let time=f.dueTime.value||close;if(time>close)time=close;if(time<'09:00')time='09:00';
       const data={client:f.client.value,cat:f.cat.value,who:f.who.value,title:f.title.value.trim(),note:f.note.value.trim(),target:Math.max(1,+f.target.value||1),due,dueTime:time,priority:f.priority.value,month:due.slice(0,7),r1:false,rLate:false};
@@ -3222,6 +3249,10 @@ document.addEventListener('submit',async e=>{
       memberList().filter(m=>m.id!==me).forEach(m=>notify(m.id,`New event: ${name} · ${evRange({start,end})}${f.place.value.trim()?' · '+f.place.value.trim():''}`,'','event'))}
     if(f.id==='pfF'){await updateDoc(doc(db,'members',me),{title:f.title.value.trim()});toast('Profile saved')}
     if(f.id==='sdF'){const name=f.name.value.trim(),date=f.date.value;if(!name||!date)throw{msg:'Add the name and date.'};await addDoc(collection(db,'sdays'),{name,date,yearly:f.yearly.checked,by:me,at:Date.now()});toast('Added: '+name)}
+    if(f.id==='wfhF'){if(todayAtt(me))throw{msg:'You are already marked for today.'};const T=todayS(),t=srvNow(),why=f.why.value.trim();
+      await setDoc(doc(db,'attendance',`${T}_${me}`),{u:me,date:T,month:T.slice(0,7),in:t,last:t,wfh:true,wfhWhy:why,via:'wfh',inVia:'wfh',workday:!!OH(new Date(t))});
+      for(const m of memberList().filter(x=>x.admin&&x.id!==me))notify(m.id,`${meDoc.name} is working from home today${why?' · '+why:''}. Work uploaded today will show on Attendance.`,'','wfh');
+      wfhOpen=false;toast(`Work from home started. Upload at least ${WFH_MIN} finished works today.`)}
     if(f.id==='annF'){if(!admin())throw{msg:'Only the admin can change the announcement.'};await setDoc(doc(db,'config','announce'),{on:f.on.checked,ur:f.ur.value.trim(),en:f.en.value.trim(),by:me,at:Date.now()});toast('Announcement saved')}
     if(f.id==='ohF'){if(!admin())throw{msg:'Only the admin can change office hours.'};const hrs={};for(const d of [0,1,2,3,4,5,6]){if(f['on'+d].checked){const o=f['o'+d].value,c=f['c'+d].value;if(!o||!c||o>=c)throw{msg:`Check the times for ${DAYN[d]}.`};hrs[d]=[o,c]}else hrs[d]=[]}
       await setDoc(doc(db,'config','office'),{hrs},{merge:true});toast('Office hours saved')}
