@@ -1697,7 +1697,7 @@ const show=v=>{['loginView','appView'].forEach(k=>$('#'+k).hidden=k!==v);ldDone=
 function whenTxt(t){const at=dueAt(t);if(at===null)return '';if(t.status==='done')return `<span>· due ${esc(fmtD(t.due))}</span>`;const left=at-Date.now();
   if(left<0)return `<span class="when late">· late by ${esc(dur(left))}</span>`;
   const day=t.due===todayS()?'today':fmtD(t.due);return `<span class="when ${left<3*3600e3?'soon':''}">· due ${esc(day)} ${esc(t12(t.dueTime||closeOf(t.due)))}${left<24*3600e3?` (in ${esc(dur(left))})`:''}</span>`}
-function sysNotify(title,body,tag){try{if(Notification.permission!=='granted')return;if(swReg)swReg.showNotification(title,{body,icon:'icon-192.png',badge:'icon-192.png',tag,vibrate:[120,90,240]});else new Notification(title,{body,icon:'icon-192.png'})}catch(e){}}
+function sysNotify(title,body,tag){try{if(Notification.permission!=='granted')return;if(swReg)swReg.showNotification(title,{body,icon:'icon-192.png',badge:'icon-192.png',tag,renotify:true,requireInteraction:true,vibrate:[700,150,700,150,700,150,1200]});else new Notification(title,{body,icon:'icon-192.png'})}catch(e){}}
 /* Buzzstride bell: our own notification sound, made in the browser (no file needed) */
 let actx=null;const soundOn=()=>ls('bz_sound')!=='0';
 addEventListener('pointerdown',()=>{try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}},{capture:true});
@@ -1726,7 +1726,18 @@ function nParse(n){const k=NK[n.kind]?n.kind:'info',t=String(n.text||'');let who
 const nAv=p=>p.who?avH(p.who):`<span class="avt nsys"><img src="logo-round.png" alt=""></span>`;
 const nInner=(p,at,tap)=>`<div class="nav">${nAv(p)}<i class="nk k-${p.k}">${nIco(p.k)}</i></div><div class="ntx"><b>${esc(p.head)}${p.verb?` <em>${esc(p.verb)}</em>`:''}</b><p>${esc(p.body)}</p><small>${esc(ago(at||Date.now()))}${tap?' · Tap to open':''}</small></div>`;
 const nQ=[];let nBusy=false,nSnd=0;
-function nPop(n){nQ.push(n);if(nQ.length>5)nQ.splice(0,nQ.length-5);const now=Date.now();if(now-nSnd>1800){nSnd=now;chime();try{navigator.vibrate&&navigator.vibrate([70,60,140])}catch(e){}}if(!nBusy){nBusy=true;setTimeout(nNext,60)}}
+// Hooter: a short siren (rising and falling tone) and a long buzz when a new notification arrives while the app is open
+let hootCtx=null,hootAt=0;
+function hootUnlock(){try{if(!hootCtx){const C=window.AudioContext||window.webkitAudioContext;if(C)hootCtx=new C()}if(hootCtx&&hootCtx.state==='suspended')hootCtx.resume()}catch(e){}}
+addEventListener('pointerdown',hootUnlock,{passive:true});addEventListener('keydown',hootUnlock);
+function hooter(){const now=Date.now();if(now-hootAt<4000)return;hootAt=now;
+  try{navigator.vibrate&&navigator.vibrate([700,150,700,150,700])}catch(e){}
+  try{hootUnlock();const c=hootCtx;if(!c||c.state!=='running')return;const t=c.currentTime,g=c.createGain(),o1=c.createOscillator(),o2=c.createOscillator(),f=c.createBiquadFilter();
+    o1.type='sawtooth';o2.type='square';f.type='lowpass';f.frequency.value=2600;
+    for(const o of [o1,o2]){o.frequency.setValueAtTime(620,t);for(let k=0;k<3;k++){o.frequency.linearRampToValueAtTime(1350,t+k*0.8+0.4);o.frequency.linearRampToValueAtTime(620,t+k*0.8+0.8)}}
+    o2.detune.value=8;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.05);g.gain.setValueAtTime(.22,t+2.25);g.gain.linearRampToValueAtTime(0,t+2.4);
+    o1.connect(f);o2.connect(f);f.connect(g);g.connect(c.destination);o1.start(t);o2.start(t);o1.stop(t+2.45);o2.stop(t+2.45)}catch(e){}}
+function nPop(n){nQ.push(n);if(nQ.length>5)nQ.splice(0,nQ.length-5);const now=Date.now();if(now-nSnd>1800){nSnd=now;}if(!nBusy){nBusy=true;setTimeout(nNext,60)}}
 function nNext(){const n=nQ.shift();if(!n){nBusy=false;return}nBusy=true;const p=nParse(n),c=document.createElement('div');
   c.className='ncard';c.setAttribute('role','status');c.innerHTML=nInner(p,n.at,true)+`<button class="nx" type="button" aria-label="Dismiss">×</button><span class="nbar"></span>`;if(nQ.length)c.querySelector('.ntx small').insertAdjacentHTML('beforeend',`<span class="nmore">+${nQ.length} more</span>`);
   $('#nstack').appendChild(c);const life=nQ.length?2800:4800;c.style.setProperty('--life',life+'ms');
@@ -1790,7 +1801,7 @@ function start(user,retry=0){
   unsubs.push(onSnapshot(doc(db,'config','plan'),s=>{plan=s.data()||{}},()=>{}));
   unsubs.push(onSnapshot(doc(db,'config','announce'),s=>{ann=s.exists()?s.data():ANN_DEF;annBar();if(tab==='team')rr()},()=>{annBar()}));
   unsubs.push(onSnapshot(query(collection(db,'notifs'),where('to','==',me)),s=>{notifs=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.at-a.at);
-    for(const n of [...notifs].reverse())if(!n.read&&n.at>seenAt){nPop(n);if(document.hidden)sysNotify('Buzzstride',n.text,'n-'+n.id)}seenAt=Math.max(seenAt,...notifs.map(n=>n.at),0);bell()},()=>{}));
+    for(const n of [...notifs].reverse())if(!n.read&&n.at>seenAt){nPop(n);hooter();if(document.hidden)sysNotify('Buzzstride',n.text,'n-'+n.id)}seenAt=Math.max(seenAt,...notifs.map(n=>n.at),0);bell()},()=>{}));
   subActs();
   unsubs.push(onSnapshot(collection(db,'events'),s=>{events=s.docs.map(d=>({id:d.id,...d.data()}));const sd=$('#sdays');if(sd)sd.dataset.sig='';const st=$('#sdaysS');if(st)st.dataset.sig='';if(meDoc)sdRender();if(tab==='days')rr()},()=>{}));
   unsubs.push(onSnapshot(collection(db,'sdays'),s=>{sdays=s.docs.map(d=>({id:d.id,...d.data()}));sdMemo={};const sd=$('#sdays');if(sd)sd.dataset.sig='';const st=$('#sdaysS');if(st)st.dataset.sig='';if(meDoc)sdRender();if(tab==='days')rr()},()=>{}));
