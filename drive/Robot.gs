@@ -91,7 +91,7 @@ const AbortSignal = { timeout: function () { return undefined; } };
 
 
 /** Sends one in-app notification to the person's phones at once. Used by the app (Code.gs op "push") and the robot. */
-const BZ_TITLES = { assign: 'New work for you', comment: 'New comment', done: 'Work finished', due: 'Deadline soon', remind: 'Reminder', late: 'Work is late', bill: 'Billing', event: 'New event', leave: 'Leave', daysum: "Today's team work" };
+const BZ_TITLES = { wfh: 'Work from home', assign: 'New work for you', comment: 'New comment', done: 'Work finished', due: 'Deadline soon', remind: 'Reminder', late: 'Work is late', bill: 'Billing', event: 'New event', leave: 'Leave', daysum: "Today's team work" };
 function bzPushTo_(u, n, id) {
   const t = bzDoc_('tokens/' + u).get(); const list = (t.exists && t.data().list) || []; if (!list.length) return 0;
   let title = BZ_TITLES[n.kind] || 'Buzzstride', body = String(n.text || '');
@@ -271,6 +271,32 @@ if (office && mins >= hm(office[1]) - 30 && mins < hm(office[1])) {
   }
 }
 
+// 2d. Work from home: at midday, anyone working from home with nothing uploaded gets a reminder, and the admin is told.
+//     At closing time the admin gets each work-from-home person's result (full day, half day or absent).
+const WFH_MIN = 2, midW = office ? Math.min(13 * 60, hm(office[1]) - 60) : 0;
+const wfhList = () => (db.collection('attendance').where('date', '==', today).get()).docs.map(d => d.data()).filter(r => r.wfh && members[r.u]);
+const wfhN = u => { const w = db.doc('daywork/' + today + '_' + u).get(); return (w.exists && w.data().n) || 0; };
+if (office && mins >= midW && mins < midW + 30) {
+  const wf = db.doc('meta/wfhmid-' + today);
+  if (!(wf.get()).exists) {
+    wf.set({ at: Date.now() });
+    for (const r of wfhList()) {
+      if (wfhN(r.u) > 0) continue;
+      const msg = 'You are working from home today and nothing is uploaded yet. Upload your finished work with pictures now.';
+      push(r.u, 'Upload your work', msg, 'wfh-' + today); note(r.u, msg, '', 'remind');
+      for (const a of admins) { note(a, `${members[r.u].name} is working from home and has uploaded nothing yet today.`, '', 'wfh'); push(a, 'Work from home', `${members[r.u].name} has uploaded nothing yet today.`, 'wfha-' + r.u + '-' + today); }
+    }
+  }
+}
+if (office && mins >= hm(office[1]) && mins <= hm(office[1]) + 60) {
+  const ws = db.doc('meta/wfhsum-' + today);
+  if (!(ws.get()).exists) {
+    ws.set({ at: Date.now() });
+    const L = wfhList().map(r => { const n = wfhN(r.u); return `${members[r.u].name}: ${n} upload${n === 1 ? '' : 's'} (${n >= WFH_MIN ? 'full day' : n === 1 ? 'half day' : 'absent'})`; });
+    if (L.length) for (const a of admins) { note(a, 'Work from home today · ' + L.join(' · '), '', 'wfh'); push(a, 'Work from home today', L.join(' · '), 'wfhsum-' + today); }
+  }
+}
+
 // 2e. Check-out reminder at closing time: everyone who checked in today and has not checked out yet.
 // Time counts from check-in to check-out, and check-out must be done at the office.
 if (office && mins >= hm(office[1]) - 5 && mins <= hm(office[1]) + 60) {
@@ -280,7 +306,7 @@ if (office && mins >= hm(office[1]) - 5 && mins <= hm(office[1]) + 60) {
     const att = (db.collection('attendance').where('date', '==', today).get()).docs.map(d => d.data());
     const close = t12(Date.UTC(pk.getUTCFullYear(), pk.getUTCMonth(), pk.getUTCDate(), ...office[1].split(':').map(Number)) - PK);
     for (const r of att) {
-      if (!members[r.u] || r.out) continue;
+      if (!members[r.u] || r.out || r.wfh) continue;
       push(r.u, 'Time to check out', `It's ${close}, closing time. Please check out in the app before you leave the office.`, 'checkout-' + today);
       note(r.u, `It's ${close}, closing time. Check out before you leave the office.`, '', 'remind');
     }
