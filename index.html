@@ -566,6 +566,7 @@ body.stgon{overflow:hidden}
 .av img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
 .av.ph{padding:0;overflow:visible}
 .spill{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:#EEF0E6;color:#4b4f40;line-height:1.2}
+.spill.pwrap{white-space:normal;line-height:1.35;border-radius:12px}.ptest{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;padding:10px 12px;border-radius:14px;background:#F3F5EA;font-size:14px}.ptest span{flex:1 1 220px}
 .spill.g{background:#DDF7C2;color:#2B6A06}.spill.a{background:#FFF0C2;color:#8A5A00}.spill.r{background:#FFE0DA;color:#B42318}.spill.b{background:#E0E7FF;color:#3730A3}.spill.k{background:#090B03;color:#D1FB01}.spill.lime{background:#D1FB01;color:#090B03}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#D5D8CB}
 .dot.g{background:#7CC400}.dot.a{background:#F2B705}.dot.r{background:#E5484D}.dot.b{background:#6366F1}.dot.k{background:#090B03}
@@ -1846,7 +1847,16 @@ setInterval(()=>{if(!meDoc)return;const now=Date.now();for(const t of tasks){if(
   hours();peopleStrip();if(tab==='mine'||tab==='all'||tab==='att')render();if(tab==='chat')drawRooms()},60000);
 
 /* ---------- push notifications ---------- */
-function pushPrompt(){const n=$('#pushNote');if(!meDoc||!('Notification' in window)){n.hidden=true;return}
+/* In the Android app: the phone gets notifications from the app itself (works when the app is closed) */
+async function appPush(){if(!meDoc||!window.BzNative)return;try{if(!BzNative.pushToken)return;const t=BzNative.pushToken();if(!t||ls('bz_apptok_'+me)===t)return;
+  const ref=doc(db,'tokens',me);let list=[];try{const s=await getDoc(ref);list=(s.exists()&&s.data().list)||[]}catch(e){}
+  const old=ls('bz_apptok_'+me);list=[t,...list.filter(x=>x!==t&&x!==old)].slice(0,5);await setDoc(ref,{list,at:Date.now(),appAt:Date.now()},{merge:true});ls('bz_apptok_'+me,t)}catch(e){}}
+function appPushNote(n){const st=bzSt()||{},snz=+(ls('bz_appsnooze')||0),later='<button class="lnk pnx" id="appLater" aria-label="Hide for now">Later</button>';
+  if(!BzNative.pushToken){n.innerHTML=`<span><b>Update the Buzzstride app</b> so messages and new work reach your phone even when the app is closed.</span><div class="pnb"><a class="go" href="${APK}" target="_blank" rel="noopener">Download the new app</a></div>`;n.hidden=false;return}
+  if(st.notif===false){n.innerHTML='<span><b>Notifications are off for this app.</b> Turn them on so messages and new work reach you at once.</span><div class="pnb"><button class="go" id="appNotif">Turn on notifications</button></div>';n.hidden=false;return}
+  if(st.awake===false&&Date.now()-snz>864e5){n.innerHTML='<span><b>Let the app work in the background</b> so notifications arrive even when the app is closed. Tap Allow on the next screen.</span><div class="pnb"><button class="go" id="appAwake">Allow</button></div>'+later;n.hidden=false;return}
+  n.hidden=true}
+function pushPrompt(){const n=$('#pushNote');if(meDoc&&window.BzNative){appPush();appPushNote(n);return}if(!meDoc||!('Notification' in window)){n.hidden=true;return}
   if(Notification.permission==='granted'&&ls('bz_push_'+me)){n.hidden=true;return}
   const snz=+(ls('bz_pushsnooze')||0);if(Notification.permission==='denied'&&Date.now()-snz<864e5){n.hidden=true;return} // "Later" hides the blocked note for a day
   const later='<button class="lnk pnx" id="pushLater" aria-label="Hide for now">Later</button>';
@@ -2483,7 +2493,7 @@ const isAndroid=/Android/i.test(navigator.userAgent);
 function bzSt(){try{return window.BzNative?JSON.parse(BzNative.status()):null}catch(e){return null}}
 function bzStart(){try{window.BzNative?.prepare&&BzNative.prepare()}catch(e){}bzRemind()}
 function bzRemind(){try{const o=OH(new Date());if(!o||!window.BzNative?.remind)return;const [h,m]=o[1].split(':').map(Number),d=new Date();d.setHours(h,m,0,0);if(d>Date.now())BzNative.remind(d.getTime(),'Check out before you leave the office')}catch(e){}}
-window.bzNativeChanged=()=>{if(tab==='att')rr()};
+window.bzNativeChanged=()=>{pushPrompt();if(tab==='att')rr()};
 if(window.BzNative){const _ac=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(this.download)window.__bzDlName=this.download;return _ac.call(this)}}
 const BZ_OEM=/xiaomi|redmi|poco|oppo|realme|vivo|infinix|tecno|itel|huawei|honor|oneplus/i;
 function appCard(mine){if(!meDoc||window.BzNative||!isAndroid)return '';return `<div class="bzc"><div class="bzt">${svgI('phone',2)}<span><b>Get the Buzzstride app</b><small>Same board as an app on your phone. It reminds you to check out before you leave.</small></span></div><a class="go bzdl" href="${APK}" target="_blank" rel="noopener">Download the app</a></div>`}
@@ -2889,12 +2899,22 @@ function manage(){
 
 const invite=(id)=>{const m=members[id];return `Assalam o Alaikum ${m?.name||''}!\nBuzzstride Team Board: ${SITE}\nYour username: ${id}\n\n1. Open the link in Chrome on your phone.\n2. Tap "First time here? Set your password", type your username and choose a password.\n3. Tap "Turn on reminders" and allow notifications.\n4. Chrome menu (⋮) → "Install app" (or "Add to Home screen").\nThen tick your tasks as you finish them.`};
 let pushSt=null;
-async function loadPushSt(){try{const q=await getDocs(collection(db,'tokens'));pushSt={};q.docs.forEach(d=>pushSt[d.id]=(d.data().list||[]).length);if(tab==='team')render()}catch(e){pushSt={}}}
+async function loadPushSt(){try{const q=await getDocs(collection(db,'tokens'));pushSt={};q.docs.forEach(d=>{const x=d.data();pushSt[d.id]={n:(x.list||[]).length,app:!!x.appAt,sent:x.lastSent||0,sentN:x.lastSentN||0,got:x.lastGot||0,via:x.lastGotVia||''}});if(tab==='team')render()}catch(e){pushSt={}}}
+/* Whether notifications really reach this person's phone (from the phone's receipts) */
+function pushPill(u){const p=pushSt[u];if(!p||!p.n)return '<span class="spill a pwrap">Notifications off · not turned on yet</span>';
+  const via=v=>/^app/.test(v)?'app':'browser',when=t=>new Date(t).toDateString()===new Date().toDateString()?hm(t):ago(t);
+  if(p.got&&p.got>=p.sent-15*60e3)return `<span class="spill g pwrap">Notifications reaching · last ${when(p.got)} (${via(p.via)})</span>`;
+  if(p.sent&&Date.now()-p.sent<3*60e3)return `<span class="spill b pwrap">Notification sent ${hm(p.sent)} · waiting for the phone</span>`;
+  if(p.sent)return `<span class="spill r pwrap">Not reaching · last sent ${when(p.sent)}${p.got?' · last reached '+when(p.got):''}</span>`;
+  return `<span class="spill pwrap">Notifications on · ${p.n} device${p.n>1?'s':''} · nothing sent yet</span>`}
+async function pushTest(){const ms=memberList();let n=0;for(const m of ms){try{const r=await addDoc(collection(db,'notifs'),{to:m.id,by:me,text:'Test notification: if you can see this on your phone, notifications are working.',taskId:'',kind:'test',at:Date.now(),read:false,pushed:false});pushNow(r.id);n++}catch(e){}}
+  toast(`Test sent to ${n} people. Results show here in a minute.`);setTimeout(loadPushSt,45e3);setTimeout(loadPushSt,120e3)}
 function team(){
   const ms=memberList(),cl=clientList();if(pushSt===null){pushSt={};loadPushSt()}
   $('#v-team').innerHTML=`<div class="grid2" style="margin-top:0">
   <div class="card"><h2>Team</h2>
-   ${ms.map(m=>`<div class="lrow"><div><b>${esc(m.name)}</b>${m.admin?' <span class="chip c-cre">Admin</span>':''}<div class="mut" style="font-size:14px">${esc(m.role||'Team member')}</div><div class="mono mut" style="font-size:12px;margin-top:2px">@${esc(m.id)} · ${m.uid?'signed up':'not signed up yet'}</div><div style="font-size:13px;margin-top:4px">${pushSt[m.id]?`<span class="spill g">Notifications on · ${pushSt[m.id]} device${pushSt[m.id]>1?'s':''}</span>`:'<span class="spill a">Notifications off</span>'}</div></div><button data-inv="${esc(m.id)}">Copy invite</button>${m.admin?'':`<button data-billu="${esc(m.id)}" aria-pressed="${!!m.billing}">${m.billing?'Billing: on':'Billing: off'}</button><button data-expu="${esc(m.id)}" aria-pressed="${!!m.exp}">${m.exp?'Expenses: can edit':'Expenses: view only'}</button>`}${m.id!==me?`<button data-rmu="${esc(m.id)}">${delArm==='u'+m.id?'Tap again':'Remove'}</button>`:''}</div>`).join('')}
+   <div class="ptest"><span class="mut">Check that notifications reach everyone's phone. Each phone reports back when it gets one.</span><button id="pushTest">Send test notification</button><button id="pushRef" aria-label="Refresh notification status">Refresh</button></div>
+   ${ms.map(m=>`<div class="lrow"><div><b>${esc(m.name)}</b>${m.admin?' <span class="chip c-cre">Admin</span>':''}<div class="mut" style="font-size:14px">${esc(m.role||'Team member')}</div><div class="mono mut" style="font-size:12px;margin-top:2px">@${esc(m.id)} · ${m.uid?'signed up':'not signed up yet'}</div><div style="font-size:13px;margin-top:4px">${pushPill(m.id)}</div></div><button data-inv="${esc(m.id)}">Copy invite</button>${m.admin?'':`<button data-billu="${esc(m.id)}" aria-pressed="${!!m.billing}">${m.billing?'Billing: on':'Billing: off'}</button><button data-expu="${esc(m.id)}" aria-pressed="${!!m.exp}">${m.exp?'Expenses: can edit':'Expenses: view only'}</button>`}${m.id!==me?`<button data-rmu="${esc(m.id)}">${delArm==='u'+m.id?'Tap again':'Remove'}</button>`:''}</div>`).join('')}
    <h2 style="margin-top:22px;font-size:19px">Add a member</h2>
    <form id="uf" class="form" style="grid-template-columns:1fr 1fr" autocomplete="off">
     <label>Full name<input name="name" id="ufName" required maxlength="40"></label>
@@ -3181,6 +3201,11 @@ document.addEventListener('click',async e=>{
   const nt=e.target.closest('[data-nt]');if(nt){const n=notifs.find(x=>x.id===nt.dataset.nt);if(n)nOpen(n);else{$('#np').hidden=true}return}
   if(e.target.id==='readAll'){for(const n of notifs.filter(n=>!n.read))updateDoc(doc(db,'notifs',n.id),{read:true}).catch(()=>{});return}
   if(e.target.id==='pushOn'){enablePush();return}
+  if(e.target.id==='pushTest'){if(admin())pushTest();return}
+  if(e.target.id==='pushRef'){loadPushSt();toast('Updated');return}
+  if(e.target.id==='appNotif'){try{const st=bzSt()||{};if(ls('bz_notifask')){BzNative.notifSettings()}else{ls('bz_notifask','1');BzNative.prepare()}}catch(err){}return}
+  if(e.target.id==='appAwake'){try{BzNative.keepAwake()}catch(err){}return}
+  if(e.target.closest('#appLater')){ls('bz_appsnooze',String(Date.now()));$('#pushNote').hidden=true;return}
   if(e.target.id==='sndTest'){setTimeout(()=>chime(),60);return}
   if(e.target.id==='sndDone'){setTimeout(()=>chime('done'),60);return}
   if(e.target.id==='sndTog'){ls('bz_sound',soundOn()?'0':'1');guide();if(soundOn())setTimeout(()=>chime(),60);return}
