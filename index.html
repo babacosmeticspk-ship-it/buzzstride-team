@@ -1879,8 +1879,8 @@ setInterval(()=>{if(!meDoc)return;const now=Date.now();for(const t of tasks){if(
 /* ---------- push notifications ---------- */
 /* In the Android app: tell people when a newer app version is out (checked twice a day) */
 let appNew=false,appLatest=0;async function appVer(){try{const st=bzSt()||{},cur=+String(st.v||'').split('.')[1]||0;
-  let c={};try{c=JSON.parse(ls('bz_appver')||'{}')}catch(e){}
-  if(!c.at||Date.now()-c.at>36e5){const r=await fetch('https://api.github.com/repos/babacosmeticspk-ship-it/buzzstride-team/releases/latest',{cache:'no-store'});if(!r.ok)return;const j=await r.json();c={at:Date.now(),n:+String(j.tag_name||'').replace(/\D/g,'')||0};ls('bz_appver',JSON.stringify(c))}
+  let c={};try{c=JSON.parse(ls('bz_appver2')||'{}')}catch(e){}
+  if(!c.at||Date.now()-c.at>36e5){const r=await fetch('https://api.github.com/repos/babacosmeticspk-ship-it/buzzstride-team/releases/latest',{cache:'no-store'});if(!r.ok)return;const j=await r.json();c={at:Date.now(),n:+String(j.tag_name||'').replace(/\D/g,'')||0};ls('bz_appver2',JSON.stringify(c))}
   appLatest=c.n||0;if(tab==='more')render();if(!cur)return;const was=appNew;appNew=c.n>cur;if(appNew!==was)pushPrompt()}catch(e){}}
 setTimeout(appVer,4000);
 /* In the Android app: the phone gets notifications from the app itself (works when the app is closed) */
