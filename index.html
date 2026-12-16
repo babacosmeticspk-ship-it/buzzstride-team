@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090B03">
-<title>Buzzstride Team Board</title>
-<link rel="icon" href="logo-round.png">
-<link rel="apple-touch-icon" href="logo.png">
+<title>Buzzstride Tasks</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400;500;600;700;800&family=Jersey+10&family=Space+Mono:wght@400;700&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap" rel="stylesheet">
@@ -946,7 +947,8 @@ body.hastick main.wrap{padding-bottom:70px}
  animation:ldin .5s cubic-bezier(.2,0,0,1) both!important}
 .ldi svg{width:42px!important;height:42px!important;overflow:visible}
 .ldi path{fill:#D1FB01;transform-box:fill-box;transform-origin:50% 100%;animation:ldbar .45s cubic-bezier(.2,0,0,1) both}
-.ldi path:nth-child(1){animation-delay:.18s}.ldi path:nth-child(2){animation-delay:.28s}.ldi path:nth-child(3){animation-delay:.38s}
+.ldi path.ldck{fill:none;stroke:#D1FB01;stroke-width:6.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:48;stroke-dashoffset:48;opacity:1;transform:none;animation:ldck .5s .22s cubic-bezier(.2,0,0,1) forwards}
+@keyframes ldck{to{stroke-dashoffset:0}}
 .ldw{margin-top:20px!important;color:#090B03!important;font-size:22px!important;animation:ldfade .45s .3s cubic-bezier(.2,0,0,1) both!important}
 .ldw span{color:#5E7A00!important;font-weight:500!important}
 .ldt{color:#6B705C!important;letter-spacing:.2em!important;animation:ldfade .45s .38s cubic-bezier(.2,0,0,1) both!important}
@@ -955,9 +957,9 @@ body.hastick main.wrap{padding-bottom:70px}
 @keyframes ldin{from{opacity:0;transform:translateY(6px) scale(.92)}to{opacity:1;transform:none}}
 @keyframes ldbar{from{opacity:0;transform:scaleY(.2)}to{opacity:1;transform:none}}
 @keyframes ldfade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.ldi,.ldi path,.ldw,.ldt,.ldl{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.ldi,.ldi path,.ldw,.ldt,.ldl{animation:none!important}.ldi path.ldck{stroke-dashoffset:0}}
 </style>
-<div class="loader" id="loader" role="status" aria-label="Loading"><div class="ldi"><svg viewBox="11 14 49 36" aria-hidden="true"><path d="M14 46 L21 34 H28 L21 46 Z" fill="#090B03"/><path d="M25 46 L36 26 H43 L32 46 Z" fill="#090B03"/><path d="M36 46 L50 18 H57 L43 46 Z" fill="#090B03" opacity=".55"/></svg></div><b class="ldw">buzz<span>stride</span></b><small class="ldt">Team board</small><div class="ldl"><i id="ldp"></i></div></div>
+<div class="loader" id="loader" role="status" aria-label="Loading"><div class="ldi"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="ldck" d="M10 25 l9 9 l19 -22"/></svg></div><b class="ldw">buzz<span>stride</span></b><small class="ldt">Tasks</small><div class="ldl"><i id="ldp"></i></div></div>
 
 <style>
 .login{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);background:var(--lime)}
@@ -1025,7 +1027,7 @@ body.hastick main.wrap{padding-bottom:70px}
 </style>
 <div id="appView" hidden>
 <header class="top"><div class="wrap">
-  <div class="logo"><img src="logo-round.png" alt=""><div><b>buzzstride</b><small class="mono" style="font-size:11px">Team board</small></div></div>
+  <div class="logo"><img src="logo-round.png" alt=""><div><b>buzzstride</b><small class="mono" style="font-size:11px">Tasks</small></div></div>
   <button id="installBtn" hidden>Install app</button>
   <button class="wx" id="wxBtn" type="button" aria-label="Weather in Nowshera Virkan" aria-expanded="false" hidden></button>
   <select id="month" aria-label="Month"></select>
@@ -1716,7 +1718,7 @@ const show=v=>{['loginView','appView'].forEach(k=>$('#'+k).hidden=k!==v);ldDone=
 function whenTxt(t){const at=dueAt(t);if(at===null)return '';if(t.status==='done')return `<span>· due ${esc(fmtD(t.due))}</span>`;const left=at-Date.now();
   if(left<0)return `<span class="when late">· late by ${esc(dur(left))}</span>`;
   const day=t.due===todayS()?'today':fmtD(t.due);return `<span class="when ${left<3*3600e3?'soon':''}">· due ${esc(day)} ${esc(t12(t.dueTime||closeOf(t.due)))}${left<24*3600e3?` (in ${esc(dur(left))})`:''}</span>`}
-function sysNotify(title,body,tag){try{if(Notification.permission!=='granted')return;if(swReg)swReg.showNotification(title,{body,icon:'icon-192.png',badge:'icon-192.png',tag,renotify:true,requireInteraction:true,vibrate:[700,150,700,150,700,150,1200]});else new Notification(title,{body,icon:'icon-192.png'})}catch(e){}}
+function sysNotify(title,body,tag){try{if(Notification.permission!=='granted')return;if(swReg)swReg.showNotification(title,{body,icon:'icon-192.png',badge:'badge-96.png',tag,renotify:true,requireInteraction:true,vibrate:[700,150,700,150,700,150,1200]});else new Notification(title,{body,icon:'icon-192.png'})}catch(e){}}
 /* Buzzstride bell: our own notification sound, made in the browser (no file needed) */
 let actx=null;const soundOn=()=>ls('bz_sound')!=='0';
 addEventListener('pointerdown',()=>{try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}},{capture:true});
@@ -1847,16 +1849,23 @@ setInterval(()=>{if(!meDoc)return;const now=Date.now();for(const t of tasks){if(
   hours();peopleStrip();if(tab==='mine'||tab==='all'||tab==='att')render();if(tab==='chat')drawRooms()},60000);
 
 /* ---------- push notifications ---------- */
+/* In the Android app: tell people when a newer app version is out (checked twice a day) */
+let appNew=false;async function appVer(){try{if(!window.BzNative)return;const st=bzSt()||{},cur=+String(st.v||'').split('.')[1]||0;if(!cur)return;
+  let c={};try{c=JSON.parse(ls('bz_appver')||'{}')}catch(e){}
+  if(!c.at||Date.now()-c.at>12*36e5){const r=await fetch('https://api.github.com/repos/babacosmeticspk-ship-it/buzzstride-team/releases/latest',{cache:'no-store'});if(!r.ok)return;const j=await r.json();c={at:Date.now(),n:+String(j.tag_name||'').replace(/\D/g,'')||0};ls('bz_appver',JSON.stringify(c))}
+  const was=appNew;appNew=c.n>cur;if(appNew!==was)pushPrompt()}catch(e){}}
+setTimeout(appVer,4000);
 /* In the Android app: the phone gets notifications from the app itself (works when the app is closed) */
 async function appPush(){if(!meDoc||!window.BzNative)return;try{if(!BzNative.pushToken)return;const t=BzNative.pushToken();if(!t||ls('bz_apptok_'+me)===t)return;
   const ref=doc(db,'tokens',me);let list=[];try{const s=await getDoc(ref);list=(s.exists()&&s.data().list)||[]}catch(e){}
   const old=ls('bz_apptok_'+me);list=[t,...list.filter(x=>x!==t&&x!==old)].slice(0,5);await setDoc(ref,{list,at:Date.now(),appAt:Date.now()},{merge:true});ls('bz_apptok_'+me,t)}catch(e){}}
 function appPushNote(n){const st=bzSt()||{},snz=+(ls('bz_appsnooze')||0),later='<button class="lnk pnx" id="appLater" aria-label="Hide for now">Later</button>';
   if(!BzNative.pushToken){n.innerHTML=`<span><b>Update the Buzzstride app</b> so messages and new work reach your phone even when the app is closed.</span><div class="pnb"><a class="go" href="${APK}" target="_blank" rel="noopener">Download the new app</a></div>`;n.hidden=false;return}
+  if(appNew&&Date.now()-(+(ls('bz_updsnooze')||0))>6*36e5){n.innerHTML=`<span><b>A new version of the app is ready.</b> Download it and tap Install. Your login stays.</span><div class="pnb"><a class="go" href="${APK}" target="_blank" rel="noopener">Download update</a></div><button class="lnk pnx" id="updLater" aria-label="Hide for now">Later</button>`;n.hidden=false;return}
   if(st.notif===false){n.innerHTML='<span><b>Notifications are off for this app.</b> Turn them on so messages and new work reach you at once.</span><div class="pnb"><button class="go" id="appNotif">Turn on notifications</button></div>';n.hidden=false;return}
   if(st.awake===false&&Date.now()-snz>864e5){n.innerHTML='<span><b>Let the app work in the background</b> so notifications arrive even when the app is closed. Tap Allow on the next screen.</span><div class="pnb"><button class="go" id="appAwake">Allow</button></div>'+later;n.hidden=false;return}
   n.hidden=true}
-function pushPrompt(){const n=$('#pushNote');if(meDoc&&window.BzNative){appPush();appPushNote(n);return}if(!meDoc||!('Notification' in window)){n.hidden=true;return}
+function pushPrompt(){const n=$('#pushNote');if(meDoc&&window.BzNative){appPush();try{const st=bzSt()||{};if(BzNative.pushToken&&st.notif===false&&!ls('bz_notifask')){ls('bz_notifask','1');BzNative.prepare()}}catch(e){}appPushNote(n);return}if(!meDoc||!('Notification' in window)){n.hidden=true;return}
   if(Notification.permission==='granted'&&ls('bz_push_'+me)){n.hidden=true;return}
   const snz=+(ls('bz_pushsnooze')||0);if(Notification.permission==='denied'&&Date.now()-snz<864e5){n.hidden=true;return} // "Later" hides the blocked note for a day
   const later='<button class="lnk pnx" id="pushLater" aria-label="Hide for now">Later</button>';
@@ -1986,7 +1995,7 @@ function attView(){subDW(month);if(officeOn()&&(!offState.at||Date.now()-offStat
    ${!mine&&wfhOpen?`<form class="wfhf" id="wfhF"><b>Working from home today?</b><span>No location is needed: Wi-Fi or mobile data both work. Upload each finished work with its picture. You need at least ${WFH_MIN} uploads today, or the day counts as absent (1 upload = half day). The admin gets a notification.</span><label>Reason (optional)<input name="why" maxlength="120" autocomplete="off" placeholder="e.g. Not feeling well, client work"></label><div class="afb"><button class="go" type="submit">Start work from home</button><button type="button" class="ghost" id="wfhCancel">Cancel</button></div></form>`:''}
    ${mine?.wfh?`<div class="wfhs ${(dwOf(me,T)?.n||0)>=WFH_MIN?'ok':''}"><b>${(dwOf(me,T)?.n||0)>=WFH_MIN?'Today counts as a full day.':`Upload ${WFH_MIN-(dwOf(me,T)?.n||0)} more finished work${WFH_MIN-(dwOf(me,T)?.n||0)>1?'s':''} with pictures today.`}</b><span>Work from home${mine.wfhWhy?` · ${esc(mine.wfhWhy)}`:''} · started ${esc(hm(mine.in))}. Your time counts from your first upload to your last.</span></div>`:''}
    ${mine?.out?'<button class="lnk ciagain" id="checkin">Back at work? Check in again</button>':''}
-   ${officeOn()&&!mine?.out?`<div class="offv ${offState.ok===null?'':offState.ok?'ok':'no'}"><span>${offState.ok===null?'Checking that you are at the office…':offState.ok?`${svgI('check',3)} At the office · ${offState.via==='wifi'?'office Wi-Fi':'office location'}`:(offState.dist==null?(offState.geo==='blocked'?'Location is blocked for this app. Open phone Settings → Apps → Chrome (or Buzzstride) → Permissions → Location → Allow, then press Check again. Or connect to the office Wi-Fi.':offState.geo==='timeout'?'Your phone could not find its location in time. Turn on Location (GPS), stand near a window and press Check again, or connect to the office Wi-Fi.':'Location is off. Turn on Location (GPS) on your phone and press Check again, or connect to the office Wi-Fi. Mobile data works too when location is on.'):`Not at the office · ${offState.dist>=1000?(offState.dist/1000).toFixed(1)+' km':offState.dist+' m'} away. Only time at the office counts.`)}</span><button id="offRecheck" aria-label="Check again">Check again</button></div>`:''}
+   ${officeOn()&&!mine?.out?`<div class="offv ${offState.ok===null?'':offState.ok?'ok':'no'}"><span>${offState.ok===null?'Checking that you are at the office…':offState.ok?`${svgI('check',3)} At the office · ${offState.via==='wifi'?'office Wi-Fi':'office location'}`:(offState.dist==null?(offState.geo==='blocked'?'Location is blocked for this app. Open phone Settings → Apps → Chrome (or Buzzstride) → Permissions → Location → Allow, then press Check again. Or connect to the office Wi-Fi.':offState.geo==='timeout'?'Your phone could not find its location in time. Turn on Location (GPS), stand near a window and press Check again, or connect to the office Wi-Fi.':'Location is off. Turn on Location (GPS) on your phone and press Check again, or connect to the office Wi-Fi. Mobile data works too when location is on.'):`Not at the office · ${offState.dist>=1000?(offState.dist/1000).toFixed(1)+' km':offState.dist+' m'} away. Only time at the office counts.`)}</span>${offState.ok===false&&offState.dist==null&&window.BzNative?(offState.geo==='blocked'?'<button id="offPerm">Allow location</button>':window.BzNative.locSettings?'<button id="offGps">Turn on location</button>':''):''}<button id="offRecheck" aria-label="Check again">Check again</button></div>`:''}
    <div class="ahstats"><div><b>${mine?esc(hm(mine.in)):'–'}</b><small>In</small></div><div><b>${esc(hTxt)}</b><small>Total today</small></div><div><b>${left?esc(hm(left)):'–'}</b><small>Left</small></div></div>${mine?pingBar(me,mine,T):''}${appCard(mine)}
   </div>
   <div class="card" style="margin-top:16px"><div class="chd"><h2>This week</h2><span class="mut" style="font-size:13px">${esc(mLabel(thisMonth))}</span></div>${weekStrip(me)}
@@ -2897,7 +2906,7 @@ function manage(){
    </div></div>`;
 }
 
-const invite=(id)=>{const m=members[id];return `Assalam o Alaikum ${m?.name||''}!\nBuzzstride Team Board: ${SITE}\nYour username: ${id}\n\n1. Open the link in Chrome on your phone.\n2. Tap "First time here? Set your password", type your username and choose a password.\n3. Tap "Turn on reminders" and allow notifications.\n4. Chrome menu (⋮) → "Install app" (or "Add to Home screen").\nThen tick your tasks as you finish them.`};
+const invite=(id)=>{const m=members[id];return `Assalam o Alaikum ${m?.name||''}!\nBuzzstride Tasks: ${SITE}\nYour username: ${id}\n\n1. Open the link in Chrome on your phone.\n2. Tap "First time here? Set your password", type your username and choose a password.\n3. Tap "Turn on reminders" and allow notifications.\n4. Chrome menu (⋮) → "Install app" (or "Add to Home screen").\nThen tick your tasks as you finish them.`};
 let pushSt=null;
 async function loadPushSt(){try{const q=await getDocs(collection(db,'tokens'));pushSt={};q.docs.forEach(d=>{const x=d.data();pushSt[d.id]={n:(x.list||[]).length,app:!!x.appAt,sent:x.lastSent||0,sentN:x.lastSentN||0,got:x.lastGot||0,via:x.lastGotVia||''}});if(tab==='team')render()}catch(e){pushSt={}}}
 /* Whether notifications really reach this person's phone (from the phone's receipts) */
@@ -2949,7 +2958,7 @@ function team(){
    and old months are never deleted. */
 const BK_MONTHLY=['tasks','invoices','acts','dispatch','dspPhotos','uploads','worklog','spend','expenses','leaves','attendance'];
 const BK_BASE=['members','clients','config','recurring','sdays','events','agreements','meta'];
-async function backupMonth(m){const out={app:'Buzzstride Team Board',kind:'monthly backup',month:m,at:Date.now(),by:me,data:{}};
+async function backupMonth(m){const out={app:'Buzzstride Tasks',kind:'monthly backup',month:m,at:Date.now(),by:me,data:{}};
   for(const c of BK_BASE){const q=await getDocs(collection(db,c));out.data[c]=Object.fromEntries(q.docs.map(d=>[d.id,d.data()]))}
   for(const c of BK_MONTHLY){const q=await getDocs(query(collection(db,c),where('month','==',m)));out.data[c]=Object.fromEntries(q.docs.map(d=>[d.id,d.data()]))}
   const full=async(c,ids)=>{const o={};for(const id of ids){try{const d=await getDoc(doc(db,c,id));if(d.exists())o[id]=d.data()}catch(e){}}return o};
@@ -3205,6 +3214,9 @@ document.addEventListener('click',async e=>{
   if(e.target.id==='pushRef'){loadPushSt();toast('Updated');return}
   if(e.target.id==='appNotif'){try{const st=bzSt()||{};if(ls('bz_notifask')){BzNative.notifSettings()}else{ls('bz_notifask','1');BzNative.prepare()}}catch(err){}return}
   if(e.target.id==='appAwake'){try{BzNative.keepAwake()}catch(err){}return}
+  if(e.target.id==='offPerm'){try{BzNative.appSettings()}catch(err){}return}
+  if(e.target.id==='offGps'){try{BzNative.locSettings()}catch(err){}return}
+  if(e.target.closest('#updLater')){ls('bz_updsnooze',String(Date.now()));$('#pushNote').hidden=true;return}
   if(e.target.closest('#appLater')){ls('bz_appsnooze',String(Date.now()));$('#pushNote').hidden=true;return}
   if(e.target.id==='sndTest'){setTimeout(()=>chime(),60);return}
   if(e.target.id==='sndDone'){setTimeout(()=>chime('done'),60);return}
