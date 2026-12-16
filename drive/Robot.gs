@@ -83,6 +83,7 @@ const FCM_ = {
   sendEachForMulticast: function (m) {
     let ok = 0; const responses = [];
     const data = Object.assign({}, m.data);
+    if (!data.kind) { const tg = String(data.tag || ''); data.kind = /^checkout/.test(tg) ? 'checkout' : /^(dsp|wfh-)/.test(tg) ? 'remind' : /^wfh/.test(tg) ? 'wfh' : /^client-dl/.test(tg) ? 'due' : /^(sdays|events)/.test(tg) ? 'event' : /^digest/.test(tg) ? 'daysum' : 'info'; } // which voice the phone plays
     if (m.u) { data.u = m.u; data.id = String(m.id || data.tag || ('p' + Date.now())); data.k = bzAckKey_(m.u, data.id); }
     for (const token of m.tokens) {
       const msg = { token: token, data: data, webpush: m.webpush || { headers: { Urgency: 'high', TTL: '7200' } }, android: { priority: 'HIGH', ttl: '7200s' } };
@@ -106,7 +107,7 @@ function bzPushTo_(u, n, id) {
   const t = bzDoc_('tokens/' + u).get(); const list = (t.exists && t.data().list) || []; if (!list.length) return 0;
   let title = BZ_TITLES[n.kind] || 'Buzzstride', body = String(n.text || '');
   if (n.kind === 'chat') { const m = body.match(/^(Team chat · )?([^:]{1,60}): ([\s\S]*)$/); if (m) { title = m[2] + (m[1] ? ' · Team chat' : ' sent you a message'); body = m[3]; } else title = 'New message'; }
-  const r = FCM_.sendEachForMulticast({ u: u, id: id, tokens: list, data: { title: title, body: body.slice(0, 300), tag: 'n-' + (id || Date.now()), url: 'https://babacosmeticspk-ship-it.github.io/buzzstride-team/' }, webpush: { headers: { Urgency: 'high', TTL: '7200' } } });
+  const r = FCM_.sendEachForMulticast({ u: u, id: id, tokens: list, data: { kind: String(n.kind || 'info'), title: title, body: body.slice(0, 300), tag: 'n-' + (id || Date.now()), url: 'https://babacosmeticspk-ship-it.github.io/buzzstride-team/' }, webpush: { headers: { Urgency: 'high', TTL: '7200' } } });
   const bad = []; r.responses.forEach((x, i) => { if (!x.success && /not-registered|invalid-argument/.test(x.error.code)) bad.push(list[i]); });
   if (bad.length) bzDoc_('tokens/' + u).set({ list: list.filter(x => bad.indexOf(x) < 0) }, { merge: true });
   return r.successCount;
