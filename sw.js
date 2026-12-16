@@ -1,5 +1,5 @@
 // Buzzstride Team Board service worker: offline shell + push reminders
-const C='bz-v6';
+const C='bz-v7';
 const ACK='https://script.google.com/macros/s/AKfycbzAVlvCF3FABdRJidqCLYzvPY5ynfnY8rRpD75QtMRZ5_xjoy1HXB0c-fhpq2xZ6xnMcw/exec';
 const SHELL=['./','./index.html','./config.js','./manifest.json','./logo-round.png','./icon-192.png','./favicon.svg','./badge-96.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)).catch(()=>{}));self.skipWaiting()});

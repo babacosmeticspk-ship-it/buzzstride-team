@@ -1766,6 +1766,15 @@ const nQ=[];let nBusy=false,nSnd=0;
 let hootCtx=null,hootAt=0;
 function hootUnlock(){try{if(!hootCtx){const C=window.AudioContext||window.webkitAudioContext;if(C)hootCtx=new C()}if(hootCtx&&hootCtx.state==='suspended')hootCtx.resume()}catch(e){}}
 addEventListener('pointerdown',hootUnlock,{passive:true});addEventListener('keydown',hootUnlock);
+// Bell + voice: "New work has arrived", "Task completed"... one clip per kind of alert (voice/<kind>.mp3)
+const VOICE_KINDS=['assign','done','chat','comment','due','late','remind','checkout','leave','wfh','bill','event','test','info'],voiceBuf={};
+async function ring(kind){const now=Date.now();if(now-hootAt<3500)return;
+  if(window.BzNative&&window.BzNative.pushToken)return; // the new Android app plays the bell and voice itself
+  const k=VOICE_KINDS.includes(kind)?kind:'info';
+  try{navigator.vibrate&&navigator.vibrate([400,150,400])}catch(e){}
+  try{hootUnlock();const c=hootCtx;if(!c||c.state!=='running')throw 0;hootAt=now;
+    if(!voiceBuf[k])voiceBuf[k]=await c.decodeAudioData(await (await fetch('voice/'+k+'.mp3')).arrayBuffer());
+    const src=c.createBufferSource();src.buffer=voiceBuf[k];src.connect(c.destination);src.start()}catch(e){hootAt=0;hooter()}}
 function hooter(){const now=Date.now();if(now-hootAt<4000)return;hootAt=now;
   try{navigator.vibrate&&navigator.vibrate([700,150,700,150,700])}catch(e){}
   try{hootUnlock();const c=hootCtx;if(!c||c.state!=='running')return;const t=c.currentTime,g=c.createGain(),o1=c.createOscillator(),o2=c.createOscillator(),f=c.createBiquadFilter();
@@ -1837,7 +1846,7 @@ function start(user,retry=0){
   unsubs.push(onSnapshot(doc(db,'config','plan'),s=>{plan=s.data()||{}},()=>{}));
   unsubs.push(onSnapshot(doc(db,'config','announce'),s=>{ann=s.exists()?s.data():ANN_DEF;annBar();if(tab==='team')rr()},()=>{annBar()}));
   unsubs.push(onSnapshot(query(collection(db,'notifs'),where('to','==',me)),s=>{notifs=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.at-a.at);
-    for(const n of [...notifs].reverse())if(!n.read&&n.at>seenAt){nPop(n);hooter();if(document.hidden)sysNotify('Buzzstride',n.text,'n-'+n.id)}seenAt=Math.max(seenAt,...notifs.map(n=>n.at),0);bell()},()=>{}));
+    for(const n of [...notifs].reverse())if(!n.read&&n.at>seenAt){nPop(n);ring(n.kind);if(document.hidden)sysNotify('Buzzstride',n.text,'n-'+n.id)}seenAt=Math.max(seenAt,...notifs.map(n=>n.at),0);bell()},()=>{}));
   subActs();
   unsubs.push(onSnapshot(collection(db,'events'),s=>{events=s.docs.map(d=>({id:d.id,...d.data()}));const sd=$('#sdays');if(sd)sd.dataset.sig='';const st=$('#sdaysS');if(st)st.dataset.sig='';if(meDoc)sdRender();if(tab==='days')rr()},()=>{}));
   unsubs.push(onSnapshot(collection(db,'sdays'),s=>{sdays=s.docs.map(d=>({id:d.id,...d.data()}));sdMemo={};const sd=$('#sdays');if(sd)sd.dataset.sig='';const st=$('#sdaysS');if(st)st.dataset.sig='';if(meDoc)sdRender();if(tab==='days')rr()},()=>{}));
