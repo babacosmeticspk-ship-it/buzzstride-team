@@ -83,7 +83,7 @@ const FCM_ = {
   sendEachForMulticast: function (m) {
     let ok = 0; const responses = [];
     const data = Object.assign({}, m.data);
-    if (!data.kind) { const tg = String(data.tag || ''); data.kind = /^checkout/.test(tg) ? 'checkout' : /^(dsp|wfh-)/.test(tg) ? 'remind' : /^wfh/.test(tg) ? 'wfh' : /^client-dl/.test(tg) ? 'due' : /^(sdays|events)/.test(tg) ? 'event' : /^digest/.test(tg) ? 'daysum' : 'info'; } // which voice the phone plays
+    if (!data.kind) { const tg = String(data.tag || ''); data.kind = /^meet/.test(tg) ? 'meet' : /^checkout/.test(tg) ? 'checkout' : /^(dsp|wfh-)/.test(tg) ? 'remind' : /^wfh/.test(tg) ? 'wfh' : /^client-dl/.test(tg) ? 'due' : /^(sdays|events)/.test(tg) ? 'event' : /^digest/.test(tg) ? 'daysum' : 'info'; } // which voice the phone plays
     if (m.u) { data.u = m.u; data.id = String(m.id || data.tag || ('p' + Date.now())); data.k = bzAckKey_(m.u, data.id); }
     // Only phones known to run app 1.7+ (bell + voice) get a silent data message that the app turns into its own alert.
     // Every other phone (older apps with the hooter, or not yet checked) gets a normal notification shown by Android itself,
@@ -108,7 +108,7 @@ const AbortSignal = { timeout: function () { return undefined; } };
 
 
 /** Sends one in-app notification to the person's phones at once. Used by the app (Code.gs op "push") and the robot. */
-const BZ_TITLES = { test: 'Test notification', wfh: 'Work from home', assign: 'New work for you', comment: 'New comment', done: 'Work finished', due: 'Deadline soon', remind: 'Reminder', late: 'Work is late', bill: 'Billing', event: 'New event', leave: 'Leave', daysum: "Today's team work" };
+const BZ_TITLES = { meet: 'Voice meeting', test: 'Test notification', wfh: 'Work from home', assign: 'New work for you', comment: 'New comment', done: 'Work finished', due: 'Deadline soon', remind: 'Reminder', late: 'Work is late', bill: 'Billing', event: 'New event', leave: 'Leave', daysum: "Today's team work" };
 function bzPushTo_(u, n, id) {
   const t = bzDoc_('tokens/' + u).get(); const list = (t.exists && t.data().list) || []; if (!list.length) return 0;
   let title = BZ_TITLES[n.kind] || 'Buzzstride', body = String(n.text || '');
@@ -366,6 +366,17 @@ for (const t of open) {
 }
 
 // 4. Push the in-app notifications made since the last run (new tasks, comments, finished work)
+// Voice meetings arranged for later: remind everyone about 10 minutes before
+try {
+  for (const d of (db.collection('meets').where('status', '==', 'scheduled').get()).docs) {
+    const x = d.data(); if (x.reminded || !x.at) continue;
+    if (x.at - now <= 11 * 60e3 && x.at - now > -30 * 60e3) {
+      const msg = `Voice meeting "${x.title || 'Meeting'}" starts at ${t12(x.at)}. Open Chat and tap Join.`;
+      for (const u of (x.invited || [])) { note(u, msg, '', 'meet'); push(u, 'Voice meeting', msg, 'meet-' + d.id); }
+      d.ref.update({ reminded: true });
+    }
+  }
+} catch (e) { console.log('meeting reminders: ' + e); }
 const pend = (db.collection('notifs').where('pushed', '==', false).limit(300).get()).docs;
 for (const d of pend) { const n = d.data(); sent += bzPushTo_(n.to, n, d.id); d.ref.update({ pushed: true }); }
 
