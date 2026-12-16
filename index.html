@@ -1733,7 +1733,7 @@ const show=v=>{['loginView','appView'].forEach(k=>$('#'+k).hidden=k!==v);ldDone=
 function whenTxt(t){const at=dueAt(t);if(at===null)return '';if(t.status==='done')return `<span>· due ${esc(fmtD(t.due))}</span>`;const left=at-Date.now();
   if(left<0)return `<span class="when late">· late by ${esc(dur(left))}</span>`;
   const day=t.due===todayS()?'today':fmtD(t.due);return `<span class="when ${left<3*3600e3?'soon':''}">· due ${esc(day)} ${esc(t12(t.dueTime||closeOf(t.due)))}${left<24*3600e3?` (in ${esc(dur(left))})`:''}</span>`}
-function sysNotify(title,body,tag){try{if(Notification.permission!=='granted')return;if(swReg)swReg.showNotification(title,{body,icon:'icon-192.png',badge:'badge-96.png',tag,renotify:true,requireInteraction:true,vibrate:[700,150,700,150,700,150,1200]});else new Notification(title,{body,icon:'icon-192.png'})}catch(e){}}
+function sysNotify(title,body,tag){try{if(Notification.permission!=='granted')return;if(swReg)swReg.showNotification(title,{body,icon:'icon-192.png',badge:'badge-96.png',tag,renotify:true,requireInteraction:true,vibrate:[250,200,250]});else new Notification(title,{body,icon:'icon-192.png'})}catch(e){}}
 /* Buzzstride bell: our own notification sound, made in the browser (no file needed) */
 let actx=null;const soundOn=()=>ls('bz_sound')!=='0';
 addEventListener('pointerdown',()=>{try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}},{capture:true});
@@ -1771,10 +1771,10 @@ const VOICE_KINDS=['assign','done','chat','comment','due','late','remind','check
 async function ring(kind){const now=Date.now();if(now-hootAt<3500)return;
   if(window.BzNative&&window.BzNative.pushToken)return; // the new Android app plays the bell and voice itself
   const k=VOICE_KINDS.includes(kind)?kind:'info';
-  try{navigator.vibrate&&navigator.vibrate([400,150,400])}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate([250,200,250])}catch(e){}
   try{hootUnlock();const c=hootCtx;if(!c||c.state!=='running')throw 0;hootAt=now;
-    if(!voiceBuf[k])voiceBuf[k]=await c.decodeAudioData(await (await fetch('voice/'+k+'.mp3')).arrayBuffer());
-    const src=c.createBufferSource();src.buffer=voiceBuf[k];src.connect(c.destination);src.start()}catch(e){hootAt=0;hooter()}}
+    if(!voiceBuf[k])voiceBuf[k]=await c.decodeAudioData(await (await fetch('voice/'+k+'.mp3?v=2')).arrayBuffer());
+    const src=c.createBufferSource();src.buffer=voiceBuf[k];src.connect(c.destination);src.start()}catch(e){hootAt=0}}
 function hooter(){const now=Date.now();if(now-hootAt<4000)return;hootAt=now;
   try{navigator.vibrate&&navigator.vibrate([700,150,700,150,700])}catch(e){}
   try{hootUnlock();const c=hootCtx;if(!c||c.state!=='running')return;const t=c.currentTime,g=c.createGain(),o1=c.createOscillator(),o2=c.createOscillator(),f=c.createBiquadFilter();
