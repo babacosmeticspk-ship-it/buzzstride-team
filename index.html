@@ -1884,9 +1884,11 @@ let appNew=false,appLatest=0;async function appVer(){try{const st=bzSt()||{},cur
   appLatest=c.n||0;if(tab==='more')render();if(!cur)return;const was=appNew;appNew=c.n>cur;if(appNew!==was)pushPrompt()}catch(e){}}
 setTimeout(appVer,4000);
 /* In the Android app: the phone gets notifications from the app itself (works when the app is closed) */
-async function appPush(){if(!meDoc||!window.BzNative)return;try{if(!BzNative.pushToken)return;const t=BzNative.pushToken();if(!t||ls('bz_apptok_'+me)===t)return;
+async function appPush(){if(!meDoc||!window.BzNative)return;try{if(!BzNative.pushToken)return;const t=BzNative.pushToken(),v=String((bzSt()||{}).v||'');if(!t||ls('bz_apptok_'+me)===t+'|'+v)return;
   const ref=doc(db,'tokens',me);let list=[];try{const s=await getDoc(ref);list=(s.exists()&&s.data().list)||[]}catch(e){}
-  const old=ls('bz_apptok_'+me);list=[t,...list.filter(x=>x!==t&&x!==old)].slice(0,5);await setDoc(ref,{list,at:Date.now(),appAt:Date.now()},{merge:true});ls('bz_apptok_'+me,t)}catch(e){}}
+  const old=(ls('bz_apptok_'+me)||'').split('|')[0];list=[t,...list.filter(x=>x!==t&&x!==old)].slice(0,5);
+  // appTok/appVer: the server sends older app versions a plain notification (no hooter) until they update
+  await setDoc(ref,{list,at:Date.now(),appAt:Date.now(),appTok:t,appVer:v},{merge:true});ls('bz_apptok_'+me,t+'|'+v)}catch(e){}}
 function appPushNote(n){const st=bzSt()||{},snz=+(ls('bz_appsnooze')||0),later='<button class="lnk pnx" id="appLater" aria-label="Hide for now">Later</button>';
   if(!BzNative.pushToken){n.innerHTML=`<span><b>Update the Buzzstride app</b> so messages and new work reach your phone even when the app is closed.</span><div class="pnb"><a class="go" href="${APK}" target="_blank" rel="noopener">Download the new app</a></div>`;n.hidden=false;return}
   if(appNew&&Date.now()-(+(ls('bz_updsnooze')||0))>6*36e5){n.innerHTML=`<span><b>A new version of the app is ready.</b> Download it and tap Install. Your login stays.</span><div class="pnb"><a class="go" href="${APK}" target="_blank" rel="noopener">Download update</a></div><button class="lnk pnx" id="updLater" aria-label="Hide for now">Later</button>`;n.hidden=false;return}
