@@ -85,12 +85,14 @@ const FCM_ = {
     const data = Object.assign({}, m.data);
     if (!data.kind) { const tg = String(data.tag || ''); data.kind = /^checkout/.test(tg) ? 'checkout' : /^(dsp|wfh-)/.test(tg) ? 'remind' : /^wfh/.test(tg) ? 'wfh' : /^client-dl/.test(tg) ? 'due' : /^(sdays|events)/.test(tg) ? 'event' : /^digest/.test(tg) ? 'daysum' : 'info'; } // which voice the phone plays
     if (m.u) { data.u = m.u; data.id = String(m.id || data.tag || ('p' + Date.now())); data.k = bzAckKey_(m.u, data.id); }
-    // Apps older than 1.7 play a loud hooter for data messages: send them a plain notification on their soft "alerts" channel instead
-    let oldTok = '';
-    if (m.u) { try { const td = bzDoc_('tokens/' + m.u).get(); const x = td.exists ? td.data() : {}; const vn = Number(String(x.appVer || '').split('.')[1] || 0); if (x.appTok && vn && vn < 7) oldTok = x.appTok; } catch (e) {} }
+    // Only phones known to run app 1.7+ (bell + voice) get a silent data message that the app turns into its own alert.
+    // Every other phone (older apps with the hooter, or not yet checked) gets a normal notification shown by Android itself,
+    // on the soft bell channel if the app has it, otherwise on the phone's default sound. No hooter anywhere.
+    let newTok = '';
+    if (m.u) { try { const td = bzDoc_('tokens/' + m.u).get(); const x = td.exists ? td.data() : {}; const vn = Number(String(x.appVer || '').split('.')[1] || 0); if (x.appTok && vn >= 7) newTok = x.appTok; } catch (e) {} }
     for (const token of m.tokens) {
       const msg = { token: token, data: data, webpush: m.webpush || { headers: { Urgency: 'high', TTL: '7200' } }, android: { priority: 'HIGH', ttl: '7200s' } };
-      if (token === oldTok) msg.android.notification = { title: String(data.title || 'Buzzstride'), body: String(data.body || ''), channel_id: 'alerts', sound: 'default', tag: String(data.tag || 'bz'), icon: 'ic_stat' };
+      if (token !== newTok) msg.android.notification = { title: String(data.title || 'Buzzstride'), body: String(data.body || ''), channel_id: 'bell_' + String(data.kind || 'info'), sound: 'default', tag: String(data.tag || 'bz'), icon: 'ic_stat' };
       const r = UrlFetchApp.fetch('https://fcm.googleapis.com/v1/projects/' + BZ_PROJECT + '/messages:send', { method: 'post', contentType: 'application/json', headers: { Authorization: 'Bearer ' + bzTok_(), 'x-goog-user-project': BZ_PROJECT }, payload: JSON.stringify({ message: msg }), muteHttpExceptions: true });
       const c = r.getResponseCode();
       if (c < 300) { ok++; responses.push({ success: true }); continue; }
