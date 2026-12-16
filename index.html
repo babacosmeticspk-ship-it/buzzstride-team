@@ -377,7 +377,7 @@ input,textarea{caret-color:var(--ink)}
 @keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
 
 /* office hours, holidays, fix time */
-.ohg{display:grid;gap:8px}.ohr{display:grid;grid-template-columns:minmax(84px,1fr) 1fr 1fr;gap:8px;align-items:center}
+.ohg{display:grid;gap:8px}.owf{display:grid;gap:6px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(9,11,3,.1);font-size:14px}.owf button{justify-self:start}.ohr{display:grid;grid-template-columns:minmax(84px,1fr) 1fr 1fr;gap:8px;align-items:center}
 .ohd{display:flex;align-items:center;gap:8px;font-weight:600;min-height:44px}.ohd input{width:20px;min-height:20px;height:20px;margin:0}
 .afix{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;padding:12px;border-radius:14px;background:rgba(255,255,255,.7)}
 .afix label{display:grid;gap:4px;font-size:14px;font-weight:600}.afix .afb{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}.afix p{grid-column:1/-1;margin:0;font-size:13px}
@@ -1873,18 +1873,26 @@ function presence(u){const a=todayAtt(u);if(!a)return'off';if(a.out&&a.out>=a.la
 /* ---------- office check: attendance counts only at the office (office Wi-Fi or office location) ---------- */
 let officeReady=false,office={},offState={ok:null,via:'',dist:null,ip:'',at:0},offBusy=null;
 const officeOn=()=>!!(office.on&&(((office.ips||[]).length)||office.lat));
-async function myIP(){try{const r=await fetch('https://api.ipify.org?format=json',{cache:'no-store'});return (await r.json()).ip||''}catch(e){return ''}}
-function myPos(){return new Promise(res=>{if(!navigator.geolocation)return res(null);navigator.geolocation.getCurrentPosition(p=>res(p.coords),()=>res(null),{enableHighAccuracy:true,timeout:12000,maximumAge:60000})})}
+// Public IP of this connection, from whichever service answers first (api.ipify.org is blocked on some Pakistani networks)
+async function myIP(){const get=async(u,f)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),5000);try{const r=await fetch(u,{cache:'no-store',signal:c.signal});const ip=f((await r.text()).trim());if(!/^\d+\.\d+\.\d+\.\d+$/.test(ip||''))throw 0;return ip}finally{clearTimeout(t)}};
+  try{return await Promise.any([get('https://api4.ipify.org?format=json',x=>JSON.parse(x).ip),get('https://ipv4.icanhazip.com',x=>x),get('https://www.cloudflare.com/cdn-cgi/trace',x=>(x.match(/ip=([\d.]+)/)||[])[1])])}catch(e){return ''}}
+let geoErr='';
+function myPos(){const one=o=>new Promise(res=>navigator.geolocation.getCurrentPosition(p=>res(p.coords),e=>{geoErr=e&&e.code===1?'blocked':e&&e.code===3?'timeout':'unavailable';res(null)},o));
+  return (async()=>{if(!navigator.geolocation){geoErr='unavailable';return null}geoErr='';
+    const a=await one({enableHighAccuracy:true,timeout:9000,maximumAge:60000});if(a)return a;if(geoErr==='blocked')return null;
+    return await one({enableHighAccuracy:false,timeout:9000,maximumAge:300000})})()}
 function distM(a,b,c,d){const R=6371e3,r=x=>x*Math.PI/180,h=Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
 function officeCheck(force){if(offBusy)return offBusy;if(!force&&offState.at&&Date.now()-offState.at<45e3)return Promise.resolve(offState);
   offBusy=(async()=>{const prev=offState.ok;const ip=await myIP();let st;
     if(ip&&(office.ips||[]).includes(ip))st={ok:true,via:'wifi',ip,dist:null};
     else{let dist=null,acc=null;if(office.lat){const c=await myPos();if(c){dist=Math.round(distM(c.latitude,c.longitude,office.lat,office.lng));acc=Math.round(c.accuracy||0)}}
-      st=dist!==null&&dist<=(office.radius||150)+Math.min(acc||0,80)?{ok:true,via:'gps',ip,dist,acc}:{ok:false,via:'',ip,dist,acc}}
+      st=dist!==null&&dist<=(+office.radius||150)+Math.min(acc||0,80)?{ok:true,via:'gps',ip,dist,acc}:{ok:false,via:'',ip,dist,acc,geo:dist===null?(geoErr||'unavailable'):''};
+      // The office Wi-Fi's address changes now and then: when the admin is confirmed at the office by location while on Wi-Fi, remember the new address
+      if(st.ok&&admin()&&ip&&!(office.ips||[]).includes(ip)&&(acc||999)<=100&&navigator.connection?.type==='wifi'){const ips=[...(office.ips||[]),ip].slice(-6);updateDoc(doc(db,'config','office'),{ips}).catch(()=>{})}}
     offState={...st,at:Date.now()};offBusy=null;if(prev!==offState.ok&&tab==='att')render();return offState})();return offBusy}
 let openW=0;
 function noteOpen(st){const now=Date.now();if(now-openW<10*60e3)return;openW=now;const T=todayS();
-  setDoc(doc(db,'appopen',`${T}_${me}`),{u:me,date:T,month:T.slice(0,7),opens:arrayUnion(now),last:now,dist:st.dist??null,why:st.dist==null?'location off':'away'},{merge:true}).catch(()=>{})}
+  setDoc(doc(db,'appopen',`${T}_${me}`),{u:me,date:T,month:T.slice(0,7),opens:arrayUnion(now),last:now,dist:st.dist??null,why:st.dist==null?(st.geo==='blocked'?'location blocked':st.geo==='timeout'?'location timeout':'location off'):'away'},{merge:true}).catch(()=>{})}
 let hidBeat=0;
 const ATT_RULE='2026-12-11';
 function coutNudge(mine){if(!mine||mine.out||mine.wfh)return;const o=OH(new Date());if(!o)return;const [h,m]=o[1].split(':').map(Number),d=new Date();d.setHours(h,m,0,0);
@@ -1968,7 +1976,7 @@ function attView(){subDW(month);if(officeOn()&&(!offState.at||Date.now()-offStat
    ${!mine&&wfhOpen?`<form class="wfhf" id="wfhF"><b>Working from home today?</b><span>No location is needed: Wi-Fi or mobile data both work. Upload each finished work with its picture. You need at least ${WFH_MIN} uploads today, or the day counts as absent (1 upload = half day). The admin gets a notification.</span><label>Reason (optional)<input name="why" maxlength="120" autocomplete="off" placeholder="e.g. Not feeling well, client work"></label><div class="afb"><button class="go" type="submit">Start work from home</button><button type="button" class="ghost" id="wfhCancel">Cancel</button></div></form>`:''}
    ${mine?.wfh?`<div class="wfhs ${(dwOf(me,T)?.n||0)>=WFH_MIN?'ok':''}"><b>${(dwOf(me,T)?.n||0)>=WFH_MIN?'Today counts as a full day.':`Upload ${WFH_MIN-(dwOf(me,T)?.n||0)} more finished work${WFH_MIN-(dwOf(me,T)?.n||0)>1?'s':''} with pictures today.`}</b><span>Work from home${mine.wfhWhy?` · ${esc(mine.wfhWhy)}`:''} · started ${esc(hm(mine.in))}. Your time counts from your first upload to your last.</span></div>`:''}
    ${mine?.out?'<button class="lnk ciagain" id="checkin">Back at work? Check in again</button>':''}
-   ${officeOn()&&!mine?.out?`<div class="offv ${offState.ok===null?'':offState.ok?'ok':'no'}"><span>${offState.ok===null?'Checking that you are at the office…':offState.ok?`${svgI('check',3)} At the office · ${offState.via==='wifi'?'office Wi-Fi':'office location'}`:`Not at the office${offState.dist!=null?` · ${offState.dist>=1000?(offState.dist/1000).toFixed(1)+' km':offState.dist+' m'} away`:''}. Only time at the office counts.`}</span><button id="offRecheck" aria-label="Check again">Check again</button></div>`:''}
+   ${officeOn()&&!mine?.out?`<div class="offv ${offState.ok===null?'':offState.ok?'ok':'no'}"><span>${offState.ok===null?'Checking that you are at the office…':offState.ok?`${svgI('check',3)} At the office · ${offState.via==='wifi'?'office Wi-Fi':'office location'}`:(offState.dist==null?(offState.geo==='blocked'?'Location is blocked for this app. Open phone Settings → Apps → Chrome (or Buzzstride) → Permissions → Location → Allow, then press Check again. Or connect to the office Wi-Fi.':offState.geo==='timeout'?'Your phone could not find its location in time. Turn on Location (GPS), stand near a window and press Check again, or connect to the office Wi-Fi.':'Location is off. Turn on Location (GPS) on your phone and press Check again, or connect to the office Wi-Fi. Mobile data works too when location is on.'):`Not at the office · ${offState.dist>=1000?(offState.dist/1000).toFixed(1)+' km':offState.dist+' m'} away. Only time at the office counts.`)}</span><button id="offRecheck" aria-label="Check again">Check again</button></div>`:''}
    <div class="ahstats"><div><b>${mine?esc(hm(mine.in)):'–'}</b><small>In</small></div><div><b>${esc(hTxt)}</b><small>Total today</small></div><div><b>${left?esc(hm(left)):'–'}</b><small>Left</small></div></div>${mine?pingBar(me,mine,T):''}${appCard(mine)}
   </div>
   <div class="card" style="margin-top:16px"><div class="chd"><h2>This week</h2><span class="mut" style="font-size:13px">${esc(mLabel(thisMonth))}</span></div>${weekStrip(me)}
@@ -2004,7 +2012,8 @@ const hm24=ms=>{const d=new Date(ms);return `${pad(d.getHours())}:${pad(d.getMin
 function ohCard(){const up=Object.entries(HOL).filter(([d])=>d>=todayS().slice(0,8)+'01').sort((a,b)=>a[0].localeCompare(b[0]));
   return `<div class="grid2" style="margin-top:16px"><form class="card" id="ohF"><h2>Office hours</h2><p class="mut" style="margin-top:-6px">Check-in, late marks, the closing reminder and reports follow these times.</p>
    <div class="ohg">${[1,2,3,4,5,6,0].map(d=>{const h=OFFICE[d];return `<div class="ohr"><label class="ohd"><input type="checkbox" name="on${d}" ${h?'checked':''}> ${DAYN[d]}</label><input type="time" name="o${d}" value="${h?h[0]:'09:00'}" aria-label="${DAYN[d]} opens"><input type="time" name="c${d}" value="${h?h[1]:'16:00'}" aria-label="${DAYN[d]} closes"></div>`}).join('')}</div>
-   <button class="go" type="submit" style="margin-top:12px">Save hours</button></form>
+   <button class="go" type="submit" style="margin-top:12px">Save hours</button>
+   <div class="owf"><b>Office Wi-Fi</b><span class="mut">${(office.ips||[]).length} address${(office.ips||[]).length===1?'':'es'} saved. The internet company changes it now and then; when you are at the office on its Wi-Fi, press this so check-in by Wi-Fi works again. People on mobile data are checked by location (within ${+office.radius||150} m).</span><button type="button" id="offWifi">Save this Wi-Fi as office Wi-Fi</button></div></form>
   <div class="card"><h2>Holidays</h2><p class="mut" style="margin-top:-6px">Nobody is marked absent and no reminders go out on these days.</p>
    ${up.length?`<ul class="invl">${up.map(([d,n])=>`<li class="invr"><div><b>${esc(fmtD(d))}</b>${n?`<div class="mut" style="font-size:14px">${esc(n)}</div>`:''}</div><button class="pfx" data-holdel="${esc(d)}" aria-label="Remove holiday">${svgI('trash',2)}</button></li>`).join('')}</ul>`:'<p class="mut">No holidays added.</p>'}
    <form id="holF"><div class="formg"><label>Date<input type="date" name="d" required></label><label>Name<input name="n" maxlength="60" autocomplete="off" placeholder="e.g. Quaid-e-Azam Day"></label></div><button class="go" type="submit" style="margin-top:12px">Save holiday</button></form></div></div>`}
@@ -2055,7 +2064,7 @@ function chat(){const other=room==='team'?null:room.split('~').find(x=>x&&x!=='d
   $('#v-chat').innerHTML=`<div class="chatwrap ${chatOpen?'open':''}"><div class="card rooms" id="rooms" style="padding:10px"></div>
   <div class="card thread"><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><button id="backRooms" style="min-height:36px">‹</button><b style="font-size:18px">${esc(roomName(room))}</b>${other?`<span class="mut" style="font-size:13px">· ${presence(other)==='on'?'online':presence(other)==='away'?'away':'offline'}</span>`:''}<button id="clearChat" class="clr ${msgArm==='c'+room?'on':''}" style="margin-left:auto">${msgArm==='c'+room?'Tap again to clear':'Clear chat'}</button></div>
    <div class="msgs" id="msgs"></div>
-   <form class="send" id="chatF"><textarea name="t" rows="1" maxlength="1500" placeholder="Write a message" required></textarea><button class="go" type="submit">Send</button></form></div></div>`;
+   <form class="send" id="chatF"><textarea name="t" rows="1" maxlength="1500" placeholder="Write a message" aria-label="Message" required></textarea><button class="go" type="submit">Send</button></form></div></div>`;
   drawRooms();firstMsgLoad=true;if(!msgUnsub)openRoomSilent();drawThread();markRead()}
 function openRoomSilent(){msgUnsub=onSnapshot(query(collection(db,'chats',room,'msgs'),orderBy('at','desc'),limit(150)),s=>{msgs=s.docs.map(d=>({id:d.id,...d.data()})).reverse();drawThread();markRead()},()=>{})}
 async function delMsg(id){const m=msgs.find(x=>x.id===id);try{await deleteDoc(doc(db,'chats',room,'msgs',id));
@@ -3194,7 +3203,7 @@ document.addEventListener('click',async e=>{
   if(e.target.id==='backRooms'){chatOpen=false;chat();return}
   if(e.target.closest('#wfhBtn')){wfhOpen=true;render();return}
   if(e.target.closest('#wfhCancel')){wfhOpen=false;render();return}
-  if(e.target.closest('#checkin')){toast(officeOn()?'Checking that you are at the office…':'Checking in…');const ok=await beat(true);if(!ok){toast('You are not at the office. Connect to the office Wi-Fi or turn on location.');render();return}coWarn=false;toast('Checked in. Your time is counting.');bzStart();setTimeout(render,600);return}
+  if(e.target.closest('#checkin')){toast(officeOn()?'Checking that you are at the office…':'Checking in…');const ok=await beat(true);if(!ok){toast(offState.geo==='blocked'?'Location is blocked for this app. Allow location in phone settings, or connect to the office Wi-Fi.':offState.geo?'Could not get your location. Turn on Location (GPS) or connect to the office Wi-Fi.':'You are not at the office. Connect to the office Wi-Fi or turn on location.');render();return}coWarn=false;toast('Checked in. Your time is counting.');bzStart();setTimeout(render,600);return}
   if(e.target.closest('#checkout')||e.target.closest('#checkoutAway')){const mine=todayAtt(me);if(!mine||mine.out)return;const away=!!e.target.closest('#checkoutAway');let st={ok:true,via:''};
     if(officeOn()&&!away){toast('Checking that you are at the office…');st=await officeCheck(true);if(!st.ok){coWarn=true;render();return}}
     if(away)st={ok:false,via:''};const now=srvNow();
