@@ -73,16 +73,26 @@ function bzQuery_(colPath, filters, lim) {
   return q;
 }
 const DB_ = { collection: function (p) { return bzQuery_(p, [], 0); }, doc: function (p) { return bzDoc_(p); } };
+/** Receipt key for one notification to one person: the phone sends it back so we know it arrived. */
+function bzAckKey_(u, id) {
+  const P = PropertiesService.getScriptProperties(); let sec = P.getProperty('acksecret');
+  if (!sec) { sec = Utilities.getUuid() + Utilities.getUuid(); P.setProperty('acksecret', sec); }
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, sec + '|' + u + '|' + id).slice(0, 8).map(b => ('0' + (b & 255).toString(16)).slice(-2)).join('');
+}
 const FCM_ = {
   sendEachForMulticast: function (m) {
     let ok = 0; const responses = [];
+    const data = Object.assign({}, m.data);
+    if (m.u) { data.u = m.u; data.id = String(m.id || data.tag || ('p' + Date.now())); data.k = bzAckKey_(m.u, data.id); }
     for (const token of m.tokens) {
-      const r = UrlFetchApp.fetch('https://fcm.googleapis.com/v1/projects/' + BZ_PROJECT + '/messages:send', { method: 'post', contentType: 'application/json', headers: { Authorization: 'Bearer ' + bzTok_(), 'x-goog-user-project': BZ_PROJECT }, payload: JSON.stringify({ message: { token: token, data: m.data, webpush: m.webpush } }), muteHttpExceptions: true });
+      const msg = { token: token, data: data, webpush: m.webpush || { headers: { Urgency: 'high', TTL: '7200' } }, android: { priority: 'HIGH', ttl: '7200s' } };
+      const r = UrlFetchApp.fetch('https://fcm.googleapis.com/v1/projects/' + BZ_PROJECT + '/messages:send', { method: 'post', contentType: 'application/json', headers: { Authorization: 'Bearer ' + bzTok_(), 'x-goog-user-project': BZ_PROJECT }, payload: JSON.stringify({ message: msg }), muteHttpExceptions: true });
       const c = r.getResponseCode();
       if (c < 300) { ok++; responses.push({ success: true }); continue; }
       const t = r.getContentText(); const code = /UNREGISTERED|NOT_FOUND|registration-token-not-registered/.test(t) ? 'messaging/registration-token-not-registered' : /INVALID_ARGUMENT/.test(t) ? 'messaging/invalid-argument' : 'messaging/error-' + c;
       responses.push({ success: false, error: { code: code } });
     }
+    if (m.u) { try { bzDoc_('tokens/' + m.u).set({ lastSent: Date.now(), lastSentN: ok, lastSentId: data.id }, { merge: true }); } catch (e) {} }
     return { successCount: ok, responses: responses };
   }
 };
@@ -91,12 +101,12 @@ const AbortSignal = { timeout: function () { return undefined; } };
 
 
 /** Sends one in-app notification to the person's phones at once. Used by the app (Code.gs op "push") and the robot. */
-const BZ_TITLES = { wfh: 'Work from home', assign: 'New work for you', comment: 'New comment', done: 'Work finished', due: 'Deadline soon', remind: 'Reminder', late: 'Work is late', bill: 'Billing', event: 'New event', leave: 'Leave', daysum: "Today's team work" };
+const BZ_TITLES = { test: 'Test notification', wfh: 'Work from home', assign: 'New work for you', comment: 'New comment', done: 'Work finished', due: 'Deadline soon', remind: 'Reminder', late: 'Work is late', bill: 'Billing', event: 'New event', leave: 'Leave', daysum: "Today's team work" };
 function bzPushTo_(u, n, id) {
   const t = bzDoc_('tokens/' + u).get(); const list = (t.exists && t.data().list) || []; if (!list.length) return 0;
   let title = BZ_TITLES[n.kind] || 'Buzzstride', body = String(n.text || '');
   if (n.kind === 'chat') { const m = body.match(/^(Team chat · )?([^:]{1,60}): ([\s\S]*)$/); if (m) { title = m[2] + (m[1] ? ' · Team chat' : ' sent you a message'); body = m[3]; } else title = 'New message'; }
-  const r = FCM_.sendEachForMulticast({ tokens: list, data: { title: title, body: body.slice(0, 300), tag: 'n-' + (id || Date.now()), url: 'https://babacosmeticspk-ship-it.github.io/buzzstride-team/' }, webpush: { headers: { Urgency: 'high', TTL: '7200' } } });
+  const r = FCM_.sendEachForMulticast({ u: u, id: id, tokens: list, data: { title: title, body: body.slice(0, 300), tag: 'n-' + (id || Date.now()), url: 'https://babacosmeticspk-ship-it.github.io/buzzstride-team/' }, webpush: { headers: { Urgency: 'high', TTL: '7200' } } });
   const bad = []; r.responses.forEach((x, i) => { if (!x.success && /not-registered|invalid-argument/.test(x.error.code)) bad.push(list[i]); });
   if (bad.length) bzDoc_('tokens/' + u).set({ list: list.filter(x => bad.indexOf(x) < 0) }, { merge: true });
   return r.successCount;
@@ -142,7 +152,7 @@ const first = u => (members[u]?.name || u).split(' ')[0];
 let sent = 0;
 function push(u, title, body, tag) {
   const list = tokens[u] || []; if (!list.length) return;
-  const r = fcm.sendEachForMulticast({ tokens: list, data: { title, body, tag: tag || 'bz', url: SITE }, webpush: { headers: { Urgency: 'high', TTL: '7200' } } });
+  const r = fcm.sendEachForMulticast({ u: u, id: (tag || 'bz') + '-' + Date.now(), tokens: list, data: { title, body, tag: tag || 'bz', url: SITE }, webpush: { headers: { Urgency: 'high', TTL: '7200' } } });
   sent += r.successCount;
   const bad = []; r.responses.forEach((x, i) => { if (!x.success && /not-registered|invalid-argument|invalid-registration/.test(x.error?.code || '')) bad.push(list[i]); });
   if (bad.length) { tokens[u] = list.filter(t => !bad.includes(t)); db.doc('tokens/' + u).set({ list: tokens[u] }, { merge: true }); }

@@ -49,6 +49,14 @@ function out_(o) {
 function doPost(e) {
   try {
     const b = JSON.parse(e.postData.contents);
+    if (b.op === 'ack') { // a phone or browser reports that a notification arrived (no login: checked with the receipt key)
+      const u = String(b.u || '').replace(/[^a-z0-9._-]/gi, ''), id = String(b.id || '').slice(0, 120);
+      if (!u || !id || b.k !== bzAckKey_(u, id)) return out_({ error: 'bad receipt' });
+      const via = String(b.via || 'web').replace(/[^a-z-]/gi, '').slice(0, 12), now = Date.now();
+      bzDoc_('tokens/' + u).set({ lastGot: now, lastGotVia: via, lastGotId: id }, { merge: true });
+      if (/^[A-Za-z0-9]{15,}$/.test(id)) { try { bzDoc_('notifs/' + id).update({ got: now, gotVia: via }); } catch (x) {} }
+      return out_({ ok: true });
+    }
     const user = who_(b.t);
     if (!user) return out_({ error: 'not allowed' });
     if (b.op === 'push') { // a team member just made a notification: send it to the phone now
