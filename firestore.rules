@@ -7,8 +7,11 @@ service cloud.firestore {
     function member() { return signedIn() && exists(myDoc()) && get(myDoc()).data.uid == request.auth.uid; }
     function isAdmin() { return member() && get(myDoc()).data.admin == true; }
     function billing() { return member() && (get(myDoc()).data.admin == true || get(myDoc()).data.billing == true); }
-    function checker() { return signedIn() && request.auth.token.email == 'office-checker@buzzstride.team'; }
     function open() { return !exists(/databases/$(database)/documents/meta/setup); }
+    // A time written by a phone must be close to the real time (10 minutes either way)
+    function near(t) { return (t is int || t is float) && math.abs(t - request.time.toMillis()) < 600000; }
+    function changed(k) { return k in request.resource.data.diff(resource.data).affectedKeys(); }
+    function expEditor() { return member() && (get(myDoc()).data.admin == true || get(myDoc()).data.get('exp', false) == true); }
 
     match /meta/{id} {
       allow read: if true;
@@ -16,7 +19,7 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
     match /members/{u} {
-      allow read: if member() || checker();
+      allow read: if member();
       allow create, delete: if isAdmin() || open();
       // A person claims their own username once, by setting uid to their own login.
       allow update: if isAdmin() || (signedIn() && uname() == u && resource.data.uid == ''
@@ -40,10 +43,16 @@ service cloud.firestore {
     match /tasks/{id} {
       allow read: if member();
       allow create, delete: if isAdmin() || open();
-      // Team members may only move their own task forward: progress, status and comment count.
+      // Team members may only move their own task forward: every finished piece needs a picture in the same save.
       allow update: if isAdmin() || (member() && resource.data.who == uname()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'doneN', 'doneAt', 'by', 'lastAct', 'cc', 'pf']))
-        || (member() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cc', 'lastAct', 'pf']));
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'doneN', 'doneAt', 'by', 'lastAct', 'cc', 'pf'])
+        && (resource.data.get('cat', '') == 'del'
+          || ((!changed('doneN') || request.resource.data.get('doneN', 0) <= resource.data.get('doneN', 0)
+               || request.resource.data.get('doneN', 0) - resource.data.get('doneN', 0) <= request.resource.data.get('pf', 0) - resource.data.get('pf', 0))
+            && (request.resource.data.get('status', '') != 'done' || resource.data.get('status', '') == 'done'
+               || request.resource.data.get('doneN', 0) >= request.resource.data.get('target', 1)))))
+        || (member() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cc', 'lastAct', 'pf'])
+          && math.abs(request.resource.data.get('pf', 0) - resource.data.get('pf', 0)) <= 10);
       match /comments/{c} {
         allow read: if member();
         allow create: if member() && request.resource.data.by == uname();
@@ -65,12 +74,12 @@ service cloud.firestore {
     }
     match /invImg/{id} {
       allow read, create: if billing();
-      allow delete: if isAdmin() || billing();
+      allow delete: if isAdmin() || (billing() && !exists(/databases/$(database)/documents/invoices/$(id)));
       allow update: if isAdmin();
     }
     match /notifs/{id} {
       allow read: if member() && (resource.data.to == uname() || isAdmin());
-      allow create: if member();
+      allow create: if member() && request.resource.data.by == uname();
       allow update: if member() && resource.data.to == uname()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
       allow delete: if isAdmin() || (member() && resource.data.to == uname());
@@ -92,8 +101,10 @@ service cloud.firestore {
       allow delete: if isAdmin() || (member() && resource.data.by == uname());
     }
     match /dspFull/{id} {
-      allow read, create: if member();
-      allow delete: if member();
+      allow read: if member();
+      allow create: if member() && (!('by' in request.resource.data) || request.resource.data.by == uname());
+      allow delete: if isAdmin() || (member() && (resource.data.get('by', '') == uname()
+        || !exists(/databases/$(database)/documents/dspPhotos/$(id))));
       allow update: if isAdmin();
     }
     // Special days added by the admin (client launches, brand anniversaries)
@@ -112,6 +123,10 @@ service cloud.firestore {
       allow create: if isAdmin() || (member() && request.resource.data.by == uname());
       allow delete: if isAdmin() || (member() && resource.data.by == uname());
     }
+    // Lets the admin read all task comments at once (weekly backup)
+    match /{path=**}/comments/{c} {
+      allow read: if isAdmin();
+    }
     // Lets the admin list all proof screenshots at once
     match /{path=**}/proofs/{p} {
       allow read: if member();
@@ -129,32 +144,17 @@ service cloud.firestore {
       allow delete: if isAdmin() || (member() && resource.data.by == uname());
     }
     match /logFull/{id} {
-      allow read, create: if member();
-      allow delete: if member();
+      allow read: if member();
+      allow create: if member() && (!('by' in request.resource.data) || request.resource.data.by == uname());
+      allow delete: if isAdmin() || (member() && (resource.data.get('by', '') == uname()
+        || !exists(/databases/$(database)/documents/uploads/$(id))));
       allow update: if isAdmin();
-    }
-    // Office Wi-Fi checker: an office computer saves which team phones are on the office Wi-Fi
-    // Buzzstride Android app: each phone writes its own office minutes
-    match /phoneseen/{id} {
-      allow read: if member();
-      allow create, update: if member() && request.resource.data.u == uname()
-        && id == request.resource.data.date + '_' + uname();
-      allow delete: if isAdmin();
-    }
-    match /wifiseen/{id} {
-      allow read: if member();
-      allow write: if checker() || isAdmin();
-    }
-    match /checker/{id} {
-      allow read: if member();
-      allow write: if checker() || isAdmin();
     }
     // Trends board: written by the robot (admin SDK) or an admin
     match /trends/{id} {
       allow read: if member();
       allow write: if isAdmin();
     }
-    // Leave days
     // Signed client agreements (pictures): admin only
     match /agreements/{id} {
       allow read, create, update, delete: if isAdmin();
@@ -163,20 +163,37 @@ service cloud.firestore {
     match /spend/{id} {
       allow read, create, update, delete: if billing();
     }
-    // Daily expenses: everyone can see; only Mafia Mehtab and Hamza can add, change or delete
+    // Daily expenses: everyone can see; only the admin and people the admin allows (members.exp) can change them
     match /expenses/{id} {
       allow read: if member();
-      allow create, update, delete: if member() && (uname() == 'mehtab' || uname() == 'hamza');
+      allow create, update, delete: if expEditor();
+    }
+    // Daily work summary per person (how many finished works with pictures, how many after office hours)
+    match /daywork/{id} {
+      allow read: if member();
+      allow create: if isAdmin() || (member() && request.resource.data.u == uname() && id == request.resource.data.date + '_' + uname()
+        && near(request.resource.data.last) && request.resource.data.keys().hasOnly(['u', 'date', 'month', 'n', 'nAfter', 'first', 'last']));
+      allow update: if isAdmin() || (member() && resource.data.u == uname() && request.resource.data.u == uname()
+        && near(request.resource.data.last) && request.resource.data.n >= resource.data.n
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n', 'nAfter', 'first', 'last']));
+      allow delete: if isAdmin();
     }
     match /leaves/{id} {
       allow read: if member();
       allow create, update: if isAdmin() || (member() && request.resource.data.u == uname() && request.resource.data.by == uname());
       allow delete: if isAdmin() || (member() && resource.data.u == uname());
     }
+    // Attendance: the first check-in of the day can never be changed by the person, and every time must be the real time.
     match /attendance/{id} {
       allow read: if member();
-      allow create: if (member() && request.resource.data.u == uname()) || isAdmin();
-      allow update: if (member() && resource.data.u == uname() && request.resource.data.u == uname()) || isAdmin();
+      allow create: if isAdmin() || (member() && request.resource.data.u == uname()
+        && id == request.resource.data.date + '_' + uname()
+        && near(request.resource.data['in']) && near(request.resource.data.last));
+      allow update: if isAdmin() || (member() && resource.data.u == uname() && request.resource.data.u == uname()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['last', 'vlast', 'out', 'outOk', 'outVia', 'via', 'inVia'])
+        && (!changed('last') || near(request.resource.data.last))
+        && (!changed('vlast') || near(request.resource.data.vlast))
+        && (!changed('out') || request.resource.data.out == null || near(request.resource.data.out)));
       allow delete: if isAdmin();
     }
     match /chats/{room} {
@@ -194,7 +211,23 @@ service cloud.firestore {
       allow read, write: if member() && uname() == u;
     }
     match /tokens/{u} {
-      allow read, write: if member() && uname() == u;
+      allow read: if member() && (uname() == u || isAdmin()); // the admin sees who has notifications on
+      allow write: if member() && uname() == u;
+    }
+    // Voice meetings: only the people invited see a meeting; phones swap connection details through /sig
+    match /meets/{id} {
+      allow read: if member() && (uname() in resource.data.invited || isAdmin());
+      allow create: if member() && request.resource.data.by == uname() && uname() in request.resource.data.invited
+        && request.resource.data.invited.size() <= 30;
+      allow update: if member() && (uname() in resource.data.invited || isAdmin()) && (
+        resource.data.by == uname() || isAdmin()
+        || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['here'])
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'startedAt', 'here']) && request.resource.data.status == 'live'));
+      allow delete: if isAdmin() || (member() && resource.data.by == uname());
+      match /sig/{s} {
+        allow create: if member() && request.resource.data.from == uname();
+        allow read, delete: if member() && (resource.data.to == uname() || resource.data.from == uname());
+      }
     }
   }
 }

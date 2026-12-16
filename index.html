@@ -99,6 +99,34 @@ main.wrap{perspective:1600px}
 .av i{position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-radius:50%;background:#B8BCA8;border:2px solid #fff}
 .av.on i{background:#2FBF4A;box-shadow:0 0 0 3px #2fbf4a33}
 .av.away i{background:#F2B705}
+.meets{margin:0 0 14px}.meets .mth{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}.meets h2{display:flex;align-items:center;gap:8px;margin:0;font-size:19px}.meets h2 svg{width:22px;height:22px}
+.mth .go{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:8px 16px}.mth .go svg,.mta .go svg,.mtb .go svg{width:18px;height:18px}
+.mtr{display:flex;align-items:center;gap:12px;padding:10px;border-radius:16px;background:#F6F8EE;margin-top:8px;flex-wrap:wrap}.mtr.live{background:#F1FFC4;box-shadow:inset 0 0 0 1.5px #B5DF00}
+.mti{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#090B03;color:#D1FB01;flex:none}.mti svg{width:20px;height:20px}
+.mtr.live .mti{animation:mtpulse 1.6s ease-in-out infinite}@keyframes mtpulse{50%{box-shadow:0 0 0 6px rgba(181,223,0,.35)}}
+.mtx{flex:1 1 180px;min-width:0}.mtx b{display:block;font-size:16px;overflow-wrap:anywhere}.mtx small{display:block;color:var(--mute2);font-size:13px;margin-top:2px}
+.mtp{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}.mtp i,.mtbp i{display:block;border-radius:50%;opacity:.45}.mtp i.on,.mtbp i{opacity:1}.mtp .avt,.mtbp .avt{width:26px!important;height:26px!important;font-size:10px}
+.mta{display:flex;align-items:center;gap:8px;margin-left:auto}.mta .go{display:inline-flex;align-items:center;gap:6px;min-height:42px}.mtin{font-size:13px;color:#2B6A06}
+.mcall{min-height:36px;min-width:40px;display:inline-grid;place-items:center;padding:0 10px;margin-left:auto}.mcall svg{width:19px;height:19px}.mcall+.clr{margin-left:6px!important}
+.mtm{position:fixed;inset:0;z-index:60;background:rgba(9,11,3,.62);display:flex;align-items:flex-end;justify-content:center;padding:12px}
+@media(min-width:701px){.mtm{align-items:center}}
+#meetM #meetF.mtf{background:#fff!important}.mtf{background:#fff!important;opacity:1!important;animation:none!important;transform:none!important;backdrop-filter:none!important;box-shadow:0 30px 60px -20px rgba(9,11,3,.6)!important;padding:18px!important;border-radius:24px!important;width:100%;max-width:520px;max-height:calc(100dvh - 24px);overflow:auto;display:grid;gap:12px;margin:0}.mtf .mth{display:flex;align-items:center;justify-content:space-between;gap:10px}.mtf h2{display:flex;align-items:center;gap:8px;margin:0;font-size:19px}.mtf h2 svg{width:22px;height:22px}
+.mtf label{display:grid;gap:6px;font-weight:600;font-size:14px}.mtf input[type=text],.mtf input:not([type]),.mtf input[name=title],.mtf input[type=datetime-local]{min-height:46px}
+.mtw{display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.mtpk{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.mtpi{display:flex!important;grid-template-columns:none;align-items:center;gap:8px!important;padding:8px 10px;font-size:14px;border-radius:14px;background:#F6F8EE;cursor:pointer;min-height:48px;font-weight:600}.mtpi.on{background:#F1FFC4;box-shadow:inset 0 0 0 1.5px #B5DF00}.mtpi input{position:absolute;opacity:0;width:1px;height:1px}.mtpi{position:relative}.mtpi:has(input:focus-visible){outline:2px solid #090B03;outline-offset:2px}.mtpi.on .avt{box-shadow:0 0 0 2px #fff,0 0 0 4px #090B03}.mtpi span:last-child{overflow-wrap:normal;word-break:normal;line-height:1.2;min-width:0}.mtpi .avt{width:30px!important;height:30px!important;font-size:11px}.mtpi input{min-height:0!important;padding:0!important;box-shadow:none!important}
+.mtseg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:16px;background:#F0F2E8}.mtseg label{display:flex!important;align-items:center;justify-content:center;gap:6px;min-height:42px;border-radius:12px;cursor:pointer}.mtseg label:has(input:checked){background:linear-gradient(180deg,#F6FFB0,#D1FB01)}.mtseg input{accent-color:#090B03;width:18px!important;height:18px!important;min-height:0!important;padding:0!important;margin:0;box-shadow:none!important;flex:none}
+.mtf .go[type=submit]{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;font-size:16px}.mtf .go svg{width:20px;height:20px}
+.mtbar{position:fixed;z-index:40;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom));display:grid;justify-items:center;gap:4px;pointer-events:none}
+@media(min-width:761px){.mtbar{bottom:20px;left:auto;right:20px;width:420px}}
+.mtb{pointer-events:auto;width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:22px;background:#090B03;color:#fff;box-shadow:0 18px 40px -16px rgba(9,11,3,.7)}
+.mtb .go{display:inline-flex;align-items:center;gap:6px;min-height:42px}.mtb .lnk{color:#C9CFB3}
+.mtbl{flex:1;min-width:0}.mtbl b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mtbl small{display:block;color:#B5BC9C;font-size:12px}
+.mtbp{display:flex;gap:4px;flex-wrap:wrap;max-width:40%}.mtbp i{box-shadow:0 0 0 2px #090B03;transition:box-shadow .15s}.mtbp i.talk{box-shadow:0 0 0 2px #090B03,0 0 0 4px #D1FB01}.mtbp i.connecting{opacity:.45}
+.mtbb{display:flex;gap:6px}.mtk{all:unset;cursor:pointer;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#2A2E1E;color:#fff}.mtk svg{width:20px;height:20px}.mtk.off{background:#FFE0DA;color:#B42318}.mtk.end{background:#E5372B}.mtk:focus-visible{outline:2px solid #D1FB01;outline-offset:2px}
+.mtendall{pointer-events:auto;font-size:13px;color:#fff!important;background:#090B03cc;padding:4px 12px;border-radius:99px}
+body.hasmt main{padding-bottom:110px}
+@media(max-width:420px){.mtb{flex-wrap:wrap}.mtbl{flex:1 1 60%}.mtbp{max-width:none;order:3;flex:1 1 100%}}
 .chatwrap{display:grid;grid-template-columns:260px minmax(0,1fr);gap:14px;min-height:62vh}
 .rooms{display:grid;gap:6px;align-content:start}
 .room{display:flex;gap:10px;align-items:center;text-align:left;border-radius:16px;padding:8px 10px;min-height:54px;background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.8);width:100%}
@@ -1767,7 +1795,7 @@ let hootCtx=null,hootAt=0;
 function hootUnlock(){try{if(!hootCtx){const C=window.AudioContext||window.webkitAudioContext;if(C)hootCtx=new C()}if(hootCtx&&hootCtx.state==='suspended')hootCtx.resume()}catch(e){}}
 addEventListener('pointerdown',hootUnlock,{passive:true});addEventListener('keydown',hootUnlock);
 // Bell + voice: "New work has arrived", "Task completed"... one clip per kind of alert (voice/<kind>.mp3)
-const VOICE_KINDS=['assign','done','chat','comment','due','late','remind','checkout','leave','wfh','bill','event','test','info'],voiceBuf={};
+const VOICE_KINDS=['assign','done','chat','comment','due','late','remind','checkout','leave','wfh','bill','event','test','info','meet'],voiceBuf={};
 async function ring(kind){const now=Date.now();if(now-hootAt<3500)return;
   if(window.BzNative&&window.BzNative.pushToken)return; // the new Android app plays the bell and voice itself
   const k=VOICE_KINDS.includes(kind)?kind:'info';
@@ -1839,7 +1867,7 @@ function start(user,retry=0){
   // Password was reset by Hamza (login removed): sign out and show how to make a new password
   if(!retry&&user.getIdToken)user.getIdToken(true).catch(e=>{const c=e&&e.code||'';if(/user-not-found|user-token-expired|user-disabled|invalid-user-token/.test(c))pwReset()});
   const err=()=>{if(retry<2)setTimeout(()=>start(user,retry+1),1500);else{getDoc(doc(db,'members',me)).then(d=>{if(d.exists()&&(d.data().uid||'')!==user.uid)pwReset();else status('Your login is not active. Ask Hamza to check the team list.')}).catch(()=>pwReset())}};
-  unsubs.push(onSnapshot(collection(db,'members'),s=>{members={};s.forEach(d=>members[d.id]=d.data());const had=!!meDoc,hadB=canBill();meDoc=members[me]||null;if(canBill()!==hadB||(meDoc&&!had)){subInv();subSpend();if(admin()&&!agrUnsub)subAgr()}status(meDoc?'':'Your login is not active. Ask Hamza.');rr();pushPrompt();if(meDoc&&!had)beat()},err));
+  unsubs.push(onSnapshot(collection(db,'members'),s=>{members={};s.forEach(d=>members[d.id]=d.data());const had=!!meDoc,hadB=canBill();meDoc=members[me]||null;if(canBill()!==hadB||(meDoc&&!had)){subInv();subSpend();if(admin()&&!agrUnsub)subAgr()}status(meDoc?'':'Your login is not active. Ask Hamza.');rr();pushPrompt();if(meDoc&&!had){beat();subMeets()}},err));
   unsubs.push(onSnapshot(collection(db,'clients'),s=>{clients={};s.forEach(d=>clients[d.id]=d.data());rr()},()=>{}));
   // Tasks: the last three months plus everything still open. Older months load only when picked.
   unsubs.push(onSnapshot(query(collection(db,'tasks'),where('month','>=',TK_CUT)),s=>{tkA=Object.fromEntries(s.docs.map(d=>[d.id,{id:d.id,...d.data()}]));tkMerge()},()=>{}));
@@ -2109,9 +2137,110 @@ function drawRooms(){const el=$('#rooms');if(!el)return;const list=['team',...me
 function drawThread(){const el=$('#msgs');if(!el)return;const near=el.scrollHeight-el.scrollTop-el.clientHeight<120;const shown=msgs.filter(m=>m.at>(clearAt[room]||0));
   el.innerHTML=shown.length?shown.map(m=>`<div class="msg ${m.by===me?'me':''}">${room==='team'&&m.by!==me?`<b>${esc(members[m.by]?.name||m.by)}</b>`:''}${linkify(m.text)}<small>${esc(hm(m.at))}${dObj(todayS()).getTime()>m.at?' · '+esc(fmtD(dStr(new Date(m.at)))):''}${m.by===me||admin()?` <button class="mdel ${msgArm==='m'+m.id?'on':''}" data-delmsg="${esc(m.id)}" aria-label="Delete message">${msgArm==='m'+m.id?'Delete for everyone?':svgI('trash',2)}</button>`:''}</small></div>`).join(''):`<p class="mut" style="margin:auto;text-align:center">${clearAt[room]?'Chat cleared. New messages will show here.':'No messages yet. Say hello.'}</p>`;
   if(near||firstMsgLoad){el.scrollTop=el.scrollHeight;firstMsgLoad=false}}
+/* ---------- voice meetings: audio only, phone to phone (WebRTC), set up from Chat ---------- */
+Object.assign(IC,{mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>',
+  micoff:'<path d="M15 9.4V6a3 3 0 0 0-5.7-1.3M9 9v2a3 3 0 0 0 4.8 2.4M5.5 11a6.5 6.5 0 0 0 10.8 4.9M18.5 11a6.4 6.4 0 0 1-.6 2.7M12 17.5V21M8.5 21h7M3 3l18 18"/>',
+  hang:'<path d="M3.5 14.5c4.6-4 12.4-4 17 0l-1.8 2.6a1.5 1.5 0 0 1-1.9.5l-2.3-1a1.5 1.5 0 0 1-.9-1.4V13.6a10 10 0 0 0-3.2 0v1.6a1.5 1.5 0 0 1-.9 1.4l-2.3 1a1.5 1.5 0 0 1-1.9-.5z"/>',
+  spk:'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/>'});
+const ICE_CFG={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']}]};
+let meets=[],meetUnsub=null,call=null,meetForm=null,meetTick=null;const meetHide=new Set();
+let armKey='';function confirmArm(key,btn,label){if(armKey===key){armKey='';return true}armKey=key;btn.textContent=label;setTimeout(()=>{if(armKey===key){armKey='';meetBar();drawMeets()}},4000);return false}
+const meetLive=m=>m.status==='live',meetHost=m=>m.by===me||admin();
+const meetName=m=>m.title||(m.invited.length===2?`Call with ${members[m.invited.find(u=>u!==me)]?.name||''}`:'Voice meeting');
+function subMeets(){if(meetUnsub)meetUnsub();
+  meetUnsub=onSnapshot(query(collection(db,'meets'),where('invited','array-contains',me)),s=>{
+    meets=s.docs.map(d=>({id:d.id,...d.data()})).filter(m=>m.status!=='ended'&&(m.at||m.created||0)>Date.now()-864e5*2).sort((a,b)=>(a.at||0)-(b.at||0));
+    if(call&&!meets.find(m=>m.id===call.id&&meetLive(m)))leaveCall('The meeting has ended.');
+    meetBar();if(tab==='chat')drawMeets()},()=>{})}
+/* Who is in a live meeting right now (from each phone's heartbeat) */
+const inCall=m=>Object.entries(m.here||{}).filter(([u,t])=>Date.now()-t<45e3).map(([u])=>u);
+function meetsH(){const live=meets.filter(meetLive),next=meets.filter(m=>m.status==='scheduled');
+  const row=m=>{const ppl=inCall(m),soon=m.status==='scheduled'&&m.at-Date.now()<15*60e3,mine=call&&call.id===m.id;
+    return `<div class="mtr ${meetLive(m)?'live':''}"><span class="mti">${svgI(meetLive(m)?'mic':'cal',2)}</span><span class="mtx"><b>${esc(meetName(m))}</b><small>${meetLive(m)?`Live now · ${ppl.length} in the meeting`:`${esc(fmtD(dStr(new Date(m.at))))} · ${esc(hm(m.at))}`} · by ${esc(members[m.by]?.name||m.by)}</small><span class="mtp">${m.invited.map(u=>`<i class="${ppl.includes(u)?'on':''}" title="${esc(members[u]?.name||u)}">${avH(u,'xs')}</i>`).join('')}</span></span>
+    <span class="mta">${mine?'<b class="mtin">You are in</b>':(meetLive(m)||soon)?`<button class="go" data-mjoin="${esc(m.id)}">${svgI('mic',2)} Join</button>`:''}${meetHost(m)&&!mine?`<button class="lnk" data-mend="${esc(m.id)}">${meetLive(m)?'End':'Cancel'}</button>`:''}</span></div>`};
+  return `<div class="card meets"><div class="mth"><h2>${svgI('mic',2)} Voice meetings</h2><button class="go" id="meetNew">${svgI('plus',2)} New meeting</button></div>
+   ${live.length||next.length?live.concat(next).map(row).join(''):'<p class="mut" style="margin:4px 0 0">No meetings right now. Start one and pick who joins. Everyone you add gets a notification.</p>'}</div>`}
+function drawMeets(){const el=$('#meetsBox');if(el)el.innerHTML=meetsH()}
+/* New meeting form */
+function meetNew(pre){meetForm={sel:new Set(pre||[]),when:'now'};drawMeetForm()}
+function drawMeetForm(){let m=$('#meetM');if(!m){m=document.createElement('div');m.id='meetM';m.className='mtm';document.body.appendChild(m)}
+  if(!meetForm){m.hidden=true;return}m.hidden=false;const ms=memberList().filter(x=>x.id!==me),all=ms.every(x=>meetForm.sel.has(x.id));
+  const d=new Date(Date.now()+30*60e3),dv=`${dStr(d)}T${pad(d.getHours())}:${pad(Math.floor(d.getMinutes()/5)*5)}`;
+  m.innerHTML=`<form class="mtf card" id="meetF" role="dialog" aria-modal="true" aria-labelledby="mtfT"><div class="mth"><h2 id="mtfT">${svgI('mic',2)} New voice meeting</h2><button type="button" class="lnk" id="meetX" aria-label="Close">Close</button></div>
+   <label>Topic (optional)<input name="title" maxlength="60" placeholder="e.g. Daily plan, Client review"></label>
+   <div class="mtw"><b>Who joins</b><button type="button" class="lnk" id="meetAll">${all?'Clear all':'Select everyone'}</button></div>
+   <div class="mtpk">${ms.map(x=>`<label class="mtpi ${meetForm.sel.has(x.id)?'on':''}"><input type="checkbox" data-mpick="${esc(x.id)}" ${meetForm.sel.has(x.id)?'checked':''}>${avH(x.id,'s')}<span>${esc(x.name)}</span></label>`).join('')}</div>
+   <div class="mtw"><b>When</b></div>
+   <div class="seg mtseg" role="radiogroup"><label><input type="radio" name="when" value="now" ${meetForm.when==='now'?'checked':''}> Start now</label><label><input type="radio" name="when" value="later" ${meetForm.when==='later'?'checked':''}> Later</label></div>
+   ${meetForm.when==='later'?`<label>Date and time<input type="datetime-local" name="at" value="${dv}" required></label>`:''}
+   <p class="mut" style="font-size:13px;margin:2px 0 0">Voice only. Everyone you pick gets a notification with the bell. Works on the app and in Chrome.</p>
+   <button class="go" type="submit" ${meetForm.sel.size?'':'disabled'}>${meetForm.when==='now'?svgI('mic',2)+' Start meeting':svgI('cal',2)+' Arrange meeting'}</button></form>`}
+async function meetCreate(f){const title=f.title.value.trim().slice(0,60),inv=[me,...meetForm.sel],later=meetForm.when==='later';
+  const at=later?new Date(f.at.value).getTime():Date.now();if(later&&!(at>Date.now()-60e3)){toast('Pick a time that is still to come.');return}
+  try{const r=await addDoc(collection(db,'meets'),{title,by:me,invited:inv,status:later?'scheduled':'live',at,created:Date.now(),here:{}});
+    const nm=title||'voice meeting',who=meDoc?.name||me;
+    for(const u of meetForm.sel)notify(u,later?`${who} arranged a voice meeting "${nm}" on ${fmtD(dStr(new Date(at)))} at ${hm(at)}. Open Chat to join.`:`${who} started a voice meeting "${nm}". Open Chat and tap Join.`,'','meet');
+    meetForm=null;drawMeetForm();if(!later)joinCall(r.id);else toast('Meeting arranged. Everyone got a notification.')}catch(e){toast('Could not create the meeting. Check your internet.')}}
+/* ---- the call ---- */
+async function joinCall(id){if(call){if(call.id===id)return;await leaveCall()}
+  let m=meets.find(x=>x.id===id);if(!m){try{const d=await getDoc(doc(db,'meets',id));if(d.exists())m={id,...d.data()}}catch(e){}}if(!m||m.status==='ended'){toast('This meeting has ended.');return}
+  if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection){toast('This phone or browser cannot do voice meetings. Update the app or use Chrome.');return}
+  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false})}
+  catch(e){toast(e&&e.name==='NotAllowedError'?'Allow the microphone for this app, then tap Join again.':'Could not start the microphone.');return}
+  call={id,stream,pcs:{},unsubs:[],done:new Set(),t0:Date.now(),muted:false,spk:true,lvl:{}};hootUnlock();
+  try{if(m.status==='scheduled')await updateDoc(doc(db,'meets',id),{status:'live',startedAt:Date.now()})}catch(e){}
+  const beat=()=>updateDoc(doc(db,'meets',id),{['here.'+me]:Date.now()}).catch(()=>{});beat();call.beatT=setInterval(beat,15e3);
+  // signals sent to me
+  call.unsubs.push(onSnapshot(query(collection(db,'meets',id,'sig'),where('to','==',me)),s=>{s.docs.forEach(d=>{if(call&&!call.done.has(d.id)){call.done.add(d.id);onSig(d.data());deleteDoc(d.ref||doc(db,'meets',id,'sig',d.id)).catch(()=>{})}})},()=>{}));
+  // the meeting doc: who is here
+  call.unsubs.push(onSnapshot(doc(db,'meets',id),s=>{if(!call)return;const mm=s.exists()?{id,...s.data()}:null;if(!mm||mm.status==='ended'){leaveCall('The meeting has ended.');return}
+    const here=inCall(mm).filter(u=>u!==me);
+    for(const u of here)if(!call.pcs[u]&&me>u)connectTo(u,true); // the person with the later name calls, so two phones never call each other at once
+    for(const u of Object.keys(call.pcs))if(!here.includes(u)&&Date.now()-(call.pcs[u].t||0)>20e3)dropPeer(u);
+    meetBar()},()=>{}));
+  meetTick=setInterval(()=>{meetLevels();meetBar()},500);
+  try{window.BzNative?.speaker&&BzNative.speaker(true)}catch(e){}
+  toast('You joined the meeting. Your microphone is on.');meetBar();if(tab==='chat')drawMeets()}
+function newPeer(u){const pc=new RTCPeerConnection(ICE_CFG),p={pc,t:Date.now(),audio:new Audio(),q:[]};p.audio.autoplay=true;p.audio.playsInline=true;
+  call.stream.getTracks().forEach(t=>pc.addTrack(t,call.stream));
+  pc.onicecandidate=e=>{if(e.candidate)sig(u,'ice',e.candidate.toJSON())};
+  pc.ontrack=e=>{p.audio.srcObject=e.streams[0];p.audio.play().catch(()=>{});watchLevel(u,e.streams[0])};
+  pc.onconnectionstatechange=()=>{if(!call)return;if(pc.connectionState==='failed'){dropPeer(u);if(me>u)setTimeout(()=>{if(call&&!call.pcs[u])connectTo(u,true)},1500)}meetBar()};
+  call.pcs[u]=p;return p}
+async function connectTo(u,offer){const p=newPeer(u);if(offer){const o=await p.pc.createOffer({offerToReceiveAudio:true});await p.pc.setLocalDescription(o);sig(u,'offer',{type:o.type,sdp:o.sdp})}return p}
+function sig(to,t,d){if(!call)return;addDoc(collection(db,'meets',call.id,'sig'),{from:me,to,t,d,at:Date.now()}).catch(()=>{})}
+async function onSig(m){if(!call||!m||!m.from)return;const u=m.from;try{
+  if(m.t==='offer'){if(call.pcs[u])dropPeer(u);const p=await connectTo(u,false);await p.pc.setRemoteDescription(m.d);for(const c of p.q.splice(0))await p.pc.addIceCandidate(c).catch(()=>{});const a=await p.pc.createAnswer();await p.pc.setLocalDescription(a);sig(u,'answer',{type:a.type,sdp:a.sdp})}
+  else if(m.t==='answer'){const p=call.pcs[u];if(p&&p.pc.signalingState==='have-local-offer'){await p.pc.setRemoteDescription(m.d);for(const c of p.q.splice(0))await p.pc.addIceCandidate(c).catch(()=>{})}}
+  else if(m.t==='ice'){const p=call.pcs[u];if(!p)return;if(p.pc.remoteDescription)await p.pc.addIceCandidate(m.d).catch(()=>{});else p.q.push(m.d)}}catch(e){}}
+function dropPeer(u){const p=call&&call.pcs[u];if(!p)return;try{p.pc.close()}catch(e){}try{p.audio.srcObject=null}catch(e){}delete call.pcs[u];delete call.lvl[u]}
+async function leaveCall(why){if(!call)return;const c=call;call=null;clearInterval(c.beatT);clearInterval(meetTick);c.unsubs.forEach(f=>f());
+  Object.values(c.pcs).forEach(p=>{try{p.pc.close()}catch(e){}});c.stream.getTracks().forEach(t=>t.stop());
+  try{window.BzNative?.callEnd&&BzNative.callEnd()}catch(e){}
+  updateDoc(doc(db,'meets',c.id),{['here.'+me]:0}).catch(()=>{});if(why)toast(why);meetBar();if(tab==='chat')drawMeets()}
+async function endMeet(id){try{await updateDoc(doc(db,'meets',id),{status:'ended',ended:Date.now()})}catch(e){toast('Could not end the meeting.')}if(call&&call.id===id)leaveCall('Meeting ended for everyone.')}
+function toggleMute(){if(!call)return;call.muted=!call.muted;call.stream.getAudioTracks().forEach(t=>t.enabled=!call.muted);meetBar()}
+/* Who is talking: a ring around their picture */
+function watchLevel(u,stream){try{hootUnlock();const c=hootCtx;if(!c)return;const src=c.createMediaStreamSource(stream),an=c.createAnalyser();an.fftSize=512;src.connect(an);call.lvl[u]=an}catch(e){}}
+function meetLevels(){if(!call)return;if(!call.lvl[me]&&call.stream)watchLevel(me,call.stream);const buf=new Uint8Array(256);call.talk={};
+  for(const [u,an] of Object.entries(call.lvl)){an.getByteTimeDomainData(buf);let s=0;for(const v of buf){const x=(v-128)/128;s+=x*x}call.talk[u]=Math.sqrt(s/buf.length)>0.04&&!(u===me&&call.muted)}}
+/* Bar at the bottom: live meeting to join, or the meeting you are in */
+function meetBar(){let b=$('#meetBar');if(!b){b=document.createElement('div');b.id='meetBar';b.className='mtbar';b.setAttribute('role','region');b.setAttribute('aria-label','Voice meeting');document.body.appendChild(b)}
+  if(!meDoc){b.hidden=true;return}
+  if(call){const m=meets.find(x=>x.id===call.id)||{invited:[me],title:''},sec=Math.floor((Date.now()-call.t0)/1000),ppl=[me,...Object.keys(call.pcs)],talk=call.talk||{};
+    const st=u=>{if(u===me)return '';const p=call.pcs[u];return p&&p.pc.connectionState==='connected'?'':' connecting'};
+    b.innerHTML=`<div class="mtb in"><span class="mtbl"><b>${esc(meetName(m))}</b><small>${pad(Math.floor(sec/60))}:${pad(sec%60)} · ${ppl.length} ${ppl.length>1?'people':'person'}${Object.keys(call.pcs).some(u=>st(u))?' · connecting…':''}</small></span>
+     <span class="mtbp">${ppl.map(u=>`<i class="${talk[u]?'talk':''}${st(u)}" title="${esc(members[u]?.name||u)}">${avH(u,'xs')}</i>`).join('')}</span>
+     <span class="mtbb"><button class="mtk ${call.muted?'off':''}" id="mtMute" aria-pressed="${call.muted}" aria-label="${call.muted?'Turn microphone on':'Mute microphone'}">${svgI(call.muted?'micoff':'mic',2)}</button>${window.BzNative?.speaker?`<button class="mtk ${call.spk?'':'off'}" id="mtSpk" aria-pressed="${call.spk}" aria-label="Loudspeaker">${svgI('spk',2)}</button>`:''}<button class="mtk end" id="mtLeave" aria-label="Leave meeting">${svgI('hang',2)}</button></span></div>
+     ${meetHost(m)?`<button class="lnk mtendall" data-mend="${esc(call.id)}">End for everyone</button>`:''}`;b.hidden=false;document.body.classList.add('hasmt');return}
+  const live=meets.find(m=>meetLive(m)&&inCall(m).length&&!meetHide.has(m.id));
+  if(live){b.innerHTML=`<div class="mtb"><span class="mtbl"><b>${esc(meetName(live))}</b><small>${esc(members[live.by]?.name||'')} · ${inCall(live).length} in the meeting now</small></span><button class="go" data-mjoin="${esc(live.id)}">${svgI('mic',2)} Join</button><button class="lnk" data-mhide="${esc(live.id)}" aria-label="Hide">Later</button></div>`;b.hidden=false;document.body.classList.add('hasmt');return}
+  b.hidden=true;document.body.classList.remove('hasmt')}
+addEventListener('beforeunload',()=>{if(call)updateDoc(doc(db,'meets',call.id),{['here.'+me]:0}).catch(()=>{})});
+
 function chat(){const other=room==='team'?null:room.split('~').find(x=>x&&x!=='dm'&&x!==me);
-  $('#v-chat').innerHTML=`<div class="chatwrap ${chatOpen?'open':''}"><div class="card rooms" id="rooms" style="padding:10px"></div>
-  <div class="card thread"><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><button id="backRooms" style="min-height:36px">‹</button><b style="font-size:18px">${esc(roomName(room))}</b>${other?`<span class="mut" style="font-size:13px">· ${presence(other)==='on'?'online':presence(other)==='away'?'away':'offline'}</span>`:''}<button id="clearChat" class="clr ${msgArm==='c'+room?'on':''}" style="margin-left:auto">${msgArm==='c'+room?'Tap again to clear':'Clear chat'}</button></div>
+  $('#v-chat').innerHTML=`<div id="meetsBox">${meetsH()}</div><div class="chatwrap ${chatOpen?'open':''}"><div class="card rooms" id="rooms" style="padding:10px"></div>
+  <div class="card thread"><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><button id="backRooms" style="min-height:36px">‹</button><b style="font-size:18px">${esc(roomName(room))}</b>${other?`<span class="mut" style="font-size:13px">· ${presence(other)==='on'?'online':presence(other)==='away'?'away':'offline'}</span>`:''}<button class="mcall" data-mcall="${esc(other||'team')}" aria-label="${other?'Voice call':'Voice meeting'}" title="${other?'Voice call':'Voice meeting'}">${svgI('mic',2)}</button><button id="clearChat" class="clr ${msgArm==='c'+room?'on':''}" style="margin-left:auto">${msgArm==='c'+room?'Tap again to clear':'Clear chat'}</button></div>
    <div class="msgs" id="msgs"></div>
    <form class="send" id="chatF"><textarea name="t" rows="1" maxlength="1500" placeholder="Write a message" aria-label="Message" required></textarea><button class="go" type="submit">Send</button></form></div></div>`;
   drawRooms();firstMsgLoad=true;if(!msgUnsub)openRoomSilent();drawThread();markRead()}
@@ -3259,7 +3388,17 @@ document.addEventListener('click',async e=>{
   const af=e.target.closest('[data-addfor]');if(af){preC=af.dataset.addfor;preK=ccat;editing='';tab='manage';history.pushState({bz:1,tab,curC,ccat},'');render();scrollTo({top:0,behavior:'smooth'});return}
   const go=e.target.closest('[data-go]');if(go){let t=go.dataset.go;if(t==='log'&&admin())t='manage';if(go.dataset.flt!==undefined){flt={q:'',c:'',w:'',k:'',s:go.dataset.flt}}if(t==='home')t=admin()?'dash':'mine';if(t==='dash-parcels'){tab='dash';render();setTimeout(()=>{const c=[...document.querySelectorAll('#v-dash .card')].find(x=>x.textContent.includes('Dispatch lists'));c&&c.scrollIntoView({behavior:'smooth',block:'center'})},50);return}
     if(t==='chat')chatOpen=innerWidth>700;if(t!=='manage'){preC='';preK=''}const nav=t!==tab;tab=t;ls('bz_tab',tab);delArm='';if(nav)history.pushState({bz:1,tab,curC,ccat},'');render();scrollTo({top:0,behavior:'smooth'});return}
-  if(e.target.closest('#signout2')){signOut(auth);return}
+  if(e.target.closest('#signout2')){leaveCall();signOut(auth);return}
+  if(e.target.closest('#meetNew')){meetNew();return}
+  if(e.target.closest('#meetX')||e.target.id==='meetM'){meetForm=null;drawMeetForm();return}
+  if(e.target.closest('#meetAll')&&meetForm){const ms=memberList().filter(x=>x.id!==me);const all=ms.every(x=>meetForm.sel.has(x.id));meetForm.sel=new Set(all?[]:ms.map(x=>x.id));drawMeetForm();return}
+  {const j=e.target.closest('[data-mjoin]');if(j){joinCall(j.dataset.mjoin);return}}
+  {const j=e.target.closest('[data-mend]');if(j){if(confirmArm('mend'+j.dataset.mend,j,'Tap again to end'))endMeet(j.dataset.mend);return}}
+  {const j=e.target.closest('[data-mhide]');if(j){meetHide.add(j.dataset.mhide);meetBar();return}}
+  {const j=e.target.closest('[data-mcall]');if(j){const u=j.dataset.mcall;if(u==='team')meetNew();else meetNew([u]);return}}
+  if(e.target.closest('#mtMute')){toggleMute();return}
+  if(e.target.closest('#mtSpk')&&call){call.spk=!call.spk;try{BzNative.speaker(call.spk)}catch(err){}meetBar();return}
+  if(e.target.closest('#mtLeave')){leaveCall('You left the meeting.');return}
   const pf=e.target.closest('[data-prof]');if(pf){profU=pf.dataset.prof||me;tab='profile';render();scrollTo({top:0,behavior:'smooth'});return}
   const fw=e.target.closest('[data-fltw]');if(fw){flt={q:'',c:'',w:fw.dataset.fltw,k:'',s:''};tab='all';render();return}
   if(e.target.closest('#signout3')){signOut(auth);return}
@@ -3304,6 +3443,7 @@ document.addEventListener('click',async e=>{
     b.disabled=false;render()}
 });
 document.addEventListener('submit',async e=>{
+  if(e.target.id==='meetF'){e.preventDefault();const b=e.target.querySelector('[type=submit]');b.disabled=true;await meetCreate(e.target);if(b.isConnected)b.disabled=false;return}
   if(e.target.id==='chatF'){e.preventDefault();const ta=e.target.t,txt=ta.value.trim();if(!txt)return;ta.value='';try{await sendMsg(txt)}catch(err){toast('Message not sent. Check your internet.');ta.value=txt}return}
   const f=e.target;if(!['tf','uf','cf','rf','cmf','invF','lvF','sdF','pfF','evF','lgF','expF','spF','pkgF','mcNew','mcF','ohF','holF','afixF','annF','wfhF'].includes(f.id))return;e.preventDefault();const btn=f.querySelector('[type=submit]');btn.disabled=true;
   try{
@@ -3385,6 +3525,8 @@ document.addEventListener('input',e=>{
   if(e.target.id==='ufUser')e.target.dataset.touched=1;
 });
 document.addEventListener('change',async e=>{
+  if(e.target.dataset&&e.target.dataset.mpick!==undefined&&meetForm){const u=e.target.dataset.mpick;if(e.target.checked)meetForm.sel.add(u);else meetForm.sel.delete(u);const t=$('#meetF').title.value;drawMeetForm();$('#meetF').title.value=t;return}
+  if(e.target.name==='when'&&e.target.form&&e.target.form.id==='meetF'){meetForm.when=e.target.value;const t=e.target.form.title.value;drawMeetForm();$('#meetF').title.value=t;return}
   if(e.target.id==='month'){month=e.target.value;subActs();render()}
   if(e.target.id==='dspPhoto'&&e.target.files.length){const fs=[...e.target.files];e.target.value='';stageOpen('Parcel list photo',fs,saveDspPhotos);return}
   if(e.target.dataset&&e.target.dataset.rolep!==undefined){const cur=JSON.parse(JSON.stringify(R()));cur.parcels=cur.parcels||{};if(e.target.value)cur.parcels[e.target.dataset.rolep]=e.target.value;else delete cur.parcels[e.target.dataset.rolep];try{await setDoc(doc(db,'config','roles'),cur);toast('Saved')}catch(err){toast('Could not save.')}return}
