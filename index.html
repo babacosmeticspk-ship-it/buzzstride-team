@@ -984,7 +984,7 @@ body.hastick main.wrap{padding-bottom:70px}
   <div class="art">
     <span class="sq" style="top:18%;right:12%"></span><span class="sq" style="top:62%;right:30%"></span><span class="sq" style="bottom:12%;left:46%"></span>
     <div class="logo" style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:26px;letter-spacing:-.04em"><svg width="34" height="28" viewBox="0 0 34 28" aria-hidden="true"><g fill="#090B03"><path d="M2 27 6 17h6l-4 10z"/><path d="M11 27 17 10h6l-6 17z"/><path d="M20 27 29 1h5l-9 26z"/></g></svg><span>buzz<span style="font-weight:500">stride</span></span></div>
-    <div><p class="mono" style="margin:0 0 10px">Creative &amp; digital agency · Team</p><h1 class="px">TEAM<br>BOARD</h1></div>
+    <div><p class="mono" style="margin:0 0 10px">Creative &amp; digital agency · Team</p><h1 class="px">BUZZSTRIDE<br>TASKS</h1></div>
     <div class="tag">Every task, every client, every stride. Tick your work off here and the whole team sees it move.</div>
   </div>
   <div class="panel">
@@ -1830,11 +1830,15 @@ $('#loginForm').addEventListener('submit',async e=>{
   btn.disabled=false});
 
 
+async function pwReset(){const u=me;try{await signOut(auth)}catch(e){}await new Promise(r=>setTimeout(r,400));setMode(true);show('loginView');try{const f=$('#loginForm')||document.querySelector('#loginView form');if(f&&f.username)f.username.value=u}catch(e){}
+  const er=$('#loginErr');if(er)er.textContent='Your password was reset. Type a new password twice and tap Create my password.'}
 onAuthStateChanged(auth,user=>{if(claiming)return;if(!user){try{window.BzNative&&BzNative.logout()}catch(e){}unsubs.forEach(u=>u());unsubs=[];setMode(false);show('loginView');return}start(user)});
 function start(user,retry=0){
   unsubs.forEach(u=>u());unsubs=[];members={};clients={};tasks=[];meDoc=null;notifs=[];
   me=user.email.split('@')[0];show('appView');status('Loading…');if(window.BzNative){try{BzNative.session(user.refreshToken,me)}catch(e){}}
-  const err=()=>{if(retry<2)setTimeout(()=>start(user,retry+1),1500);else status('Your login is not active. Ask Hamza to check the team list.')};
+  // Password was reset by Hamza (login removed): sign out and show how to make a new password
+  if(!retry&&user.getIdToken)user.getIdToken(true).catch(e=>{const c=e&&e.code||'';if(/user-not-found|user-token-expired|user-disabled|invalid-user-token/.test(c))pwReset()});
+  const err=()=>{if(retry<2)setTimeout(()=>start(user,retry+1),1500);else{getDoc(doc(db,'members',me)).then(d=>{if(d.exists()&&(d.data().uid||'')!==user.uid)pwReset();else status('Your login is not active. Ask Hamza to check the team list.')}).catch(()=>pwReset())}};
   unsubs.push(onSnapshot(collection(db,'members'),s=>{members={};s.forEach(d=>members[d.id]=d.data());const had=!!meDoc,hadB=canBill();meDoc=members[me]||null;if(canBill()!==hadB||(meDoc&&!had)){subInv();subSpend();if(admin()&&!agrUnsub)subAgr()}status(meDoc?'':'Your login is not active. Ask Hamza.');rr();pushPrompt();if(meDoc&&!had)beat()},err));
   unsubs.push(onSnapshot(collection(db,'clients'),s=>{clients={};s.forEach(d=>clients[d.id]=d.data());rr()},()=>{}));
   // Tasks: the last three months plus everything still open. Older months load only when picked.
