@@ -1067,7 +1067,8 @@ body.hastick main.wrap{padding-bottom:70px}
 <div class="wrap">
   <nav class="tabs" id="tabs">
     <button data-tab="dash">Dashboard</button>
-    <button data-tab="mine">My tasks</button>
+    <button data-tab="mine">My work</button>
+    <button data-tab="brands">Brand targets</button>
     <button data-tab="all">All tasks</button>
     <button data-tab="manage">Tasks &amp; plan</button>
     <button data-tab="team">Team &amp; clients</button>
@@ -1079,7 +1080,7 @@ body.hastick main.wrap{padding-bottom:70px}
     <button data-tab="parcels">Parcels</button>
     <button data-tab="reports">Reports</button>
     <button data-tab="bill">Billing</button>
-    <button data-tab="exp">Expenses</button>
+    <button data-tab="exp">Expenses &amp; invoices</button>
     <button data-tab="days">Events & days</button>
     <button data-tab="trends">Trends</button>
     <button data-tab="guide">Guide</button>
@@ -1160,6 +1161,7 @@ body.hastick main.wrap{padding-bottom:70px}
   <section id="v-parcels" hidden></section>
   <section id="v-work" hidden></section>
   <section id="v-log" hidden></section>
+  <section id="v-brands" hidden></section>
   <aside id="sdays" aria-label="Special days coming up"></aside>
 </main>
 <nav class="bnav" id="bnav" aria-label="Main">
@@ -1170,6 +1172,98 @@ body.hastick main.wrap{padding-bottom:70px}
   <button data-go="more" aria-label="More"></button>
 </nav>
 </div>
+
+<style>
+/* brand targets */
+.bintro{margin:-6px 0 14px;max-width:70ch}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;margin-top:14px;align-items:start}
+.bsec{font-size:18px;margin:26px 0 0}
+.bcd{padding:16px 16px 14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.bcd.not{background:#FAFBF5}
+.bch{display:flex;align-items:center;gap:10px;min-width:0}
+.bcn{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;min-width:0;flex:1;border-radius:14px}
+.bcn:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.bcn span{display:flex;flex-direction:column;min-width:0}.bcn b{font-size:17px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bcn small{color:var(--mute);font-size:13px;margin-top:2px}
+.bcp{display:grid;place-items:center;position:relative;width:46px;height:46px;flex:none}.bcp .mr{width:46px;height:46px}.bcp b{position:absolute;font-size:11px;font-weight:800}
+.bcs{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.bcs small{color:var(--mute);font-size:12.5px}
+.bct{display:grid;gap:8px}
+.btr{display:grid;grid-template-columns:minmax(96px,auto) minmax(40px,1fr) auto auto;gap:10px;align-items:center;min-width:0}
+.btr .chip{justify-self:start;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.btb{position:relative;display:block;height:8px;border-radius:8px;background:#E6E8DC;overflow:visible;min-width:0}
+.btb i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#B6E000,#8DBB00);max-width:100%;transition:width .6s var(--ease)}
+.btb em{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--ink);border-radius:2px;opacity:.55}
+.btn{font-variant-numeric:tabular-nums;font-size:16px;white-space:nowrap}.btn small{font-size:12px;color:var(--mute);font-weight:600}
+.pm{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:700;padding:3px 8px;border-radius:99px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pm svg{width:12px;height:12px}
+.pm.up,.pm.on{background:#E7F7C9;color:#3B5B00}.pm.dn{background:#FFE1DA;color:#B3301A}.pm.ok{background:#090B03;color:#D1FB01}.pm.x{background:#EEF0E6;color:#64675A}
+.bcw{display:flex;flex-wrap:wrap;gap:6px;padding-top:8px;border-top:1px dashed var(--line)}
+.bcw>span{display:inline-flex;align-items:center;gap:6px;font-size:13px;background:#F3F5EA;border-radius:99px;padding:3px 10px 3px 3px}
+.bcw .avt.s{width:22px;height:22px}
+.bcf{display:flex;gap:8px}.bcf button{display:inline-flex;align-items:center;gap:6px}.bcf svg{width:16px;height:16px}
+.bempty{display:flex;align-items:center;gap:12px;margin-top:14px}.bempty svg{width:28px;height:28px;flex:none}.bempty p{margin:0}
+.bnote{font-size:13px;margin-top:14px}
+/* dashboard brand list */
+.brsum{margin:0 0 10px;font-weight:600;font-size:14px;color:#3B5B00}.brsum.bad{color:#B3301A}
+.brl{display:grid;gap:6px}
+.brr{all:unset;cursor:pointer;box-sizing:border-box;display:grid;grid-template-columns:auto minmax(0,1.1fr) minmax(50px,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:14px;background:#F6F8EC;min-width:0}
+.brr:hover{background:#EEF3D8}.brr:focus-visible{outline:2px solid var(--ink)}
+.brn{display:flex;flex-direction:column;min-width:0}.brn b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.brn small{font-size:12px;color:var(--mute)}
+/* member home: what the brands need */
+.ndl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.ndl button{all:unset;cursor:pointer;box-sizing:border-box;width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 10px;border-radius:14px;background:#F6F8EC}
+.ndl button:hover{background:#EEF3D8}.ndl button:focus-visible{outline:2px solid var(--ink)}
+.ndl button>span{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}.ndl b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.ndl em{font-style:normal;font-weight:800;font-size:14px;white-space:nowrap}
+.mytk .tasks{margin:0}
+/* work log rows */
+.lgr{flex-wrap:wrap}.lgr small{flex-wrap:wrap}
+.lgr>.lgx{display:flex;align-items:center;gap:6px;flex:none}
+@media(max-width:560px){.lgr>.lgx{flex:1 0 100%;justify-content:flex-end;margin-top:-2px}}
+.lgadj{display:inline-flex;border-radius:99px;background:#F0F2E8;padding:2px}
+.lgadj button{all:unset;cursor:pointer;width:30px;height:30px;display:grid;place-items:center;border-radius:99px;font-weight:800;font-size:17px}
+.lgadj button:hover{background:#fff}.lgadj button:disabled{opacity:.3;cursor:default}.lgadj button:focus-visible{outline:2px solid var(--ink)}
+.lgleft{font-style:normal;font-size:11px;font-weight:800;background:rgba(9,11,3,.85);color:#fff;border-radius:99px;padding:1px 7px;margin-left:2px}
+.lghint{font-size:13px;margin:8px 0 0}
+.mtbr{display:inline-flex;gap:3px;flex-wrap:wrap}
+.wdl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.wdl li{display:grid;grid-template-columns:minmax(96px,auto) minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:14px;background:#F6F8EC}
+.wdl .ahd{display:flex;align-items:center;gap:8px;min-width:0}.wdl .ahd b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wdm{display:flex;flex-direction:column;gap:5px;min-width:0}.wdb{display:block;height:6px;border-radius:6px;background:#E6E8DC}.wdb i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#B6E000,#8DBB00)}
+.wdk{display:flex;flex-wrap:wrap;gap:4px}.wdk .chip{font-size:11.5px}
+.wdt{font-size:20px;font-variant-numeric:tabular-nums;min-width:28px;text-align:right}
+@media(max-width:560px){.wdl li{grid-template-columns:minmax(0,1fr) auto}.wdl .wdm{grid-column:1/-1;grid-row:2}}
+/* manage client: targets */
+.tgg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.tgi{display:grid;grid-template-columns:minmax(0,1fr) 86px;grid-template-rows:auto auto;gap:2px 10px;align-items:center;padding:12px;border-radius:16px;background:#F6F8EC}
+.tgi .chip{justify-self:start}.tgi small{grid-column:1;font-size:12.5px}.tgi input{grid-column:2;grid-row:1/3;min-height:46px;font-size:18px;font-weight:700;text-align:center;width:100%;box-sizing:border-box}
+/* expenses & invoices switch */
+.mseg{grid-template-columns:1fr 1fr;max-width:420px;margin:-4px 0 16px}
+.mseg button{display:inline-flex;align-items:center;justify-content:center;gap:6px}.mseg svg{width:16px;height:16px}
+.exr.hasp{grid-template-columns:auto minmax(0,1fr) auto}
+.exp{all:unset;cursor:pointer;width:44px;height:44px;border-radius:10px;overflow:hidden;background:#EEF0E6;flex:none}.exp img{width:100%;height:100%;object-fit:cover;display:block}.exp:focus-visible{outline:2px solid var(--ink)}
+/* attendance record */
+.amrec{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:4px;margin-top:10px;font-weight:700;font-size:14px;color:var(--ink);border-bottom:2px solid var(--lime)}
+.amrec svg{width:14px;height:14px}.amrec:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.rech{display:flex;align-items:center;gap:12px;margin:6px 0 12px}.rech h1{margin:0;font-size:26px;line-height:1.1}.rech p{margin:2px 0 0}
+.recppl{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin-bottom:6px;scrollbar-width:thin}
+.recppl button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:4px 12px 4px 4px;border-radius:99px;background:#fff;border:1.5px solid var(--line);font-size:14px;font-weight:600;white-space:nowrap}
+.recppl button[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}.recppl button:focus-visible{outline:2px solid var(--ink)}
+.recppl .avt.s{width:26px;height:26px}
+.recnav{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:6px;margin-bottom:14px;max-width:420px}
+.recnav b{font-size:16px}.recnav button{width:44px;height:44px;display:grid;place-items:center;padding:0;border-radius:14px}.recnav button:disabled{opacity:.3}.recnav svg{width:18px;height:18px}
+.recf{display:flex;flex-wrap:wrap;gap:6px 14px;margin:12px 0 0;font-size:13px;color:var(--mute)}
+.recl li{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;gap:10px}
+.recl li.off{opacity:.6}
+.rect{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}.rect small{font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.recio{display:flex;gap:14px}.recio>span{display:flex;flex-direction:column}.recio small{font-size:11px;color:var(--mute)}.recio b{font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:560px){
+ .bgrid{grid-template-columns:1fr}
+ .btr{grid-template-columns:minmax(0,1fr) auto auto;row-gap:5px}.btr .chip{grid-column:1/-1}.btr .btb{grid-column:1}
+ .brr{grid-template-columns:auto minmax(0,1fr) auto}.brr .btb{grid-column:2/4;grid-row:2}
+ .recl li{grid-template-columns:40px minmax(0,1fr) auto}.recl .recio{grid-column:2/4;grid-row:2}
+ .tgg{grid-template-columns:1fr}
+}
+</style>
 
 <style>
 .tasks{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:10px}
@@ -1186,7 +1280,7 @@ body.hastick main.wrap{padding-bottom:70px}
 .tt:hover{text-decoration:underline;text-underline-offset:3px}
 .meta{font-size:13px;color:var(--mute);margin-top:6px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
 .chip{border-radius:99px;padding:2px 10px;font-size:12px;font-weight:600;color:var(--ink);background:var(--line);border:1px solid var(--ink);white-space:nowrap}
-.c-oth{background:#FFC9A8}.c-cre{background:var(--lime)}.c-ugc{background:#BFE7FF}.c-ai{background:#FFD8F0}.c-anim{background:#E2D8FF}.c-plan{background:#FFE6A8}.c-acc{background:#D9F5DD}.c-del{background:#E6DEFF}
+.c-oth{background:#FFC9A8}.c-cre{background:var(--lime)}.c-vid{background:#FFDCC8}.c-ugc{background:#BFE7FF}.c-ai{background:#FFD8F0}.c-anim{background:#E2D8FF}.c-plan{background:#FFE6A8}.c-acc{background:#D9F5DD}.c-del{background:#E6DEFF}
 .when{font-weight:600;color:var(--ink);white-space:nowrap}
 .late{color:var(--red-t)!important;font-weight:700}
 .soon{color:#B86E00!important;font-weight:700}
@@ -1641,13 +1735,13 @@ h1,h2,h3{text-wrap:balance}
 import {FB_CONFIG} from './config.js';
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,setPersistence,browserLocalPersistence} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import {getFirestore,initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,getDoc,getDocs,collectionGroup,arrayUnion,onSnapshot,setDoc,updateDoc,deleteDoc,writeBatch,addDoc,query,where,increment,orderBy,limit} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import {getFirestore,initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,getDoc,getDocs,collectionGroup,arrayUnion,onSnapshot,setDoc,updateDoc,deleteDoc,writeBatch,addDoc,query,where,increment,orderBy,limit,deleteField} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 const app=initializeApp(FB_CONFIG),auth=getAuth(app),db=(()=>{try{return initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){return getFirestore(app)}})(); // keeps a copy on the phone: saves made offline go out when the internet is back
 setPersistence(auth,browserLocalPersistence).catch(()=>{});
 const SITE='https://babacosmeticspk-ship-it.github.io/buzzstride-team/';
 const DOMAIN='@buzzstride.team';
-const CATS=[{k:'oth',n:'Other tasks'},{k:'cre',n:'Social creatives'},{k:'ugc',n:'UGC videos'},{k:'ai',n:'AI videos'},{k:'anim',n:'Animations'},{k:'plan',n:'Planning & scheduling'},{k:'acc',n:'Payments & invoices'},{k:'del',n:'Parcels & delivery'}];
+const CATS=[{k:'oth',n:'Other tasks'},{k:'cre',n:'Posts & creatives'},{k:'vid',n:'Videos & reels'},{k:'ugc',n:'UGC videos'},{k:'ai',n:'AI videos'},{k:'anim',n:'Animations'},{k:'plan',n:'Planning & scheduling'},{k:'acc',n:'Payments & invoices'},{k:'del',n:'Parcels & delivery'}];
 const PLAN_DEF={oth:0,cre:12,ugc:4,ai:4,plan:1,acc:1,del:0};
 /* Office hours: Sun off, Fri 9–1, other days 9–4 (getDay: 0 = Sunday) */
 const OFFICE_DEF={0:null,1:['09:00','16:00'],2:['09:00','16:00'],3:['09:00','16:00'],4:['09:00','16:00'],5:['09:00','13:00'],6:['09:00','16:00']};
@@ -1656,7 +1750,7 @@ let OFFICE={...OFFICE_DEF},HOL={};
 function hoursTxt(){const g={};for(const d of [1,2,3,4,5,6,0]){const h=OFFICE[d],k=h?`${t12(h[0]).replace(':00','')} – ${t12(h[1]).replace(':00','')}`:'off';(g[k]=g[k]||[]).push(DAYN[d])}return Object.entries(g).map(([k,ds])=>`${ds.join(', ')} ${k}`).join(' · ')}
 function OH(d){if(typeof d==='string')d=dObj(d);if(HOL[dStr(d)])return null;return OFFICE[d.getDay()]||null}
 const DAYN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-const CATI={oth:'star',cre:'img',ugc:'cam',ai:'ai',anim:'play',plan:'cal',acc:'rcpt',del:'box'};
+const CATI={oth:'star',cre:'img',vid:'vid',ugc:'cam',ai:'ai',anim:'play',plan:'cal',acc:'rcpt',del:'box'};
 const catName=k=>(CATS.find(c=>c.k===k)||{n:k}).n;
 const catIx=k=>{const i=CATS.findIndex(c=>c.k===k);return i<0?99:i};
 const $=s=>document.querySelector(s);
@@ -1707,12 +1801,12 @@ const svgI=(k,sw=2)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
 function tileH(go,icon,title,sub,p,dark){const C=2*Math.PI*29,off=C*(1-(p||0)/100);return `<button class="tile" data-go="${go}"><div class="ico">${p!=null?`<svg class="rg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="none" stroke="#EEF2E2" stroke-width="4"/><circle cx="32" cy="32" r="29" fill="none" stroke="#090B03" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off}"/></svg>`:''}<span class="${dark?'dk':''}">${svgI(icon)}</span></div><b>${esc(title)}</b><small>${esc(sub)}</small></button>`}
 function tiles(){const mineT=tasks.filter(t=>t.who===me&&t.month===month),ms=sum(mineT),open=mineT.filter(t=>t.status!=='done').length,unr=Object.keys(rooms).filter(unread).length,on=memberList().filter(m=>presence(m.id)==='on').length,T=todayS(),pt=dispatches.filter(d=>d.date===T).reduce((a,d)=>a+(+d.count||0),0),myAtt=todayAtt(me);
   return `<div class="tiles">${tileH('mine','list','My tasks',`${open} open · ${ms.p}% done`,ms.p)}${tileH('chat','chat','Chat',unr?`${unr} new message${unr>1?'s':''}`:'Team and direct',null,true)}${tileH('att','cal','Attendance',myAtt?`In at ${hm(myAtt.in)} · ${on} online`:`${on} online now`,Math.round(on/Math.max(1,memberList().length)*100))}${admin()?tileH('dash-parcels','box','Parcels today',pt?`${pt} sent today`:'No report yet',null,true):tileH('all','team','All tasks','See the whole team',null,true)}</div>`}
-const TABI={mcl:'brief',exp:'wallet',log:'plus',work:'img',parcels:'box',reports:'img2',dash:'ring',mine:'check',all:'list',manage:'plan',team:'team',chat:'chat',att:'cal',bill:'bill',days:'star',trends:'trend',guide:'book'};
+const TABI={brands:'target',mcl:'brief',exp:'wallet',log:'plus',work:'img',parcels:'box',reports:'img2',dash:'ring',mine:'check',all:'list',manage:'plan',team:'team',chat:'chat',att:'cal',bill:'bill',days:'star',trends:'trend',guide:'book'};
 function tabIcons(){document.querySelectorAll('#tabs button').forEach(x=>{if(x.dataset.ic)return;x.dataset.ic='1';x.insertAdjacentHTML('afterbegin',svgI(TABI[x.dataset.tab]||'list',2))})}
 let bfDone=false;
-function bnav(){tabIcons();if(!bfDone&&meDoc&&admin()&&tasks.length){bfDone=true;setTimeout(backfillUploads,3000)}const b=$('#bnav');if(!b)return;const home=admin()?'dash':'mine',map={home:[home,'home','Home'],all:['all','list','Tasks'],chat:['chat','chat','Chat'],log:admin()?['manage','plus','Give a task']:['log','plus','Log work'],att:['att','cal','Check-in'],more:['more','more','More']};const unr=Object.keys(rooms).filter(unread).length;
-  b.querySelectorAll('button').forEach(x=>{const [t,ic,lb]=map[x.dataset.go];x.setAttribute('aria-label',lb);x.innerHTML=svgI(ic,x.classList.contains('mid')?2.4:2)+(x.classList.contains('mid')?'':`<small>${lb}</small>`)+(x.dataset.go==='chat'&&unr?`<b>${unr}</b>`:'');x.setAttribute('aria-pressed',tab===t||(x.dataset.go==='home'&&tab==='client')||(x.dataset.go==='more'&&['manage','team','guide','more','bill','days','profile','reports','parcels','work','exp','trends','mcl'].includes(tab)&&!(admin()&&tab==='manage')))})}
-function more(){const a=admin(),it=[['work','img','Daily work','Company → date → screenshots'],['parcels','box','Daily parcel lists','Company → date → list photo'],['reports','img2','Reports','Daily report, uploads, PDF export'],...(a?[['mcl','brief','Manage clients','Add clients, their work, deadlines, ads and agreements'],['manage','plan','Tasks & plan','Add tasks, monthly plan, repeating jobs'],['team','team','Team & clients','People, invites, logos']]:[]),...(canBill()?[['bill','bill','Billing & invoices','Invoices and payment screenshots']]:[]),['exp','wallet','Daily expenses','Office spending sheet'],['trends','trend','Trends this week','Trending posters, formats and hashtags'],['days','star','Events & special days','Exhibitions, national and Islamic days'],['all','list','All tasks','Search and filter'],['guide','book','Guide','How the board works']];
+function bnav(){tabIcons();if(!bfDone&&meDoc&&admin()&&tasks.length){bfDone=true;setTimeout(backfillUploads,3000)}const b=$('#bnav');if(!b)return;const home=admin()?'dash':'mine',map={home:[home,'home','Home'],all:['all','list','Tasks'],chat:['chat','chat','Chat'],log:admin()?['brands','target','Brand targets']:['log','plus','Log work'],att:['att','cal','Check-in'],more:['more','more','More']};const unr=Object.keys(rooms).filter(unread).length;
+  b.querySelectorAll('button').forEach(x=>{const [t,ic,lb]=map[x.dataset.go];x.setAttribute('aria-label',lb);x.innerHTML=svgI(ic,x.classList.contains('mid')?2.4:2)+(x.classList.contains('mid')?'':`<small>${lb}</small>`)+(x.dataset.go==='chat'&&unr?`<b>${unr}</b>`:'');x.setAttribute('aria-pressed',tab===t||(x.dataset.go==='home'&&tab==='client')||(x.dataset.go==='more'&&['manage','team','guide','more','bill','days','profile','reports','parcels','work','exp','trends','mcl','all'].includes(tab)||(admin()?tab==='log':tab==='brands')))})}
+function more(){const a=admin(),it=[['brands','target','Brand targets','Monthly work for every brand and how much is done'],...(a?[['log','plus','Log my work','Add work you did yourself']]:[]),['work','img','Daily work','Company → date → screenshots'],['parcels','box','Daily parcel lists','Company → date → list photo'],['reports','img2','Reports','Daily report, uploads, PDF export'],...(a?[['mcl','brief','Manage clients','Add clients, monthly targets, ads and agreements'],['manage','plan','Tasks & plan','Add tasks, monthly plan, repeating jobs'],['team','team','Team & clients','People, invites, logos']]:[]),['exp','wallet','Expenses & invoices',canBill()?'Office spending, receipts and client invoices':'Office spending sheet (view only)'],['trends','trend','Trends this week','Trending posters, formats and hashtags'],['days','star','Events & special days','Exhibitions, national and Islamic days'],['all','list','All tasks','Search and filter'],['guide','book','Guide','How the board works']];
   $('#v-more').innerHTML=`<button class="mprof" data-prof="">${avH(me,'m')}<span><b>${esc(meDoc.name)}</b><small>${esc(meDoc.title||meDoc.role||'')} · View profile</small></span>${svgI('next',2)}</button>${appTop()?getAppH():''}<div class="tiles">${it.map(([t,i,n,d],k)=>tileH(t,i,n,d,null,k%2==1)).join('')}<button class="tile" id="signout2"><div class="ico"><span class="dk">${svgI('out')}</span></div><b>Sign out</b><small>${esc(me)}</small></button></div>${appTop()?'':getAppH()}`}
 /* Show the app download first for people who still need it (no app, or an old one), at the bottom for the rest */
 function appTop(){const st=bzSt(),cur=st?+String(st.v||'').split('.')[1]||0:0;return isAndroid&&(!cur||(appLatest&&cur<appLatest))}
@@ -1828,7 +1922,7 @@ function nFly(c,dx){if(c.dataset.out)return;c.dataset.out='1';const b=$('#bellBt
   if(!br||dx||matchMedia('(prefers-reduced-motion: reduce)').matches){c.animate([{opacity:c.style.opacity||1,transform:c.style.transform||'none'},{opacity:0,transform:dx?`translateX(${dx>0?130:-130}%) rotate(${dx>0?14:-14}deg)`:'translateY(24px) scale(.96)'}],{duration:300,easing:'cubic-bezier(.3,0,1,1)',fill:'forwards'}).onfinish=fin;return}
   const x=br.left+br.width/2-(cr.left+cr.width/2),y=br.top+br.height/2-(cr.top+cr.height/2);c.style.animation='none';
   c.animate([{transform:'none',opacity:1,borderRadius:'22px'},{transform:`translate(${x*.25}px,${y*.5}px) scale(.62) rotate(-5deg)`,opacity:1,borderRadius:'30px',offset:.42},{transform:`translate(${x}px,${y}px) scale(.05) rotate(8deg)`,opacity:.15,borderRadius:'50%'}],{duration:760,easing:'cubic-bezier(.55,0,.25,1)',fill:'forwards'}).onfinish=fin}
-function goTab(t){if(t==='chat')chatOpen=innerWidth>700;const nav=t!==tab;tab=t;ls('bz_tab',tab);delArm='';if(nav)history.pushState({bz:1,tab,curC,ccat},'');render();scrollTo({top:0,behavior:'smooth'})}
+function goTab(t){if(t==='chat')chatOpen=innerWidth>700;if(t!=='att')attRec='';const nav=t!==tab;tab=t;ls('bz_tab',tab);delArm='';if(nav)history.pushState({bz:1,tab,curC,ccat},'');render();scrollTo({top:0,behavior:'smooth'})}
 function nOpen(n){if(n.id)updateDoc(doc(db,'notifs',n.id),{read:true}).catch(()=>{});$('#np').hidden=true;
   if(n.room){goTab('chat');openRoom(n.room);return}
   if(n.taskId&&tasks.some(t=>t.id===n.taskId)){openSheet(n.taskId);return}
@@ -2039,8 +2133,8 @@ function weekStrip(u){const T=todayS(),d=dObj(T),mon=new Date(d);mon.setDate(d.g
   for(let i=0;i<7;i++){const x=new Date(mon);x.setDate(mon.getDate()+i);const ds=dStr(x),fut=ds>T,s=fut?{k:'off'}:attStatus(u,ds);
     h+=`<div class="wd ${ds===T?'td':''} ${fut?'fut':''}"><small>${DAYN[x.getDay()].slice(0,3)}</small><b>${x.getDate()}</b><i class="dot ${fut?'':ST_COL[s.k]||'n'}" title="${esc(fut?'':s.t||'')}"></i></div>`}
   return `<div class="wstrip">${h}</div>`}
-function attView(){subDW(month);if(officeOn()&&(!offState.at||Date.now()-offState.at>45e3))officeCheck();const T=todayS(),a=admin(),mine=todayAtt(me),st=attStatus(me,T),ofc=OH(new Date());
-  const days=[];{const d=dObj(thisMonth+'-01');while(dStr(d)<=T){days.push(dStr(d));d.setDate(d.getDate()+1)}}const wds=days.filter(d=>OH(d));
+function attView(){if(attRec){attRecView();return}subDW(month);if(officeOn()&&(!offState.at||Date.now()-offState.at>45e3))officeCheck();const T=todayS(),a=admin(),mine=todayAtt(me),st=attStatus(me,T),ofc=OH(new Date());
+  const days=[];{const d=dObj(thisMonth+'-01');while(dStr(d)<=T){days.push(dStr(d));d.setDate(d.getDate()+1)}}const wds=days.filter(d=>OH(d)&&d>=ATT_FROM);
   const left=leftAt(me,mine,T),hTxt=mine?hfmt(hoursOf(me,mine,T)):'–';
   const ms=a?memberList():memberList().filter(m=>m.id===me),M=attMonth(me,wds);
   const canOut=mine&&!(mine.out&&mine.out>=mine.last-1000);
@@ -2056,7 +2150,7 @@ function attView(){subDW(month);if(officeOn()&&(!offState.at||Date.now()-offStat
    ${officeOn()&&!mine?.out?`<div class="offv ${offState.ok===null?'':offState.ok?'ok':'no'}"><span>${offState.ok===null?'Checking that you are at the office…':offState.ok?`${svgI('check',3)} At the office · ${offState.via==='wifi'?'office Wi-Fi':'office location'}`:(offState.dist==null?(offState.geo==='blocked'?'Location is blocked for this app. Open phone Settings → Apps → Chrome (or Buzzstride) → Permissions → Location → Allow, then press Check again. Or connect to the office Wi-Fi.':offState.geo==='timeout'?'Your phone could not find its location in time. Turn on Location (GPS), stand near a window and press Check again, or connect to the office Wi-Fi.':'Location is off. Turn on Location (GPS) on your phone and press Check again, or connect to the office Wi-Fi. Mobile data works too when location is on.'):`Not at the office · ${offState.dist>=1000?(offState.dist/1000).toFixed(1)+' km':offState.dist+' m'} away. Only time at the office counts.`)}</span>${offState.ok===false&&offState.dist==null&&window.BzNative?(offState.geo==='blocked'?'<button id="offPerm">Allow location</button>':window.BzNative.locSettings?'<button id="offGps">Turn on location</button>':''):''}<button id="offRecheck" aria-label="Check again">Check again</button></div>`:''}
    <div class="ahstats"><div><b>${mine?esc(hm(mine.in)):'–'}</b><small>In</small></div><div><b>${esc(hTxt)}</b><small>Total today</small></div><div><b>${left?esc(hm(left)):'–'}</b><small>Left</small></div></div>${mine?pingBar(me,mine,T):''}${appCard(mine)}
   </div>
-  <div class="card" style="margin-top:16px"><div class="chd"><h2>This week</h2><span class="mut" style="font-size:13px">${esc(mLabel(thisMonth))}</span></div>${weekStrip(me)}
+  <div class="card" style="margin-top:16px"><div class="chd"><h2>This week</h2><button data-attrec="${esc(me)}">${svgI('cal',2)} My full month</button></div>${weekStrip(me)}
    <div class="legend"><span><i class="dot g"></i>On time</span><span><i class="dot a"></i>Late</span><span><i class="dot r"></i>Absent</span><span><i class="dot b"></i>Leave</span></div>
    <div class="mstats"><div><b>${M.pr}</b><small>Present</small></div><div><b class="${M.lt?'amber':''}">${M.lt}</b><small>Late</small></div><div><b class="${M.ab?'red':''}">${M.ab}</b><small>Absent</small></div><div><b>${M.lv}</b><small>Leave</small></div></div>
    <div class="hrsum"><div><small>Hours this month</small><b>${esc(hfmt(M.tot))}</b></div><div><small>Average a day</small><b>${esc(M.avH?hfmt(M.avH):'–')}</b></div><div><small>Usually in / out</small><b>${esc(M.avIn)} – ${esc(M.avOut)}</b></div></div>
@@ -2065,15 +2159,13 @@ function attView(){subDW(month);if(officeOn()&&(!offState.at||Date.now()-offStat
    <ul class="attl">${ms.map(m=>{const r=todayAtt(m.id),s=attStatus(m.id,T),l=leftAt(m.id,r,T);return `<li class="c-${ST_COL[s.k]||'n'}"><button class="ahd" data-prof="${esc(m.id)}">${avH(m.id,'s')}<span><b>${esc(m.name)}</b><small>${esc(m.title||m.role||'Team member')}${r?.wslots?` · ${(r.src||['wifi']).includes('phone')?'phone app':'office Wi-Fi'}`:r?.via?` · ${r.via==='wifi'?'office Wi-Fi':'office location'}`:''}${(()=>{const i=phInfo(r);return i?.stale?' · <b class="red">phone app stopped</b>':i?.on?' · counting':''})()}</small></span></button><span class="spill ${ST_COL[s.k]||'n'}">${esc(s.t)}</span>
     <div class="acells"><div><small>Came in</small><b>${r?esc(hm(r.in)):'–'}</b></div><div><small>Left</small><b>${l?esc(hm(l)):'–'}</b></div><div class="tot"><small>Total</small><b>${r?esc(hfmt(hoursOf(m.id,r,T))):'–'}</b></div></div>${r&&!r.wfh?`<div class="acp">${pingBar(m.id,r,T)}</div>`:''}${(()=>{const w=dwOf(m.id,T);return `<p class="awk">${svgI('img',2)}<span>Work today: <b>${w?.n||0}</b> piece${(w?.n||0)===1?'':'s'}${w?.nAfter?` · <b>${w.nAfter}</b> after office hours`:''}${w?.last?` · last at ${esc(hm(w.last))}`:''}</span></p>`})()}
     ${attFix===m.id?`<form class="afix" id="afixF" data-u="${esc(m.id)}"><label>Came in<input type="time" name="in" value="${r?.in?hm24(r.in):''}" required></label><label>Left<input type="time" name="out" value="${r?.out?hm24(r.out):''}"></label><div class="afb"><button class="go" type="submit">Save</button><button type="button" data-afix="">Cancel</button></div><p class="mut">Use this when someone forgot to check in or out. Leave "Left" empty if they are still here.</p></form>`:`<button class="lnk afixb" data-afix="${esc(m.id)}">${r?'Fix time':'Mark present'}</button>`}</li>`}).join('')}</ul></div>
-  <div class="card" style="margin-top:16px"><div class="chd"><h2>Month so far</h2><span class="mut" style="font-size:13px">${wds.length} working days</span></div>
+  <div class="card" style="margin-top:16px"><div class="chd"><h2>Month so far</h2><span class="mut" style="font-size:13px">${wds.length} working days · tap a person for the full month</span></div>
    <div class="amgrid">${ms.map(m=>{const X=attMonth(m.id,wds);return `<div class="amc"><div class="amh">${avH(m.id,'s')}<button class="ahd" data-prof="${esc(m.id)}"><b>${esc(m.name)}</b><small>On time</small></button><span class="mrw">${miniRing(X.ot)}</span></div>
     <div class="mstats sm"><div><b>${X.pr}</b><small>Present</small></div><div><b class="${X.lt?'amber':''}">${X.lt}</b><small>Late</small></div><div><b class="${X.ab?'red':''}">${X.ab}</b><small>Absent</small></div><div><b>${X.lv}</b><small>Leave</small></div></div>
     <p class="amf"><span>Total <b>${esc(hfmt(X.tot))}</b></span><span>Avg ${esc(X.avH?hfmt(X.avH):'–')}/day</span><span>${esc(X.avIn)} – ${esc(X.avOut)}</span></p>
-    <p class="amf amw"><span>Work done <b>${X.wn}</b> pieces</span>${X.wa?`<span><b>${X.wa}</b> after hours</span>`:''}${X.wf?`<span><b>${X.wf}</b> day${X.wf>1?'s':''} from home</span>`:''}</p></div>`}).join('')}</div>
-   <p class="mut" style="font-size:13px;margin-bottom:0">Attendance started on 7 Dec 2026, so days before that show as absent.</p></div>
-  <div class="card" style="margin-top:16px"><div class="chd"><h2>Daily hours</h2><button id="attCsv" style="font-size:14px">Download CSV</button></div>
-   <label class="dlp">Person<select id="attWho">${ms.map(m=>opt(m.id,m.name,attWho||ms[0]?.id)).join('')}</select></label>
-   ${(()=>{const u=attWho&&members[attWho]?attWho:ms[0]?.id;const rows=[...wds].reverse().map(d=>{const r=att.find(x=>x.id===`${d}_${u}`),s=attStatus(u,d),l=leftAt(u,r,d);return `<li class="c-${ST_COL[s.k]||'n'}"><span class="dld"><b>${dObj(d).getDate()}</b><small>${esc(DAYN[dObj(d).getDay()].slice(0,3))}</small></span><span class="dlt"><b>${r?`${esc(hm(r.in))} – ${l?esc(hm(l)):'–'}`:esc(s.t)}</b><small>${r?esc(s.t):''}</small></span><b class="dlh">${r?esc(hfmt(hoursOf(u,r,d))):'–'}${(()=>{const w=dwOf(u,d);return w?.n?`<small>${w.n} piece${w.n>1?'s':''}${w.nAfter?` · ${w.nAfter} after hours`:''}</small>`:''})()}</b></li>`}).join('');return `<ul class="dlog">${rows}</ul>`})()}</div>`:''}
+    <p class="amf amw"><span>Work done <b>${X.wn}</b> pieces</span>${X.wa?`<span><b>${X.wa}</b> after hours</span>`:''}${X.wf?`<span><b>${X.wf}</b> day${X.wf>1?'s':''} from home</span>`:''}</p><button class="amrec" data-attrec="${esc(m.id)}">Full month record ${svgI('next',2.4)}</button></div>`}).join('')}</div>
+</div>
+`:''}
   <div class="grid2" style="margin-top:16px">
    <form class="card" id="lvF"><h2>Mark leave</h2><p class="mut" style="margin-top:-6px">A leave day is not counted as absent.</p>
     <div class="formg">${a?`<label>Person<select name="u">${memberList().map(m=>opt(m.id,m.name,me)).join('')}</select></label>`:''}
@@ -2083,6 +2175,35 @@ function attView(){subDW(month);if(officeOn()&&(!offState.at||Date.now()-offStat
    <div class="card"><h2>Leave this month</h2>${(()=>{const L=leaves.filter(l=>a||l.u===me).sort((x,y)=>x.date.localeCompare(y.date));return L.length?`<ul class="invl">${L.map(l=>`<li class="invr">${avH(l.u,'s')}<div><b>${esc(members[l.u]?.name||l.u)} · ${esc(fmtD(l.date))}</b>${l.reason?`<div class="mut" style="font-size:14px">${esc(l.reason)}</div>`:''}</div>${a||l.u===me?`<button class="pfx" data-lvdel="${esc(l.id)}" aria-label="Remove leave">${svgI('trash',2)}</button>`:''}</li>`).join('')}</ul>`:'<p class="mut">No leave this month.</p>'})()}</div>
   </div>${a?ohCard():''}`}
 
+/* ---------- monthly attendance record: every day of a month for one person (came in, left, hours, work) ---------- */
+let attRec='',attRecM='',recCache={};
+const ATT_FROM='2026-12-07';
+async function recLoad(M){if(recCache[M]&&!recCache[M].err)return;recCache[M]={loading:1};try{const [a,l,w]=await Promise.all(['attendance','leaves','daywork'].map(n=>getDocs(query(collection(db,n),where('month','==',M))))),m=x=>x.docs.map(d=>({id:d.id,...d.data()}));recCache[M]={att:m(a),lv:m(l),dw:m(w)}}catch(e){recCache[M]={err:1}}if(tab==='att'&&attRec)rr()}
+/* run fn with another month's records in place of this month's */
+function withMonth(M,fn){if(M===thisMonth)return fn();const D=recCache[M],sv=[att,leaves,dw];att=D.att;leaves=D.lv;dw=D.dw;try{return fn()}finally{[att,leaves,dw]=sv}}
+function recDays(M){const T=todayS(),[y,mo]=M.split('-').map(Number),last=new Date(y,mo,0).getDate(),days=[];for(let d=1;d<=last;d++){const ds=`${M}-${pad(d)}`;if(ds>T)break;days.push(ds)}return days}
+function recDay(u,d){const r=att.find(x=>x.id===`${d}_${u}`),pre=d<ATT_FROM&&!r,s=pre?{k:'off',t:'Before attendance started'}:attStatus(u,d),l=r?leftAt(u,r,d):null,h=r?hoursOf(u,r,d):0,w=dwOf(u,d),lv=leaves.find(x=>x.id===`${d}_${u}`);return{r,s,l,h,w,lv}}
+function attRecView(){const a=admin(),u=a&&members[attRec]?attRec:me,M=attRecM||thisMonth,first=ATT_FROM.slice(0,7);
+  if(M===thisMonth)subDW(thisMonth);else if(!recCache[M])recLoad(M);
+  const D=M===thisMonth?{}:recCache[M]||{loading:1},[y,mo]=M.split('-').map(Number),prev=dStr(new Date(y,mo-2,1)).slice(0,7),next=dStr(new Date(y,mo,1)).slice(0,7);
+  const top=`<div class="cbar"><button class="back" data-attrec="" aria-label="Back to attendance">${svgI('back',2.4)}<span>Attendance</span></button></div>
+   <div class="rech">${avH(u,'m')}<div><h1>${esc(members[u]?.name||u)}</h1><p class="mut">Monthly attendance record</p></div></div>
+   ${a?`<div class="recppl" role="tablist" aria-label="Person">${memberList().map(m=>`<button role="tab" data-attrec="${esc(m.id)}" aria-selected="${m.id===u}">${avH(m.id,'s')}<span>${esc(m.name.split(' ')[0])}</span></button>`).join('')}</div>`:''}
+   <div class="recnav"><button data-recm="${prev}" ${prev<first?'disabled':''} aria-label="Previous month">${svgI('back',2.4)}</button><b>${esc(mName(M))}</b><button data-recm="${next}" ${next>thisMonth?'disabled':''} aria-label="Next month">${svgI('next',2.4)}</button></div>`;
+  if(D.loading){$('#v-att').innerHTML=top+'<div class="card"><p class="mut" style="margin:0">Loading the month…</p></div>';return}
+  if(D.err){$('#v-att').innerHTML=top+`<div class="card"><p class="mut">Could not load this month. Check the internet and try again.</p><button data-recm="${M}">Try again</button></div>`;return}
+  const days=recDays(M);
+  $('#v-att').innerHTML=top+withMonth(M,()=>{const wds=days.filter(d=>OH(d)&&d>=ATT_FROM),X=attMonth(u,wds),wfh=wds.filter(d=>att.find(x=>x.id===`${d}_${u}`)?.wfh).length;
+    const rows=[...days].reverse().map(d=>{const dt=dObj(d),{r,s,l,h,w,lv}=recDay(u,d);
+      return `<li class="c-${ST_COL[s.k]||'n'}${OH(d)?'':' off'}"><span class="dld"><b>${dt.getDate()}</b><small>${esc(DAYN[dt.getDay()].slice(0,3))}</small></span><span class="rect"><span class="spill ${ST_COL[s.k]||'n'}">${esc(s.t)}</span>${lv?.reason?`<small>${esc(lv.reason)}</small>`:''}${r?.wfhWhy?`<small>${esc(r.wfhWhy)}</small>`:''}</span><span class="recio"><span><small>In</small><b>${r?.in?esc(hm(r.in)):'–'}</b></span><span><small>Out</small><b>${l?esc(hm(l)):'–'}</b></span></span><b class="dlh">${r?esc(hfmt(h)):'–'}${w?.n?`<small>${w.n} piece${w.n>1?'s':''}${w.nAfter?` · ${w.nAfter} after hours`:''}</small>`:''}</b></li>`}).join('');
+    return `<div class="card"><div class="mstats"><div><b>${X.pr}</b><small>Present</small></div><div><b class="${X.lt?'amber':''}">${X.lt}</b><small>Late</small></div><div><b class="${X.ab?'red':''}">${X.ab}</b><small>Absent</small></div><div><b>${X.lv}</b><small>Leave</small></div></div>
+     <div class="hrsum"><div><small>Hours in the month</small><b>${esc(hfmt(X.tot))}</b></div><div><small>Average a day</small><b>${esc(X.avH?hfmt(X.avH):'–')}</b></div><div><small>Usually in / out</small><b>${esc(X.avIn)} – ${esc(X.avOut)}</b></div></div>
+     <p class="recf"><span>${wds.length} working day${wds.length===1?'':'s'}</span><span>On time ${X.ot}%</span>${wfh?`<span>${wfh} from home</span>`:''}<span>${X.wn} pieces of work</span></p></div>
+    <div class="card" style="margin-top:14px"><div class="chd"><h2>Day by day</h2><button id="recCsv">Download CSV</button></div>${rows?`<ul class="dlog recl">${rows}</ul>`:'<p class="mut">No days yet.</p>'}</div>`})}
+function recCsv(){const u=admin()&&members[attRec]?attRec:me,M=attRecM||thisMonth;if(M!==thisMonth&&!recCache[M]?.att)return;
+  const rows=[['Date','Day','Status','Came in','Left','Hours','Work pieces','Note']];
+  withMonth(M,()=>{for(const d of recDays(M)){const {r,s,l,h,w,lv}=recDay(u,d);rows.push([d,DAYN[dObj(d).getDay()],s.t,r?.in?hm(r.in):'',l?hm(l):'',r?(h/36e5).toFixed(2):'',w?.n||'',lv?.reason||r?.wfhWhy||''])}});
+  const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n'),x=document.createElement('a');x.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));x.download=`${members[u]?.name||u} attendance ${M}.csv`;x.click()}
 /* ---------- profiles ---------- */
 let profU='',attWho='',attFix='';
 const hm24=ms=>{const d=new Date(ms);return `${pad(d.getHours())}:${pad(d.getMinutes())}`};
@@ -2097,7 +2218,7 @@ function ohCard(){const up=Object.entries(HOL).filter(([d])=>d>=todayS().slice(0
 function profView(){const u=profU&&members[profU]?profU:me,m=members[u]||{},own=u===me,a=admin(),T=todayS();
   const L=tasks.filter(t=>t.who===u&&t.month===month),s=sum(L),D=L.filter(t=>t.status==='done'),late=tasks.filter(t=>t.who===u&&isLate(t)).length;
   const ont=D.filter(t=>t.doneAt&&dueAt(t)&&t.doneAt<=dueAt(t)).length,op=D.length?pct(ont,D.length):100,wb=weekBars(u);
-  const days=[];{const d=dObj(thisMonth+'-01');while(dStr(d)<=T){days.push(dStr(d));d.setDate(d.getDate()+1)}}const X=attMonth(u,days.filter(d=>OH(d)));
+  const days=[];{const d=dObj(thisMonth+'-01');while(dStr(d)<=T){days.push(dStr(d));d.setDate(d.getDate()+1)}}const X=attMonth(u,days.filter(d=>OH(d)&&d>=ATT_FROM));
   const st=presence(u),r=todayAtt(u),as=attStatus(u,T),cats=CATS.map(c=>{const C=L.filter(t=>t.cat===c.k);return{c,n:C.length,s:sum(C)}}).filter(x=>x.n);
   $('#v-profile').innerHTML=`
   <div class="pcard">
@@ -2109,7 +2230,7 @@ function profView(){const u=profU&&members[profU]?profU:me,m=members[u]||{},own=
   <div class="povr"><small>Overview · ${esc(mLabel(month))}</small><div class="povg"><div><b>${L.length}</b><span>Tasks</span></div><div><b>${D.length}</b><span>Completed</span></div><div><b>${s.p}%</b><span>Pieces done</span></div><div><b class="${late?'red':''}">${late}</b><span>Late now</span></div></div></div>
   <div class="grid2" style="margin-top:16px">
    <div class="card"><div class="chd"><h2>This week</h2><span class="mut" style="font-size:13px">${wb.tot} pieces</span></div>${wb.html}</div>
-   <div class="card"><div class="chd"><h2>Attendance</h2><span class="spill ${ST_COL[as.k]||'n'}">${esc(as.t)}</span></div>${weekStrip(u)}
+   <div class="card"><div class="chd"><h2>Attendance</h2><span class="spill ${ST_COL[as.k]||'n'}">${esc(as.t)}</span></div>${weekStrip(u)}${own||a?`<button class="amrec" data-attrec="${esc(u)}" style="margin-top:10px">Full month record ${svgI('next',2.4)}</button>`:''}
     <div class="mstats sm" style="margin-top:12px"><div><b>${X.pr}</b><small>Present</small></div><div><b class="${X.lt?'amber':''}">${X.lt}</b><small>Late</small></div><div><b class="${X.ab?'red':''}">${X.ab}</b><small>Absent</small></div><div><b>${X.lv}</b><small>Leave</small></div></div>
     <p class="mut" style="font-size:13px;margin:10px 0 0">Today ${r?`${esc(hm(r.in))} – ${leftAt(u,r,T)?esc(hm(leftAt(u,r,T))):'–'} · <b>${esc(hfmt(hoursOf(u,r,T)))}</b> at the office`:'not in yet'} · this month <b>${esc(hfmt(X.tot))}</b> · ${op}% work on time</p></div>
   </div>
@@ -2138,7 +2259,7 @@ function drawThread(){const el=$('#msgs');if(!el)return;const near=el.scrollHeig
   el.innerHTML=shown.length?shown.map(m=>`<div class="msg ${m.by===me?'me':''}">${room==='team'&&m.by!==me?`<b>${esc(members[m.by]?.name||m.by)}</b>`:''}${linkify(m.text)}<small>${esc(hm(m.at))}${dObj(todayS()).getTime()>m.at?' · '+esc(fmtD(dStr(new Date(m.at)))):''}${m.by===me||admin()?` <button class="mdel ${msgArm==='m'+m.id?'on':''}" data-delmsg="${esc(m.id)}" aria-label="Delete message">${msgArm==='m'+m.id?'Delete for everyone?':svgI('trash',2)}</button>`:''}</small></div>`).join(''):`<p class="mut" style="margin:auto;text-align:center">${clearAt[room]?'Chat cleared. New messages will show here.':'No messages yet. Say hello.'}</p>`;
   if(near||firstMsgLoad){el.scrollTop=el.scrollHeight;firstMsgLoad=false}}
 /* ---------- voice meetings: audio only, phone to phone (WebRTC), set up from Chat ---------- */
-Object.assign(IC,{mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>',
+Object.assign(IC,{vid:'<rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3"/>',target:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".9" fill="currentColor"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>',
   micoff:'<path d="M15 9.4V6a3 3 0 0 0-5.7-1.3M9 9v2a3 3 0 0 0 4.8 2.4M5.5 11a6.5 6.5 0 0 0 10.8 4.9M18.5 11a6.4 6.4 0 0 1-.6 2.7M12 17.5V21M8.5 21h7M3 3l18 18"/>',
   hang:'<path d="M3.5 14.5c4.6-4 12.4-4 17 0l-1.8 2.6a1.5 1.5 0 0 1-1.9.5l-2.3-1a1.5 1.5 0 0 1-.9-1.4V13.6a10 10 0 0 0-3.2 0v1.6a1.5 1.5 0 0 1-.9 1.4l-2.3 1a1.5 1.5 0 0 1-1.9-.5z"/>',
   spk:'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/>'});
@@ -2268,17 +2389,18 @@ let lastTab='';
 let rrq=0;const rr=()=>{if(rrq)return;rrq=requestAnimationFrame(()=>{rrq=0;render()})};
 function render(){document.body.dataset.tab=tab;
   if(!meDoc)return;const a=admin();
-  if(a&&(tab==='mine'||tab==='log'))tab='dash';
-  if(!tab||(['dash','manage','team','mcl'].includes(tab)&&!a)||(tab==='bill'&&!canBill())||(tab==='client'&&!curC))tab=a?'dash':'mine';
-  document.querySelectorAll('#tabs button').forEach(b=>{const k=b.dataset.tab;b.hidden=(['dash','manage','team','mcl'].includes(k)&&!a)||(a&&(k==='mine'||k==='log'))||(k==='bill'&&!canBill());b.setAttribute('aria-pressed',k===tab||(k==='dash'&&tab==='client'))});
-  ['dash','mine','all','manage','team','chat','att','guide','more','client','bill','days','trends','profile','reports','parcels','work','log','exp','mcl'].forEach(k=>{const v=$('#v-'+k);v.hidden=k!==tab;if(k!==tab&&k!=='chat'&&v.childElementCount)v.textContent=''});bnav();if(!history.state?.bz)history.replaceState({bz:1,tab,curC,ccat},'');
+  if(a&&tab==='mine')tab='dash';
+  if(tab==='bill'&&!canBill())tab='exp';
+  if(!tab||(['dash','manage','team','mcl'].includes(tab)&&!a)||(tab==='client'&&!curC))tab=a?'dash':'mine';
+  document.querySelectorAll('#tabs button').forEach(b=>{const k=b.dataset.tab;b.hidden=(['dash','manage','team','mcl'].includes(k)&&!a)||(a&&k==='mine')||k==='bill';b.setAttribute('aria-pressed',k===tab||(k==='dash'&&tab==='client')||(k==='exp'&&tab==='bill'))});
+  ['dash','mine','all','manage','team','chat','att','guide','more','client','bill','days','trends','profile','reports','parcels','work','log','exp','mcl','brands'].forEach(k=>{const v=$('#v-'+k);v.hidden=k!==tab;if(k!==tab&&k!=='chat'&&v.childElementCount)v.textContent=''});bnav();if(!history.state?.bz)history.replaceState({bz:1,tab,curC,ccat},'');
   {const c=$('#meChip');if(c){const sig=meDoc.name+'|'+(meDoc.photo||'').length;if(c.dataset.sig!==sig){c.dataset.sig=sig;c.innerHTML=avH(me)+`<span class="nm">${esc(meDoc.name.split(' ')[0])}</span>`}}}
   months();hours();annBar();
-  const keep=document.activeElement?.id;({dash,mine,all,manage,team,chat:()=>{if(!$('#chatF'))chat();else{drawRooms()}},att:attView,guide,more,client:clientView,bill:billView,days:daysView,trends:trendsView,exp:expView,mcl:mclView,profile:profView,reports:reportsView,parcels:parcelsView,work:workView,log:logView})[tab]();peopleStrip();ticker();sdRender();
+  const keep=document.activeElement?.id;({dash,mine,all,manage,team,chat:()=>{if(!$('#chatF'))chat();else{drawRooms()}},att:attView,guide,more,client:clientView,bill:billView,days:daysView,trends:trendsView,exp:expView,mcl:mclView,profile:profView,reports:reportsView,parcels:parcelsView,work:workView,log:logView,brands:brandsView})[tab]();peopleStrip();ticker();sdRender();
   if(keep&&tab==='all'&&keep==='fq'){const q=$('#fq');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
   const v=$('#v-'+tab);if(lastTab!==tab||(tab==='client'&&v.dataset.c!==curC)){v.dataset.c=curC;v.querySelectorAll(':scope>*').forEach(x=>x.classList.add('rv'));lastTab=tab}
   if(openTask&&!$('#sheet').contains(document.activeElement))drawSheet();
-  if(a&&pkgSynced!==thisMonth)setTimeout(pkgAuto,1500);
+  if(a&&!tgMig){tgMig=true;setTimeout(tgMigrate,1500)}
   if(a&&!bkChecked){bkChecked=true;backupAuto()}
 }
 
@@ -2288,45 +2410,73 @@ function mring(p,c='#9CC400'){const r=20,C=2*Math.PI*r;return `<svg viewBox="0 0
 const RC={a:'#9CC400',b:'#090B03',c:'#4C7DFF'};
 const shh=(t,go,ic,col)=>`<div class="shh">${ic?`<span class="ib ${col||''}">${svgI(ic,2.2)}</span>`:''}<b>${esc(t)}</b>${go?`<span class="gx">${svgI('next',2.4)}</span>`:''}</div>`;
 function headH(title){const d=new Date();return `<div class="shtop"><small>${DAYN[d.getDay()]}, ${d.getDate()} ${MS[d.getMonth()]}</small><h1>${esc(title)}</h1></div>`}
-function weekBars(filterBy){const T=todayS(),per={};for(const a of acts)if(!filterBy||a.by===filterBy)per[a.day]=(per[a.day]||0)+(+a.n||0);
+function weekBars(filterBy){subRecLogs();const T=todayS(),per={};for(const l of recLogs)if(!filterBy||l.by===filterBy)per[l.date]=(per[l.date]||0)+(+l.n||0);
   const days=[];const d=new Date();for(let k=0;days.length<7&&k<20;k++){const ds=dStr(d);if(OH(d))days.unshift([ds,Math.max(0,per[ds]||0)]);d.setDate(d.getDate()-1)}
   const mx=Math.max(1,...days.map(x=>x[1])),tot=days.reduce((x,y)=>x+y[1],0);
   return {tot,html:`<div class="wbars">${days.map(([ds,v])=>`<div class="${ds===T?'td':''}"><em>${v||''}</em><i style="height:${Math.max(4,Math.round(v/mx*100))}%"></i><small>${DAYN[dObj(ds).getDay()].slice(0,1)}</small></div>`).join('')}</div>`}}
-function dash(){
-  const L=inMonth(),s=sum(L),T=todayS(),late=L.filter(isLate).length,lateAll=tasks.filter(isLate).length;
-  const dueT=tasks.filter(t=>t.due===T),dueDone=dueT.filter(t=>t.status==='done').length,tp=dueT.length?pct(dueDone,dueT.length):0;
-  const ms=memberList().filter(m=>!m.admin),here=ms.filter(m=>todayAtt(m.id)).length,ap=ms.length?pct(here,ms.length):0;
+/* ---------- brand targets: Hamza sets the monthly work for every brand, the team logs what they did, the board counts it ---------- */
+const TG=[['cre','posts and designs'],['vid','shot and edited videos'],['ugc','creator videos'],['ai','AI made videos'],['anim','motion posts'],['plan','planned and scheduled']];
+let tgMig=false,recLogs=[],recUn=null,recSig='',clW=20;
+function subRecLogs(){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);const from=dStr(d);if(recSig===from)return;recSig=from;if(recUn)recUn();recUn=onSnapshot(query(collection(db,'worklog'),where('date','>=',from)),s=>{recLogs=s.docs.map(x=>({id:x.id,...x.data()}));if(['dash','mine','profile'].includes(tab))rr()},()=>{})}
+function tgtOf(c,M=month){const C=clients[c]||{},T=C.tgtM?.[M]||C.tgt;if(T)return T;const P=C.pkg||{},o={};for(const k in P)if(+P[k]?.n>0)o[k]=+P[k].n;return o}
+function doneOf(c,k,M=month){let n=0;if(monSig===M)for(const l of monLogs)if(l.client===c&&l.cat===k)n+=(+l.n||0);const t=tasks.find(x=>x.id===pkgTaskId(M,c,k));return Math.max(n,+t?.doneN||0)}
+/* share of this month's working days already gone (today counts as half) */
+function paceOf(M=month){if(M<thisMonth)return 1;if(M>thisMonth)return 0;const T=todayS(),[y,m]=M.split('-').map(Number),last=new Date(y,m,0).getDate();let tot=0,el=0;for(let d=1;d<=last;d++){const ds=`${M}-${pad(d)}`;if(OH(ds)){tot++;if(ds<T)el++;else if(ds===T)el+=.5}}return tot?el/tot:1}
+function workLeft(){const T=todayS(),[y,m]=thisMonth.split('-').map(Number),last=new Date(y,m,0).getDate();let n=0;for(let d=1;d<=last;d++){const ds=`${thisMonth}-${pad(d)}`;if(ds>=T&&OH(ds))n++}return n}
+function brandStat(c,M=month){const T=tgtOf(c,M),rows=[];for(const [k] of TG){const tg=Math.max(0,Math.round(+T[k]||0)),dn=doneOf(c,k,M);if(tg||dn)rows.push({k,tg,dn})}
+  for(const x of CATS)if(!TG.some(t=>t[0]===x.k)){const dn=doneOf(c,x.k,M);if(dn)rows.push({k:x.k,tg:0,dn})}
+  const tg=rows.reduce((a,r)=>a+r.tg,0),dc=rows.reduce((a,r)=>a+(r.tg?Math.min(r.dn,r.tg):0),0),dn=rows.reduce((a,r)=>a+r.dn,0),by={};
+  if(monSig===M)for(const l of monLogs)if(l.client===c)by[l.by]=(by[l.by]||0)+(+l.n||0);
+  return{rows,tg,dc,dn,by,p:tg?pct(dc,tg):0}}
+const byPace=p=>(a,b)=>(a.s.dc-a.s.tg*p)/a.s.tg-(b.s.dc-b.s.tg*p)/b.s.tg;
+function pmH(dn,tg,p,short){if(!tg)return `<span class="pm x">${short?'extra':'no target'}</span>`;if(dn>=tg)return `<span class="pm ok">${svgI('check',3)}${dn>tg?` +${dn-tg}`:' Done'}</span>`;const d=Math.round(dn-tg*p);return d>0?`<span class="pm up">+${d}${short?'':' ahead'}</span>`:d<0?`<span class="pm dn">−${-d}${short?'':' behind'}</span>`:`<span class="pm on">${short?'±0':'On track'}</span>`}
+function brandCard(c,full){const s=brandStat(c),p=paceOf(),who=Object.entries(s.by).sort((a,b)=>b[1]-a[1]),left=s.tg-s.dc;
+  return `<div class="card bcd${s.tg?'':' not'}"><div class="bch"><button class="bcn" data-client="${esc(c)}">${logo(c,'m')}<span><b>${esc(clientName(c))}</b><small>${s.tg?`${s.dc} of ${s.tg} done · ${left>0?left+' left':'all done'}`:s.dn?`${s.dn} piece${s.dn>1?'s':''} logged · no target set`:'No target set'}</small></span></button>${s.tg?`<span class="bcp">${miniRing(s.p)}</span>`:''}</div>
+  ${s.tg?`<div class="bcs">${pmH(s.dc,s.tg,p)}${month===thisMonth&&s.dc<s.tg?`<small>should be about ${Math.round(s.tg*p)} by today</small>`:''}</div>`:''}
+  ${s.rows.length?`<div class="bct">${s.rows.map(r=>`<div class="btr"><span class="chip c-${r.k}">${esc(catName(r.k))}</span><span class="btb"><i style="width:${r.tg?pct(Math.min(r.dn,r.tg),r.tg):100}%"></i>${r.tg&&p>0&&p<1&&r.dn<r.tg?`<em style="left:${Math.round(p*100)}%"></em>`:''}</span><b class="btn">${r.dn}<small>${r.tg?'/'+r.tg:''}</small></b>${pmH(r.dn,r.tg,p,1)}</div>`).join('')}</div>`:''}
+  ${who.length?`<div class="bcw">${who.map(([u,n])=>`<span>${avH(u,'s')}${esc((members[u]?.name||u).split(' ')[0])} <b>${n}</b></span>`).join('')}</div>`:''}
+  ${full&&admin()?`<div class="bcf"><button data-mcl="${esc(c)}">${svgI('target',2)} ${s.tg?'Change targets':'Set targets'}</button></div>`:''}</div>`}
+function brandsView(){subMonLogs(month);const S=clientList().map(c=>({c:c.id,s:brandStat(c.id)})),p=paceOf(),A=S.filter(x=>x.s.tg).sort(byPace(p)),N=S.filter(x=>!x.s.tg);
+  const tg=A.reduce((a,x)=>a+x.s.tg,0),dc=A.reduce((a,x)=>a+x.s.dc,0),dn=S.reduce((a,x)=>a+x.s.dn,0),diff=Math.round(dc-tg*p),wl=workLeft();
+  $('#v-brands').innerHTML=`${headH('Brand targets')}
+  <p class="mut bintro">${admin()?'Set how much work each brand gets every month. Nobody is given tasks: the team logs what they did each day, and it is counted here against the target.':'What every brand needs this month. Log your work after each job and it is counted here, with your name.'}</p>
+  <div class="sh">
+   <div class="shc">${shh('Target',0,'target','dk')}<div class="stat">${tg}</div><p class="sub">pieces in ${esc(mLabel(month))}</p></div>
+   <div class="shc">${shh('Done',0,'check','lm')}<div class="stat">${dc}</div><p class="sub">${tg?pct(dc,tg)+'% of the target':dn+' logged'}</p></div>
+   <div class="shc">${shh('Left',0,'clock','bl')}<div class="stat">${Math.max(0,tg-dc)}</div><p class="sub">${month===thisMonth?`${wl} working day${wl===1?'':'s'} left`:month<thisMonth?'month is over':'not started'}</p></div>
+   <div class="shc">${shh('Pace',0,'spark',diff<0?'rd':'lm')}<div class="stat ${diff<0?'bad':''}">${diff>0?'+'+diff:diff<0?'−'+(-diff):'0'}</div><p class="sub">${!tg?'no targets yet':diff<0?'pieces behind':diff>0?'pieces ahead':'on track'}</p></div>
+  </div>
+  ${A.length?`<div class="bgrid">${A.map(x=>brandCard(x.c,1)).join('')}</div>`:`<div class="card bempty">${svgI('target',2)}<p>${admin()?'No targets yet. Pick a brand below and set its monthly targets.':'No targets set for this month yet.'}</p></div>`}
+  ${N.length?`<h2 class="bsec">${A.length?'No target set':'Brands'}</h2><div class="bgrid">${N.map(x=>brandCard(x.c,1)).join('')}</div>`:''}
+  ${A.length?`<p class="mut bnote">The thin line on each bar is where the work should be by today. Plus means ahead of that, minus means behind.</p>`:''}`}
+/* the admin's app moves old "monthly package" settings to targets once, so the robot stops making package tasks */
+async function tgMigrate(){if(!admin())return;for(const c of clientList().map(x=>x.id)){const C=clients[c];if(!C||!('pkg' in C))continue;const t=C.tgt||tgtOf(c,thisMonth);try{await updateDoc(doc(db,'clients',c),{tgt:t,tgtM:{...(C.tgtM||{}),[thisMonth]:t},pkg:deleteField()})}catch(e){console.warn('targets',e)}}}
+
+function dash(){subMonLogs(month);subRecLogs();
+  const T=todayS(),lateAll=tasks.filter(isLate).length;
+  const ms=memberList().filter(m=>!m.admin),here=ms.filter(m=>todayAtt(m.id)).length;
   const unr=Object.keys(rooms).filter(unread).length,lastMsg=Object.values(rooms).map(r=>r.last).filter(Boolean).sort((a,b)=>b.at-a.at)[0];
-  const pT=dispatches.filter(d=>d.date===T).reduce((a,d)=>a+(+d.count||0),0),pM=dispatches.reduce((a,d)=>a+(+d.count||0),0);
-  const people=memberList().map(m=>{const M=L.filter(t=>t.who===m.id);return{m,s:sum(M),n:M.length,late:M.filter(isLate).length,open:M.filter(t=>t.status!=='done').length}}).filter(x=>x.n||!x.m.admin);
-  const cids=[...new Set([...clientList().map(c=>c.id),...L.map(t=>t.client)])];
-  const recent=[...acts].filter(a=>a.n>0).sort((a,b)=>b.at-a.at).slice(0,6);
+  const pM=dispatches.reduce((a,d)=>a+(+d.count||0),0);
+  const p=paceOf(),A=clientList().map(c=>({c:c.id,s:brandStat(c.id)})).filter(x=>x.s.tg).sort(byPace(p)),tg=A.reduce((a,x)=>a+x.s.tg,0),dc=A.reduce((a,x)=>a+x.s.dc,0),diff=Math.round(dc-tg*p);
+  const todayN=recLogs.filter(l=>l.date===T).reduce((a,l)=>a+(+l.n||0),0);
   const lateL=tasks.filter(isLate).sort((a,b)=>dueAt(a)-dueAt(b)).slice(0,6);
   const wk=weekBars();
   const othO=tasks.filter(t=>t.cat==='oth'&&t.status!=='done').sort(order);
   const hh=new Date().getHours();
-  $('#v-dash').innerHTML=`${heroH({mode:'dash',hi:`${hh<12?'Good morning':hh<17?'Good afternoon':'Good evening'}, ${meDoc.name.split(' ')[0]}`,sub:`Team · ${mLabel(month)}`,p:s.p,plabel:'Team work finished this month',stats:[['list','Due today',dueDone,dueT.length],['clock','Late',lateAll,''],['team','Came in',here,ms.length]]})}
+  $('#v-dash').innerHTML=`${heroH({mode:'dash',hi:`${hh<12?'Good morning':hh<17?'Good afternoon':'Good evening'}, ${meDoc.name.split(' ')[0]}`,sub:`Team · ${mLabel(month)}`,p:tg?pct(dc,tg):0,plabel:tg?'Brand targets done this month':'Set brand targets to see progress',stats:[['spark','Done today',todayN,''],['target','This month',dc,tg||''],['team','Came in',here,ms.length]]})}
   <div class="sh">
+   <div class="shc wide brc"><div class="chd" style="margin:0 0 6px">${shh('Brand targets',0,'target','lm')}<button data-go="brands">All brands</button></div>
+    ${A.length?`<p class="brsum ${diff<0?'bad':''}">${dc} of ${tg} done · ${diff<0?`${-diff} behind where we should be by today`:diff>0?`${diff} ahead of pace`:'right on pace'}</p><div class="brl">${A.map(({c,s})=>`<button class="brr" data-client="${esc(c)}">${logo(c,'')}<span class="brn"><b>${esc(clientName(c))}</b><small>${s.dc}/${s.tg} · ${s.tg-s.dc>0?(s.tg-s.dc)+' left':'done'}</small></span><span class="btb"><i style="width:${s.p}%"></i>${p>0&&p<1&&s.dc<s.tg?`<em style="left:${Math.round(p*100)}%"></em>`:''}</span>${pmH(s.dc,s.tg,p,1)}</button>`).join('')}</div>`:`<p class="mut" style="margin:0">No monthly targets yet. <button class="lnk" data-go="brands">Set the targets for each brand</button></p>`}</div>
    ${(subReport(),teamTodayCard())}
    ${rangeCard('')}
-
+   <div class="shc wide">${shh('Who did what · '+mLabel(month),0,'team','bl')}${monthTable(month)}</div>
    ${(()=>{subReport();const U=repDay&&repDay!==todayS()?[]:repItems();return `<div class="shc wide upc"><div class="chd" style="margin:0 0 8px">${shh('Today’s uploads',U.length,'img2','lm')}<button data-go="reports">Daily report</button></div>${U.length?`<div class="upg sm">${U.slice(-8).reverse().map(upThumb).join('')}</div>`:'<p class="mut" style="margin:0">Nothing uploaded yet today.</p>'}</div>`})()}
    ${othO.length?`<div class="shc wide othc">${shh('Other tasks',0,'star','or')}<ul class="othl">${othO.slice(0,6).map(t=>`<li><button class="tt" data-open="${esc(t.id)}">${esc(t.title)}</button><span>${logo(t.client)} ${esc(clientName(t.client))} · ${esc(members[t.who]?.name||'Unassigned')}${t.due?' · '+esc(fmtD(t.due)):''}${isLate(t)?' · <b class="late">late</b>':''}</span></li>`).join('')}</ul></div>`:''}
-   <button class="shc big" data-go="all" data-flt="">
-     ${shh('Team progress',1,'ring','lm')}
-     <div class="rwrap">${rings([{p:s.p,c:RC.a},{p:tp,c:RC.b},{p:ap,c:RC.c}])}
-      <ul class="leg"><li><i style="background:${RC.a}"></i><span>This month</span><b>${s.d}<small>/${s.t} pieces</small></b></li>
-      <li><i style="background:${RC.b}"></i><span>Due today</span><b>${dueDone}<small>/${dueT.length} done</small></b></li>
-      <li><i style="background:${RC.c}"></i><span>Present</span><b>${here}<small>/${ms.length} people</small></b></li></ul></div>
-   </button>
-   <button class="shc" data-go="all" data-flt="late">${shh('Late',1,'clock','rd')}<div class="stat ${lateAll?'bad':''}">${lateAll}<small>tasks</small></div><p class="sub">${lateAll?'Need attention now':'Everything on time'}</p></button>
    <button class="shc" data-go="att">${shh('Check-in',1,'cal','bl')}<div class="stat">${here}<small>/${ms.length}</small></div><div class="avs">${ms.slice(0,6).map(m=>`<span class="${todayAtt(m.id)?'in':''}" title="${esc(m.name)}">${esc(m.name.split(' ').map(x=>x[0]).join('').slice(0,2))}</span>`).join('')}</div></button>
    <button class="shc" data-go="dash-parcels">${shh('Parcels',1,'box','or')}<div class="stat">${dphotos.filter(p=>p.date===T).length}<small>list photos today</small></div><p class="sub">${new Set(dphotos.map(p=>p.date)).size} days this month${pM?` · ${pM} parcels`:''}</p></button>
    <button class="shc" data-go="chat">${shh('Chat',1,'chat','lm')}<div class="stat ${unr?'hot':''}">${unr}<small>unread</small></div><p class="sub one">${lastMsg?esc((members[lastMsg.by]?.name||'').split(' ')[0]+': '+(lastMsg.text||'')):'No messages yet'}</p></button>
-   <button class="shc big" data-go="all" data-flt="">${shh('This week',1,'spark','dk')}<div class="stat">${wk.tot}<small>pieces finished</small></div>${wk.html}</button>
-   <div class="shc wide">${shh('Clients',0,'team','dk')}<div class="ctiles">${cids.map(c=>{const CL=L.filter(t=>t.client===c),cs=sum(CL),op=CL.filter(t=>t.status!=='done').length;
-      return `<button class="ct" data-client="${esc(c)}" aria-label="Open ${esc(clientName(c))}"><span class="ctl">${logo(c,'')}</span><b>${esc(clientName(c))}</b><span class="cbr"><i style="width:${cs.p}%"></i></span><small><strong>${cs.p}%</strong> · ${op} open</small></button>`}).join('')}</div></div>
-   <div class="shc wide">${shh('Team',0,'team','bl')}${people.length?people.map(x=>`<div class="mrow"><div><b>${esc(x.m.name)}</b><small>${x.open} open${x.late?` · <span class="late">${x.late} late</span>`:''}</small></div><div class="bar"><i style="width:${x.s.p}%"></i></div><div class="num"><b>${x.s.p}%</b></div></div>`).join(''):'<p class="mut">No team tasks this month.</p>'}</div>
+   ${lateAll?`<button class="shc" data-go="all" data-flt="late">${shh('Late tasks',1,'clock','rd')}<div class="stat bad">${lateAll}<small>tasks</small></div><p class="sub">Need attention now</p></button>`:''}
+   <button class="shc big" data-go="brands">${shh('This week',1,'spark','dk')}<div class="stat">${wk.tot}<small>pieces logged</small></div>${wk.html}</button>
    ${lateL.length?`<div class="shc wide">${shh('Late tasks',0,'clock','rd')}<ul class="feed">${lateL.map(t=>`<li>${logo(t.client)}<span><b class="tt" data-open="${esc(t.id)}">${esc(t.title)}</b> <span class="mut">· ${esc(members[t.who]?.name||'Unassigned')} · ${esc(fmtD(t.due))}</span></span></li>`).join('')}</ul></div>`:''}
   </div>
   <div style="margin-top:18px"><button id="csv">Download ${esc(mLabel(month))} report (CSV)</button></div>`;
@@ -2341,7 +2491,7 @@ function invRow(r){const own=admin()||r.by===me;return `<li class="invr">${r.thu
   ${own?`<button class="pfx" data-invdel="${esc(r.id)}" aria-label="Delete entry">${msgArm==='i'+r.id?'Delete?':svgI('trash',2)}</button>`:''}</li>`}
 function billSummary(list){const inv=list.filter(r=>r.kind!=='paid').reduce((a,r)=>a+(+r.amount||0),0),paid=list.filter(r=>r.kind==='paid').reduce((a,r)=>a+(+r.amount||0),0);return{inv,paid,due:inv-paid}}
 function billView(){const T=todayS(),cids=clientList().map(c=>c.id),all=billSummary(invoices);
-  $('#v-bill').innerHTML=`${headH('Billing & invoices')}
+  $('#v-bill').innerHTML=`${headH('Expenses & invoices')}${moneySeg()}
   <div class="sh">
    <div class="shc">${shh('Invoiced',0,'bill','dk')}<div class="stat">${rs(all.inv)}</div><p class="sub">${esc(mLabel(month))}</p></div>
    <div class="shc">${shh('Received',0,'check','lm')}<div class="stat">${rs(all.paid)}</div><p class="sub">${invoices.filter(r=>r.kind==='paid').length} payments</p></div>
@@ -2362,10 +2512,11 @@ function billView(){const T=todayS(),cids=clientList().map(c=>c.id),all=billSumm
   <div class="card"><h2>By client</h2><ul class="bcl">${cids.map(c=>{const L=invoices.filter(r=>r.client===c),b=billSummary(L);return `<li><button class="clink" data-client="${esc(c)}">${logo(c)}<b>${esc(clientName(c))}</b></button><span>${rs(b.inv)} invoiced</span><span>${rs(b.paid)} received</span><span class="${b.due>0?'late':''}">${b.due>0?rs(b.due)+' due':'Clear'}</span></li>`}).join('')}</ul></div>
   </div>
   <div class="card" style="margin-top:14px"><h2 style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">All entries · ${esc(mLabel(month))}${invoices.length?'<button id="invCsv" style="font-size:14px">Download CSV</button>':''}</h2>${invoices.length?`<ul class="invl">${invoices.map(invRow).join('')}</ul>`:'<p class="mut">No entries this month yet.</p>'}</div>`}
-/* ---------- daily expenses (everyone can see; only Mafia Mehtab and Hamza can change) ---------- */
+/* ---------- expenses & invoices: everyone can see the expense sheet; only Mafia Mehtab and Hamza can add or change anything; client invoices only they can see ---------- */
+const moneySeg=()=>canBill()?`<div class="seg mseg" role="tablist" aria-label="Expenses or invoices"><button role="tab" aria-selected="${tab==='exp'}" data-go="exp">${svgI('wallet',2)}<span>Expenses</span></button><button role="tab" aria-selected="${tab==='bill'}" data-go="bill">${svgI('bill',2)}<span>Client invoices</span></button></div>`:'';
 let expenses=[],expUnsub=null,expEdit=null;
 const canExp=()=>admin()||!!meDoc?.exp; // the admin turns this on per person in Team
-const EXP_CATS=[['food','Tea & food'],['office','Office supplies'],['travel','Travel & fuel'],['courier','Courier & delivery'],['bills','Bills & utilities'],['print','Printing'],['repair','Repairs'],['ads','Ads & software'],['staff','Staff advance'],['other','Other']];
+const EXP_CATS=[['food','Tea & food'],['office','Office supplies'],['travel','Travel & fuel'],['courier','Courier & delivery'],['bills','Bills & utilities'],['print','Printing'],['repair','Repairs'],['ads','Ads & software'],['inf','Influencer videos'],['staff','Staff advance'],['other','Other']];
 const expCat=k=>(EXP_CATS.find(c=>c[0]===k)||EXP_CATS[EXP_CATS.length-1])[1];
 const expWho=v=>v==='cash'||!v?'Office cash':(members[v]?.name||v);
 function subExp(){if(expUnsub){expUnsub();expUnsub=null}expUnsub=onSnapshot(query(collection(db,'expenses'),where('month','==',month)),s=>{expenses=s.docs.map(d=>({id:d.id,...d.data()}));if(tab==='exp')rr()},()=>{});unsubs.push(()=>expUnsub&&expUnsub())}
@@ -2381,12 +2532,13 @@ function expView(){const T=todayS(),ed=canExp(),L=[...expenses].sort((a,b)=>b.da
     <label>Category<select name="cat">${EXP_CATS.map(([k,n])=>opt(k,n,E?.cat||'food')).join('')}</select></label>
     <label>Paid by<select name="paid">${opt('cash','Office cash',E?.paid||'cash')}${memberList().map(m=>opt(m.id,m.name,E?.paid||'cash')).join('')}</select></label>
     <label class="wide">Note (optional)<input name="note" maxlength="200" autocomplete="off" placeholder="e.g. bill no. 245, shop name" value="${esc(E?.note||'')}"></label>
+    <label class="wide">Bill or receipt picture <span class="mut" style="font-weight:500">(optional${E?.thumb?', a new one replaces the old':''})</span><input name="img" type="file" accept="image/*"></label>
    </div><div class="exbtn"><button class="go" type="submit">${E?'Save changes':'Save expense'}</button>${E?'<button type="button" class="ghost" id="expCancel">Cancel</button>':''}</div></form>`
    :`<div class="card exro">${svgI('eye',2)}<p>You can see the expense sheet. Only <b>Mafia Mehtab</b> and <b>Hamza</b> can add or change entries.</p></div>`;
   const cats=`<div class="card"><h2>Where the money went</h2>${byCat.length?`<ul class="exc">${byCat.map(([k,n,v])=>`<li><span>${esc(n)}</span><b>${rs(v)}</b><i style="--w:${Math.max(3,Math.round(v/byCat[0][2]*100))}%"></i><small>${Math.round(v/tot*100)}%</small></li>`).join('')}</ul>`:'<p class="mut">Nothing spent this month yet.</p>'}</div>`;
   const sheet=days.length?days.map(d=>{const R=L.filter(r=>r.date===d),dt=R.reduce((a,r)=>a+(+r.amount||0),0);return `<div class="exday"><div class="exdh"><b>${esc(fmtD(d))}${d===T?' · Today':''}</b><span>${rs(dt)}</span></div>
-    <div class="exrows">${R.map(r=>`<div class="exr${expEdit===r.id?' on':''}"><div class="exi"><b>${esc(r.item)}</b><small><span class="exk">${esc(expCat(r.cat))}</span> · ${esc(expWho(r.paid))}${r.note?` · ${esc(r.note)}`:''}</small></div><div class="exa">${rs(r.amount)}</div>${ed?`<div class="exb"><button data-expedit="${esc(r.id)}">Edit</button><button class="del" data-expdel="${esc(r.id)}">Delete</button></div>`:''}</div>`).join('')}</div></div>`}).join(''):'<p class="mut">No expenses written for this month yet.</p>';
-  $('#v-exp').innerHTML=`${headH('Daily expenses')}
+    <div class="exrows">${R.map(r=>`<div class="exr${expEdit===r.id?' on':''}${r.thumb?' hasp':''}">${r.thumb?`<button class="exp" data-expimg="${esc(r.id)}" aria-label="Open the bill picture"><img src="${r.thumb}" alt=""></button>`:''}<div class="exi"><b>${esc(r.item)}</b><small><span class="exk">${esc(expCat(r.cat))}</span> · ${esc(expWho(r.paid))}${r.note?` · ${esc(r.note)}`:''}</small></div><div class="exa">${rs(r.amount)}</div>${ed?`<div class="exb"><button data-expedit="${esc(r.id)}">Edit</button><button class="del" data-expdel="${esc(r.id)}">Delete</button></div>`:''}</div>`).join('')}</div></div>`}).join(''):'<p class="mut">No expenses written for this month yet.</p>';
+  $('#v-exp').innerHTML=`${headH('Expenses & invoices')}${moneySeg()}
   <div class="sh">
    <div class="shc">${shh('Today',0,'wallet','lm')}<div class="stat">${rs(tday)}</div><p class="sub">${(n=>n===1?'1 entry':n+' entries')(L.filter(r=>r.date===T).length)}</p></div>
    <div class="shc">${shh('This month',0,'bill','dk')}<div class="stat">${rs(tot)}</div><p class="sub">${esc(mLabel(month))}</p></div>
@@ -2429,19 +2581,16 @@ const ord=n=>n+(n%10===1&&n%100!==11?'st':n%10===2&&n%100!==12?'nd':n%10===3&&n%
 let mcSel='',mcArm='',agrs=[],agrUnsub=null,agrBusy=false;
 const MC_CATS=[['cre','Social creatives','posts and designs'],['ugc','UGC videos','creator videos'],['ai','AI videos','AI made videos'],['anim','Animations','motion posts'],['plan','Planning & scheduling','content plan and posting'],['acc','Payments & invoices','billing work']];
 function subAgr(){if(agrUnsub){agrUnsub();agrUnsub=null}if(!admin()){agrs=[];return}agrUnsub=onSnapshot(collection(db,'agreements'),s=>{agrs=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.at-b.at);if(tab==='mcl')rr()},()=>{});unsubs.push(()=>agrUnsub&&agrUnsub())}
-function mcSum(c){const P=clients[c]?.pkg||{},A=clients[c]?.ads||{},b=[];for(const [k,n] of MC_CATS)if(+P[k]?.n>0)b.push(`${+P[k].n} ${k==='cre'?'creatives':k==='ugc'?'UGC videos':k==='ai'?'AI videos':n.toLowerCase()}`);if(A.on)b.push('ads'+(+A.budget?` ${rs(A.budget)}`:''));return b}
+function mcSum(c){const T=tgtOf(c,thisMonth),A=clients[c]?.ads||{},b=[];for(const [k] of TG)if(+T[k]>0)b.push(`${+T[k]} ${catName(k).toLowerCase()}`);if(A.on)b.push('ads'+(+A.budget?` ${rs(A.budget)}`:''));return b}
 function mclView(){if(!admin()){tab='dash';render();return}const v=$('#v-mcl');
   if(mcSel&&clients[mcSel]){v.innerHTML=mcSetup(mcSel);return}mcSel='';
   const cl=clientList();
   v.innerHTML=`${headH('Manage clients')}
-  <p class="mut" style="margin:-6px 0 14px">Only you can see this page. Set each client's deal here: the work they get every month, who makes it, deadlines, ads and the signed agreement. Changes show on the board at once.</p>
+  <p class="mut" style="margin:-6px 0 14px">Only you can see this page. Set each brand's deal here: its monthly targets, ads and the signed agreement. Changes show on the board at once.</p>
   <div class="mcl">${cl.map(c=>{const sm=mcSum(c.id),ag=agrs.filter(a=>a.client===c.id).length;return `<button class="card mcc" data-mcl="${esc(c.id)}">${logo(c.id,'m')}<span><b>${esc(c.name)}</b><small>${sm.length?esc(sm.join(' · ')):'Not set up yet'}</small><small class="${ag?'':'red'}">${ag?`${ag} agreement picture${ag>1?'s':''}`:'No agreement saved'}</small></span>${svgI('next',2.2)}</button>`}).join('')}</div>
   <form class="card mcnew" id="mcNew" style="margin-top:14px"><h2 style="margin:0 0 10px">Add a new client</h2><div class="formg"><label>Company name<input name="name" required maxlength="60" autocomplete="off" placeholder="e.g. Apple"></label><label>Logo (optional)<input name="logo" type="file" accept="image/*"></label></div><button class="go" type="submit" style="margin-top:12px">Add and set up</button></form>`}
 function mcSetup(c){const C=clients[c],P=C.pkg||{},A=C.ads||{},ag=agrs.filter(a=>a.client===c),armed=mcArm===c;
-  const svc=MC_CATS.map(([k,n,d])=>{const on=+P[k]?.n>0;return `<div class="mcs ${on?'on':''}"><label class="mct"><input type="checkbox" name="on_${k}" ${on?'checked':''}><span class="chip c-${k}">${esc(n)}</span><small class="mut">${esc(d)}</small></label>
-    <div class="mcf"><label>Per month<input name="n_${k}" type="number" min="0" max="500" step="1" inputmode="numeric" value="${on?+P[k].n:''}" placeholder="e.g. 18"></label>
-    <label>Made by<select name="w_${k}">${opt('','Choose',P[k]?.who||'')}${teamList().map(m=>opt(m.id,m.name,P[k]?.who||'')).join('')}</select></label>
-    <label>Deadline<select name="d_${k}">${opt('0','Month end',String(+P[k]?.day||0))}${Array.from({length:28},(_,i)=>opt(String(i+1),`By the ${ord(i+1)}`,String(+P[k]?.day||0))).join('')}</select></label></div></div>`}).join('');
+  const TT=tgtOf(c,thisMonth),svc=TG.map(([k,d])=>`<label class="tgi"><span class="chip c-${k}">${esc(catName(k))}</span><small class="mut">${esc(d)}</small><input name="t_${k}" type="number" min="0" max="999" step="1" inputmode="numeric" value="${+TT[k]||''}" placeholder="0" aria-label="${esc(catName(k))} per month"></label>`).join('');
   return `<div class="cbar"><button class="back" id="mcBack" aria-label="Back to all clients">${svgI('back',2.4)}<span>All clients</span></button><button class="go" data-client="${esc(c)}">${svgI('next',2.4)}<span>Open board</span></button></div>
   <div class="card mchead">${logo(c,'l')}<div><h1 style="margin:0">${esc(C.name)}</h1><small class="mut">${mcSum(c).join(' · ')||'Not set up yet'}</small></div></div>
   <form id="mcF" data-c="${esc(c)}">
@@ -2452,7 +2601,7 @@ function mcSetup(c){const C=clients[c],P=C.pkg||{},A=C.ads||{},ag=agrs.filter(a=
     <label>Contact person<input name="contact" maxlength="80" value="${esc(C.contact||'')}" placeholder="Name and phone"></label>
     <label class="wide">Notes<input name="note" maxlength="300" value="${esc(C.note||'')}" placeholder="Anything agreed, e.g. posts in Roman Urdu"></label>
     <label class="wide">Logo<input name="logo" type="file" accept="image/*"></label></div></div>
-   <div class="card" style="margin-top:14px"><h2>Work every month</h2><p class="mut" style="margin:-4px 0 12px;font-size:14px">Tick what this client gets. Turn one off to remove it.</p><div class="mcsv">${svc}</div></div>
+   <div class="card" style="margin-top:14px"><h2>Monthly targets</h2><p class="mut" style="margin:-4px 0 12px;font-size:14px">How many pieces this brand gets every month. Nobody is given tasks: the team logs what they make and the board counts it against these numbers. Leave a box empty for work you do not do for them.</p><div class="tgg">${svc}</div></div>
    <div class="card" style="margin-top:14px"><h2>Ads</h2>
     <label class="mct"><input type="checkbox" name="ads_on" ${A.on?'checked':''}><b>We run ads for this client</b></label>
     <div class="mcads"><label class="mcp"><input type="checkbox" name="ads_google" ${A.google?'checked':''}> Google Ads</label><label class="mcp"><input type="checkbox" name="ads_meta" ${A.meta?'checked':''}> Meta Ads</label><label class="mcp"><input type="checkbox" name="ads_tiktok" ${A.tiktok?'checked':''}> TikTok Ads</label>
@@ -2874,16 +3023,16 @@ function teamTodayCard(){subDW(thisMonth);const T=todayS();if(repSig&&repSig!==T
 let lgNote='',lgC='',lgK='',lgN=1,lgFiles=[],lgBusy=false,lgDay='',myLogs=[],lgUn=null,lgSig='',repLogs=[],monLogs=[],monUn=null,monSig='';
 function subLogs(){const D=lgDay||todayS(),M=ymOf(D);if(lgSig!==me+M){lgSig=me+M;if(lgUn)lgUn();lgUn=onSnapshot(query(collection(db,'worklog'),where('by','==',me)),s=>{myLogs=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.at-a.at);if(tab==='log'||tab==='mine'||tab==='profile')rr()},()=>{})}}
 function subMonLogs(M){if(monSig===M)return;monSig=M;if(monUn)monUn();monLogs=[];monUn=onSnapshot(query(collection(db,'worklog'),where('month','==',M)),s=>{monLogs=s.docs.map(d=>({id:d.id,...d.data()}));if(['reports','profile','dash'].includes(tab))rr()},()=>{})}
-function logRow(l,own){return `<li class="lgr"><span class="ci c-${esc(l.cat)}">${svgI(CATI[l.cat]||'list',2)}</span><div><b>${esc(catName(l.cat))} × ${l.n}</b><small>${logo(l.client)} ${esc(clientName(l.client))} · ${esc(hm(l.at))}${own?'':` · ${esc(members[l.by]?.name||l.by)}`}</small>${l.note?`<p>${esc(l.note)}</p>`:''}${(l.thumbs||[]).length?`<div class="lgth">${l.thumbs.map((t,i)=>`<button class="pfi" data-upimg="log||${esc(l.ups?.[i]||'')}" aria-label="Open screenshot"><img src="${t}" alt=""></button>`).join('')}</div>`:''}</div>${own||admin()?`<button class="pfx" data-lgdel="${esc(l.id)}" aria-label="Delete">${msgArm==='l'+l.id?'Delete?':svgI('trash',2)}</button>`:''}</li>`}
+function logRow(l,own){const ed=l.by===me||admin(),T=todayS();return `<li class="lgr"><span class="ci c-${esc(l.cat)}">${svgI(CATI[l.cat]||'list',2)}</span><div><b>${esc(catName(l.cat))} × ${l.n}</b><small>${logo(l.client)} ${esc(clientName(l.client))} · ${l.date&&l.date!==T?esc(fmtD(l.date))+', ':''}${esc(hm(l.at))}${own?'':` · ${esc(members[l.by]?.name||l.by)}`}${l.edBy?' · changed':''}</small>${l.note?`<p>${esc(l.note)}</p>`:''}${(l.thumbs||[]).length?`<div class="lgth">${l.thumbs.map((t,i)=>`<button class="pfi" data-upimg="log||${esc(l.ups?.[i]||'')}" aria-label="Open screenshot"><img src="${t}" alt=""></button>`).join('')}</div>`:''}</div>${ed?`<div class="lgx"><span class="lgadj" role="group" aria-label="Change how many"><button data-lgadj="${esc(l.id)}|-1" aria-label="One less" ${(+l.n||0)<=1?'disabled':''}>−</button><button data-lgadj="${esc(l.id)}|1" aria-label="One more">+</button></span><button class="pfx" data-lgdel="${esc(l.id)}" aria-label="Delete">${msgArm==='l'+l.id?'Delete?':svgI('trash',2)}</button></div>`:''}</li>`}
 function logTotals(L){const by={};for(const l of L){by[l.cat]=(by[l.cat]||0)+(+l.n||0)}return CATS.filter(c=>by[c.k]).map(c=>`<span class="ltot c-${c.k}">${esc(c.n)} <b>${by[c.k]}</b></span>`).join('')||'<span class="mut">Nothing logged yet</span>'}
-function logView(){subLogs();const D=lgDay||todayS(),T=todayS(),dayL=myLogs.filter(l=>l.date===D),monL=myLogs.filter(l=>l.month===ymOf(D));
-  const cl=clientList(),def=R().map?.[me]||[];
+function logView(){subLogs();subMonLogs(month);const D=lgDay||todayS(),T=todayS(),dayL=myLogs.filter(l=>l.date===D),monL=myLogs.filter(l=>l.month===ymOf(D));
+  const cl=clientList(),def=R().map?.[me]||[],TT=lgC?tgtOf(lgC):{},showN=lgC&&ymOf(D)===month;
   $('#v-log').innerHTML=`${headH('Log my work')}
-  <p class="mut" style="margin-top:-6px">Tell the team what you did. Pick the company and the type of work, add screenshots, and save.</p>
+  <p class="mut" style="margin-top:-6px">Write down every job you finish. Pick the brand and the type of work, add screenshots, and save. It is counted against the brand's monthly target.</p>
   <form class="card lgf" id="lgF">
    <div class="lgd"><label>Day<input type="date" name="date" value="${esc(D)}" max="${T}" id="lgDay"></label></div>
    <h3>1. Company</h3><div class="lgcl">${cl.map(c=>`<button type="button" class="lgc ${lgC===c.id?'on':''}" data-lgc="${esc(c.id)}" aria-pressed="${lgC===c.id}">${logo(c.id,'')}<span>${esc(c.name)}</span></button>`).join('')}</div>
-   <h3>2. Type of work</h3><div class="lgkl">${CATS.map(c=>`<button type="button" class="lgk c-${c.k} ${lgK===c.k?'on':''} ${def.includes(c.k)?'mine':''}" data-lgk="${c.k}" aria-pressed="${lgK===c.k}">${svgI(CATI[c.k]||'list',2)}<span>${esc(c.n)}</span></button>`).join('')}</div>
+   <h3>2. Type of work</h3><div class="lgkl">${[...CATS.filter(c=>c.k!=='oth'),CATS[0]].map(c=>`<button type="button" class="lgk c-${c.k} ${lgK===c.k?'on':''} ${def.includes(c.k)||(showN&&+TT[c.k]>0)?'mine':''}" data-lgk="${c.k}" aria-pressed="${lgK===c.k}">${svgI(CATI[c.k]||'list',2)}<span>${esc(c.n)}</span>${showN&&+TT[c.k]>0?`<em class="lgleft">${Math.max(0,+TT[c.k]-doneOf(lgC,c.k))} left</em>`:''}</button>`).join('')}</div>${lgC&&showN&&Object.keys(TT).some(k=>+TT[k]>0)?'<p class="mut lghint">Numbers show what this brand still needs this month.</p>':''}
    <h3>3. How many</h3><div class="lgn"><button type="button" data-lgn="-1" aria-label="One less">−</button><output id="lgNo">${lgN}</output><button type="button" data-lgn="1" aria-label="One more">+</button><small>posts, videos, parcels or jobs</small></div>
    <h3>4. What did you do?</h3><input name="note" aria-label="Note" maxlength="200" autocomplete="off" value="${esc(lgNote)}" placeholder="e.g. 3 posts for the soap range, story for the sale">
    <h3>5. Screenshots</h3><label class="lgup">${svgI('cam',2)}<span>${lgFiles.length?`${lgFiles.length} picture${lgFiles.length>1?'s':''} added`:'Add screenshots or photos'}</span><input type="file" accept="image/*" multiple id="lgIn" hidden></label>
@@ -2906,8 +3055,9 @@ async function saveLog(f){if(!lgC)throw{msg:'Pick the company.'};if(!lgK)throw{m
   memberList().filter(m=>m.admin&&m.id!==me).forEach(m=>notify(m.id,`${meDoc.name}: ${catName(lgK)} × ${n} for ${clientName(lgC)}${note?' · '+note:''}`,'','log'));
   lgFiles.forEach(x=>URL.revokeObjectURL(x.u));lgFiles=[];lgN=1;lgNote='';lgBusy=false;f.note.value='';toast('Saved. Thank you!')}
 function repLogBlock(u){const L=repLogs.filter(l=>l.by===u);if(!L.length)return '';return `<h3>Logged work <span class="mut">${L.reduce((a,l)=>a+(+l.n||0),0)}</span></h3><ul class="lgl">${L.map(l=>logRow(l,l.by===me)).join('')}</ul>`}
-function monthTable(M){const ms=memberList().filter(m=>!m.admin),cats=CATS.filter(c=>monLogs.some(l=>l.cat===c.k));if(!monLogs.length)return '<p class="mut">Nobody has logged work this month yet.</p>';
-  return `<div class="tscroll"><table class="mtab"><thead><tr><th>Name</th>${cats.map(c=>`<th>${esc(c.n)}</th>`).join('')}<th>Total</th></tr></thead><tbody>${ms.map(m=>{const L=monLogs.filter(l=>l.by===m.id),tot=L.reduce((a,l)=>a+(+l.n||0),0);return `<tr><td data-l="Name"><button class="ahd" data-prof="${esc(m.id)}">${avH(m.id,'s')}<b>${esc(m.name)}</b></button></td>${cats.map(c=>`<td data-l="${esc(c.n)}">${L.filter(l=>l.cat===c.k).reduce((a,l)=>a+(+l.n||0),0)||'–'}</td>`).join('')}<td data-l="Total"><b>${tot}</b></td></tr>`}).join('')}</tbody></table></div>`}
+function monthTable(M){const L=monSig===M?monLogs:[],tot=u=>L.filter(l=>l.by===u).reduce((a,l)=>a+(+l.n||0),0),ids=[...new Set([...memberList().filter(m=>!m.admin).map(m=>m.id),...L.map(l=>l.by)])].sort((a,b)=>tot(b)-tot(a));if(!L.length)return '<p class="mut" style="margin:0">Nobody has logged work this month yet.</p>';
+  const mx=Math.max(1,...ids.map(tot));
+  return `<ul class="wdl">${ids.map(u=>{const X=L.filter(l=>l.by===u),t=tot(u),br=[...new Set(X.map(l=>l.client))],ks=CATS.map(c=>[c,X.filter(l=>l.cat===c.k).reduce((a,l)=>a+(+l.n||0),0)]).filter(x=>x[1]);return `<li><button class="ahd" data-prof="${esc(u)}">${avH(u,'s')}<b>${esc((members[u]?.name||u).split(' ')[0])}</b></button><div class="wdm"><span class="wdb"><i style="width:${Math.round(t/mx*100)}%"></i></span><span class="wdk">${ks.map(([c,n])=>`<span class="chip c-${c.k}">${esc(c.n)} ${n}</span>`).join('')||'<small class="mut">Nothing logged</small>'}</span>${br.length?`<span class="mtbr">${br.map(c=>`<span title="${esc(clientName(c))}">${logo(c)}</span>`).join('')}</span>`:''}</div><b class="wdt">${t}</b></li>`}).join('')}</ul>`}
 
 function clientView(){
   const c=curC,L=inMonth().filter(t=>t.client===c),s=sum(L),C=2*Math.PI*52,off=C*(1-s.p/100),a=admin();
@@ -2922,14 +3072,15 @@ function clientView(){
   $('#v-client').innerHTML=`
   <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="lg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E9FF5C"/><stop offset="1" stop-color="#9CC400"/></linearGradient></defs></svg>
   <div class="cbar"><button class="back" data-back aria-label="Back to clients">${svgI('back',2.4)}<span>Clients</span></button>${a?`<button class="go" data-addfor="${esc(c)}">${svgI('plus',2.4)}<span>Add task</span></button>`:''}</div>
-  <div class="hero chero">
-    <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#1B1E10" stroke-width="13"/><circle class="arc" cx="60" cy="60" r="52" fill="none" stroke="#D1FB01" stroke-width="13" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off}"/></svg><div><strong class="px">${s.p}%</strong><span class="mono">complete</span></div></div>
+  ${(()=>{subMonLogs(month);const B=brandStat(c),p=paceOf(),dif=Math.round(B.dc-B.tg*p),W=monLogs.filter(l=>l.client===c).sort((a,b)=>b.at-a.at);return `<div class="hero chero">
+    <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#1B1E10" stroke-width="13"/><circle class="arc" cx="60" cy="60" r="52" fill="none" stroke="#D1FB01" stroke-width="13" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-B.p/100)}"/></svg><div><strong class="px">${B.p}%</strong><span class="mono">of target</span></div></div>
     <div><div class="cname">${logo(c,'l')}<div><h2 style="margin:0">${esc(clientName(c))}</h2></div></div>
-      <div style="color:var(--mute2);margin-top:10px">${L.length?`${s.d} of ${s.t} pieces done · ${cats.length} work type${cats.length==1?'':'s'}`:'No tasks for this client this month.'}</div>
-      <div class="kpis"><div class="kpi"><b class="px">${L.length}</b><span>tasks</span></div><div class="kpi"><b class="px">${done}</b><span>done</span></div><div class="kpi"><b class="px">${open}</b><span>open</span></div><div class="kpi ${late?'bad':''}"><b class="px">${late}</b><span>late</span></div></div>
+      <div style="color:var(--mute2);margin-top:10px">${B.tg?`${B.dc} of ${B.tg} pieces done in ${esc(mLabel(month))}`:B.dn?`${B.dn} pieces logged in ${esc(mLabel(month))} · no target set`:`Nothing logged in ${esc(mLabel(month))} yet`}</div>
+      <div class="kpis"><div class="kpi"><b class="px">${B.tg||'–'}</b><span>target</span></div><div class="kpi"><b class="px">${B.dn}</b><span>done</span></div><div class="kpi"><b class="px">${B.tg?Math.max(0,B.tg-B.dc):'–'}</b><span>left</span></div><div class="kpi ${dif<0&&B.tg?'bad':''}"><b class="px">${B.tg?(dif>0?'+'+dif:dif<0?'−'+(-dif):'0'):'–'}</b><span>pace</span></div></div>
     </div>
   </div>
-  ${pkgCard(c,L)}
+  ${brandCard(c,1)}
+  ${W.length?`<div class="card" style="margin-top:14px"><div class="chd"><h2>Work logged · ${esc(mLabel(month))}</h2><span class="mut" style="font-size:13px">${W.length} entr${W.length===1?'y':'ies'}</span></div><ul class="lgl">${W.slice(0,clW).map(l=>logRow(l,false)).join('')}</ul>${W.length>clW?`<button class="lnk" id="clMore">Show more</button>`:''}</div>`:''}`})()}
   ${spendCard(c)}
   ${cats.length?`<p class="mono mut sect">■ Work types · tap one to open</p>
   <div class="ccats">
@@ -2940,8 +3091,8 @@ function clientView(){
     ${ppl.length?`<div class="card"><p class="mono mut" style="margin:0 0 6px">■ Team on this client</p>${ppl.map(x=>`<div class="mrow"><div><b>${esc(x.m.name)}</b><small>${x.n} task${x.n==1?'':'s'}</small></div><div class="bar"><i style="width:${x.s.p}%"></i></div><div class="num"><span class="px">${x.s.p}%</span></div></div>`).join('')}</div>`:''}
     ${ds.length?`<div class="card"><p class="mono mut" style="margin:0 0 6px">■ Parcels this month</p><div style="display:flex;gap:24px;align-items:end"><div><div class="px" style="font-size:54px;line-height:1">${pTot}</div><small class="mut">parcels sent</small></div>${cod?`<div><div class="px" style="font-size:30px;line-height:1">Rs ${cod.toLocaleString('en-PK')}</div><small class="mut">COD total</small></div>`:''}</div></div>`:''}
   </div>`:''}
-  <div id="ctl" class="sect" style="scroll-margin-top:90px"><p class="mono mut" style="margin:0">■ ${ccat?esc(catName(ccat)):'All work'} · ${V.length} task${V.length==1?'':'s'}</p></div>
-  ${list||'<p class="mut">Nothing here yet.</p>'}
+  ${L.length?`<div id="ctl" class="sect" style="scroll-margin-top:90px"><p class="mono mut" style="margin:0">■ Tasks · ${ccat?esc(catName(ccat)):'All work'} · ${V.length} task${V.length==1?'':'s'}</p></div>
+  ${list||'<p class="mut">Nothing here yet.</p>'}`:''}
   ${(()=>{const P=dphotos.filter(p=>p.client===c);return P.length?`<div class="card" style="margin-top:14px"><h2>Dispatch list photos</h2>${dspGallery(P,31)}</div>`:''})()}
   ${billCard(c)}`;
 }
@@ -2981,35 +3132,32 @@ function heroH({hi,sub,p,plabel,stats,mode}){return `<section class="hero2">
   ${dateStrip(mode)}
   <div class="h2g">${gauge(p)}<div class="h2gt"><strong>${p}%</strong><span>${esc(plabel)}</span></div></div>
   <div class="h2s">${stats.map(([ic,l,a,b])=>`<div><small>${svgI(ic,2.2)} ${esc(l)}</small><b>${a}<span>${b!==''?' / '+b:''}</span></b></div>`).join('')}</div></section>`}
-function rangeCard(who){const now=new Date(),T=todayS(),mine=t=>!who||t.by===who||(!t.by&&t.who===who),done=tasks.filter(t=>t.doneAt&&mine(t));
-  const span=hRange==='d'?[dObj(T).getTime(),Date.now()+1,'Today','Yesterday',864e5]:hRange==='w'?[Date.now()-7*864e5,Date.now()+1,'This week','Last week',7*864e5]:[new Date(now.getFullYear(),now.getMonth(),1).getTime(),Date.now()+1,'This month','Last month',null];
-  const a=done.filter(t=>t.doneAt>=span[0]&&t.doneAt<span[1]).length,pf=span[4]?span[0]-span[4]:new Date(now.getFullYear(),now.getMonth()-1,1).getTime(),b=done.filter(t=>t.doneAt>=pf&&t.doneAt<span[0]).length,ch=b?Math.round((a-b)/b*100):(a?100:0);
+function rangeCard(who){subRecLogs();const now=new Date(),T=todayS(),L=recLogs.filter(l=>!who||l.by===who),cnt=(a,b)=>L.filter(l=>l.date>=a&&l.date<b).reduce((x,l)=>x+(+l.n||0),0),add=(ds,n)=>{const d=dObj(ds);d.setDate(d.getDate()+n);return dStr(d)},tm=add(T,1);
+  let a,b,lab;if(hRange==='d'){a=cnt(T,tm);b=cnt(add(T,-1),T);lab=['Today','Yesterday']}else if(hRange==='w'){a=cnt(add(T,-6),tm);b=cnt(add(T,-13),add(T,-6));lab=['Last 7 days','The 7 days before']}else{const m0=T.slice(0,8)+'01',p0=dStr(new Date(now.getFullYear(),now.getMonth()-1,1));a=cnt(m0,tm);b=cnt(p0,m0);lab=['This month','Last month']}
+  const ch=b?Math.round((a-b)/b*100):(a?100:0);
   return `<div class="shc wide rngc"><div class="seg" role="tablist">${[['d','Daily'],['w','Weekly'],['m','Monthly']].map(([k,n])=>`<button role="tab" aria-selected="${hRange===k}" data-hr="${k}">${n}</button>`).join('')}</div>
-   <div class="rbig"><span class="rico">${svgI('check',2.4)}</span><div><b>${a}</b><small>tasks done · ${esc(span[2].toLowerCase())}</small></div><em class="${ch<0?'dn':'up'}">${ch<0?'▼':'▲'} ${Math.abs(ch)}%</em></div>
-   <div class="rtwo"><div class="rk"><small>${esc(span[2])}</small><b>${a}</b></div><div class="rl"><small>${esc(span[3])}</small><b>${b}</b></div></div></div>`}
+   <div class="rbig"><span class="rico">${svgI('check',2.4)}</span><div><b>${a}</b><small>pieces ${who?'you logged':'logged'} · ${esc(lab[0].toLowerCase())}</small></div><em class="${ch<0?'dn':'up'}">${ch<0?'▼':'▲'} ${Math.abs(ch)}%</em></div>
+   <div class="rtwo"><div class="rk"><small>${esc(lab[0])}</small><b>${a}</b></div><div class="rl"><small>${esc(lab[1])}</small><b>${b}</b></div></div></div>`}
 
-function mine(){
-  const T=todayS(),wk=new Date();wk.setDate(wk.getDate()+7);const W=dStr(wk);
-  const all=tasks.filter(t=>t.who===me),L=all.filter(t=>t.month===month),s=sum(L),open=all.filter(t=>t.status!=='done');
-  const oth=open.filter(t=>t.cat==='oth'),reg=open.filter(t=>t.cat!=='oth');
-  const g=[['Late',reg.filter(isLate)],['Today',reg.filter(t=>t.due===T&&!isLate(t))],['This week',reg.filter(t=>t.due>T&&t.due<=W)],['Later this month',reg.filter(t=>(!t.due||t.due>W)&&t.month===month)],['Done',L.filter(t=>t.status==='done')]];
-  const nxt=open.filter(t=>!isLate(t)).sort(order)[0];
-  const dueT=all.filter(t=>t.due===T),dd=dueT.filter(t=>t.status==='done').length,D=L.filter(t=>t.status==='done'),ont=D.filter(t=>t.doneAt&&dueAt(t)&&t.doneAt<=dueAt(t)).length,op=D.length?pct(ont,D.length):100,ma=todayAtt(me),wb=weekBars(me),unr=Object.keys(rooms).filter(unread).length;
-  const hh=new Date().getHours(),dayL=myDay&&myDay!==T?all.filter(t=>t.due===myDay).sort(order):null;
-  $('#v-mine').innerHTML=`${heroH({mode:'mine',hi:`${hh<12?'Good morning':hh<17?'Good afternoon':'Good evening'}, ${meDoc.name.split(' ')[0]}`,sub:`${s.d} pieces done in ${mLabel(month)}`,p:s.p,plabel:'Work finished this month',stats:[['list','Due today',dd,dueT.length],['clock','Late',g[0][1].length,''],['check','On time',op+'%','']]})}
-  ${(()=>{subLogs();const TL=myLogs.filter(l=>l.date===T);return `<button class="lgcta" data-go="log"><span class="rico">${svgI('plus',2.6)}</span><span><b>Log today’s work</b><small>${TL.length?`${TL.reduce((a,l)=>a+(+l.n||0),0)} pieces logged today · add more`:'Pick the company, the work and add screenshots'}</small></span>${svgI('next',2)}</button>`})()}
-  ${dayL?`<div class="card dayc"><div class="chd"><h2>Due ${esc(fmtD(myDay))}</h2><button data-hday="">Back to today</button></div>${dayL.length?`<ul class="tasks">${dayL.map(item).join('')}</ul>`:'<p class="mut">Nothing due that day.</p>'}</div>`:''}
+function mine(){subLogs();subMonLogs(month);
+  const T=todayS(),open=tasks.filter(t=>t.who===me&&t.status!=='done').sort(order);
+  const TL=myLogs.filter(l=>l.date===T),tN=TL.reduce((a,l)=>a+(+l.n||0),0),mN=myLogs.filter(l=>l.month===month).reduce((a,l)=>a+(+l.n||0),0);
+  const ma=todayAtt(me),wb=weekBars(me),unr=Object.keys(rooms).filter(unread).length,hh=new Date().getHours(),p=paceOf();
+  const S=clientList().map(c=>({c:c.id,s:brandStat(c.id)})).filter(x=>x.s.tg),tg=S.reduce((a,x)=>a+x.s.tg,0),dc=S.reduce((a,x)=>a+x.s.dc,0);
+  const need=S.flatMap(x=>x.s.rows.filter(r=>r.tg>r.dn).map(r=>({c:x.c,...r,beh:r.tg*p-r.dn}))).sort((a,b)=>b.beh-a.beh);
+  const dayL=myDay&&myDay!==T?myLogs.filter(l=>l.date===myDay):null;
+  $('#v-mine').innerHTML=`${heroH({mode:'mine',hi:`${hh<12?'Good morning':hh<17?'Good afternoon':'Good evening'}, ${meDoc.name.split(' ')[0]}`,sub:`${mN} piece${mN===1?'':'s'} logged in ${mLabel(month)}`,p:tg?pct(dc,tg):0,plabel:tg?'Team targets done this month':'No brand targets yet',stats:[['spark','Today',tN,''],['img','This month',mN,''],['cal','Came in',ma?esc(hm(ma.in||ma.last)):'Not yet','']]})}
+  <button class="lgcta" data-go="log"><span class="rico">${svgI('plus',2.6)}</span><span><b>Log today’s work</b><small>${TL.length?`${tN} piece${tN===1?'':'s'} logged today · add more`:'Pick the brand and the work, add screenshots'}</small></span>${svgI('next',2)}</button>
+  ${dayL?`<div class="card dayc"><div class="chd"><h2>Your work on ${esc(fmtD(myDay))}</h2><button data-hday="">Back to today</button></div>${dayL.length?`<ul class="lgl">${dayL.map(l=>logRow(l,true)).join('')}</ul>`:'<p class="mut">Nothing logged that day.</p>'}</div>`:''}
   <div class="sh">
-   ${nxt?`<button class="shc wide nxtc" data-open="${esc(nxt.id)}"><span class="nxi">${svgI(CATI[nxt.cat]||'list',2.2)}</span><span class="nxb"><small>Next up</small><b>${esc(nxt.title)}</b><em>${logo(nxt.client)} ${esc(clientName(nxt.client))} · ${esc(fmtD(nxt.due))}, ${esc(t12(nxt.dueTime||closeOf(nxt.due)))}</em></span>${(()=>{const u=units(nxt),p=pct(u.n,u.tg);return `<span class="nxr">${miniRing(p)}</span>`})()}</button>`:''}
+   ${open.length?`<div class="shc wide mytk">${shh('Tasks for you',0,'star','or')}<ul class="tasks">${open.slice(0,6).map(item).join('')}</ul>${open.length>6?`<button class="lnk" data-go="all">See all ${open.length}</button>`:''}</div>`:''}
+   <div class="shc wide needc"><div class="chd" style="margin:0 0 8px">${shh('What the brands need',0,'target','lm')}<button data-go="brands">All brands</button></div>${need.length?`<ul class="ndl">${need.slice(0,8).map(r=>`<li><button data-client="${esc(r.c)}">${logo(r.c,'')}<span><b>${esc(clientName(r.c))}</b><span class="chip c-${r.k}">${esc(catName(r.k))}</span></span><em>${r.tg-r.dn} left</em>${pmH(r.dn,r.tg,p,1)}</button></li>`).join('')}</ul>`:`<p class="mut" style="margin:0">${tg?'Every brand target is done for this month. Well done.':'No monthly targets yet. Log everything you do and the board counts it.'}</p>`}</div>
+   <div class="shc wide">${shh('Your work today',0,'check','dk')}${TL.length?`<ul class="lgl">${TL.map(l=>logRow(l,true)).join('')}</ul>`:'<p class="mut" style="margin:0">Nothing logged yet today. Tap <b>Log today’s work</b> after each job.</p>'}</div>
    ${rangeCard(me)}
-   <div class="shc">${shh('Late',0,'clock','rd')}<div class="stat ${g[0][1].length?'bad':''}">${g[0][1].length}<small>tasks</small></div><p class="sub">${g[0][1].length?'Finish these first':'All on time'}</p></div>
-   <div class="shc">${shh('Today',0,'list','dk')}<div class="stat">${g[1][1].length}<small>to do</small></div><p class="sub">${g[2][1].length} more this week</p></div>
-   <button class="shc" data-go="att">${shh('Check-in',1,'cal','bl')}<div class="stat" style="font-size:26px">${ma?t12(new Date(ma.in||ma.last).toTimeString().slice(0,5)):'Not yet'}</div><p class="sub">${ma?(ma.out&&ma.out>=ma.last-1000?'Checked out':'You are in'):'Tap to check in'}</p></button>
+   <button class="shc" data-go="att">${shh('Check-in',1,'cal','bl')}<div class="stat" style="font-size:26px">${ma?esc(hm(ma.in||ma.last)):'Not yet'}</div><p class="sub">${ma?(ma.out&&ma.out>=ma.last-1000?'Checked out':'You are in'):'Tap to check in'}</p></button>
    <button class="shc" data-go="chat">${shh('Chat',1,'chat','lm')}<div class="stat ${unr?'hot':''}">${unr}<small>unread</small></div><p class="sub">Team and direct</p></button>
-   <div class="shc wide">${shh('This week',0,'spark','dk')}<div class="stat">${wb.tot}<small>pieces you finished</small></div>${wb.html}</div>
-  </div>
-  ${oth.length?`<div class="grp othg"><span>${svgI('star',2.2)} Other tasks <span class="mono mut">${oth.length}</span></span></div><ul class="tasks">${oth.sort(order).map(item).join('')}</ul>`:''}
-  ${g.map(([name,list],i)=>list.length?`<div class="grp"><span class="${i===0?'late':''}">${esc(name)} <span class="mono mut">${list.length}</span></span></div><ul class="tasks">${list.sort(order).map(item).join('')}</ul>`:'').join('')||`<p class="mut" style="font-size:18px;margin-top:20px">No tasks assigned to you yet.</p>`}`;
+   <div class="shc wide">${shh('This week',0,'spark','dk')}<div class="stat">${wb.tot}<small>pieces you logged</small></div>${wb.html}</div>
+  </div>`;
 }
 
 function all(){
@@ -3082,7 +3230,7 @@ function team(){
   $('#v-team').innerHTML=`<div class="grid2" style="margin-top:0">
   <div class="card"><h2>Team</h2>
    <div class="ptest"><span class="mut">Check that notifications reach everyone's phone. Each phone reports back when it gets one.</span><button id="pushTest">Send test notification</button><button id="pushRef" aria-label="Refresh notification status">Refresh</button></div>
-   ${ms.map(m=>`<div class="lrow"><div><b>${esc(m.name)}</b>${m.admin?' <span class="chip c-cre">Admin</span>':''}<div class="mut" style="font-size:14px">${esc(m.role||'Team member')}</div><div class="mono mut" style="font-size:12px;margin-top:2px">@${esc(m.id)} · ${m.uid?'signed up':'not signed up yet'}</div><div style="font-size:13px;margin-top:4px">${pushPill(m.id)}</div></div><button data-inv="${esc(m.id)}">Copy invite</button>${m.admin?'':`<button data-billu="${esc(m.id)}" aria-pressed="${!!m.billing}">${m.billing?'Billing: on':'Billing: off'}</button><button data-expu="${esc(m.id)}" aria-pressed="${!!m.exp}">${m.exp?'Expenses: can edit':'Expenses: view only'}</button>`}${m.id!==me?`<button data-rmu="${esc(m.id)}">${delArm==='u'+m.id?'Tap again':'Remove'}</button>`:''}</div>`).join('')}
+   ${ms.map(m=>`<div class="lrow"><div><b>${esc(m.name)}</b>${m.admin?' <span class="chip c-cre">Admin</span>':''}<div class="mut" style="font-size:14px">${esc(m.role||'Team member')}</div><div class="mono mut" style="font-size:12px;margin-top:2px">@${esc(m.id)} · ${m.uid?'signed up':'not signed up yet'}</div><div style="font-size:13px;margin-top:4px">${pushPill(m.id)}</div></div><button data-inv="${esc(m.id)}">Copy invite</button>${m.admin?'':`<button data-moneyu="${esc(m.id)}" aria-pressed="${!!(m.exp&&m.billing)}">${m.exp&&m.billing?'Expenses &amp; invoices: can edit':'Expenses &amp; invoices: view only'}</button>`}${m.id!==me?`<button data-rmu="${esc(m.id)}">${delArm==='u'+m.id?'Tap again':'Remove'}</button>`:''}</div>`).join('')}
    <h2 style="margin-top:22px;font-size:19px">Add a member</h2>
    <form id="uf" class="form" style="grid-template-columns:1fr 1fr" autocomplete="off">
     <label>Full name<input name="name" id="ufName" required maxlength="40"></label>
@@ -3151,13 +3299,13 @@ function guide(){
    <li>دن کا پہلا Check in پکا ہے۔ ایپ بند کر کے دوبارہ کھولیں تو بھی وقت نہیں بدلتا۔</li>
    <li>جاتے وقت دفتر میں ہی Attendance کھول کر Check out دبائیں۔ آپ کا وقت Check in سے Check out تک گنا جاتا ہے۔</li>
    <li>چھٹی ہو تو Attendance میں "Mark leave" سے لکھ دیں، غیر حاضری نہیں لگے گی۔</li></ol>
-   <h3>کام</h3><ol>
-   <li>"My tasks" کھولیں۔ سب سے اوپر Late، پھر Today کے ٹاسک ہیں۔</li>
-   <li>ہر مکمل کام کی تصویر لازمی ہے: ایک تصویر = ایک پیس۔</li>
-   <li>کام کے ساتھ + دبائیں، یا ٹاسک کھول کر "Add finished work" دبائیں، اور تصویریں چنیں۔</li>
-   <li>تصویریں دیکھ لیں، غلط والی × سے ہٹا دیں، پھر نیچے <b>Save</b> دبائیں۔ Save سے پہلے کچھ محفوظ نہیں ہوتا۔</li>
-   <li>آج جو اور کام کیا، وہ "Log today's work" میں کمپنی، کام اور اسکرین شاٹ کے ساتھ Save کریں۔</li>
-   <li>سوال یا لنک (Drive، Canva) دینا ہو تو ٹاسک پر Open دبا کر کمنٹ لکھیں۔</li></ol>
+   <h3>روزانہ کا کام</h3><ol>
+   <li>اب کسی کو الگ سے ٹاسک نہیں دیا جاتا۔ جو کام آپ کریں، وہ خود لکھیں۔</li>
+   <li>ہر کام مکمل ہونے پر نیچے <b>+</b> (Log work) دبائیں۔</li>
+   <li>برانڈ چنیں، کام کی قسم چنیں (Posts، Videos، UGC، AI وغیرہ)، کتنے بنائے لکھیں اور اسکرین شاٹ لگا کر <b>Save my work</b> دبائیں۔</li>
+   <li>کام کی قسم کے ساتھ لکھا نمبر بتاتا ہے کہ اس برانڈ کو اس مہینے ابھی کتنا کام چاہیے۔</li>
+   <li>Home پر "What the brands need" میں دیکھیں کہ کس برانڈ کا کام پیچھے ہے، پہلے وہ کریں۔</li>
+   <li>غلط تعداد لکھ دی ہو تو اپنے کام کے ساتھ − یا + دبا کر ٹھیک کریں، یا ڈیلیٹ کریں۔</li></ol>
    <h3>یاد دہانیاں</h3><ol>
    <li>صبح دفتر کھلنے پر دن کا خلاصہ آتا ہے۔</li>
    <li>ڈیڈلائن سے ایک گھنٹہ پہلے یاد دہانی آتی ہے۔</li>
@@ -3171,10 +3319,10 @@ function guide(){
    <ol><li>Office hours: ${esc(hoursTxt())}.</li><li>No reminders and no deadlines on days off and holidays.</li><li>If no time is set, a task is due at closing time on its due day.</li></ol>
    <h3>For Hamza (admin)</h3><ol>
    <li>New person: Team &amp; clients → Add member → Copy invite → send on WhatsApp.</li>
-   <li>Each client's monthly work: Manage clients → pick the client → set what you make for them, who makes it and the deadline. The robot creates the month's tasks on the first office day.</li>
+   <li>Each brand's monthly work: Brand targets → Set targets. Write how many posts, videos, UGC and AI videos the brand gets a month. Nobody is given tasks: the team logs what they made, and the Dashboard shows done, left and plus/minus for every brand.</li>
    <li>Daily jobs like parcels: Tasks &amp; plan → Repeating tasks.</li>
    <li>Urgent work: add a task with priority “Urgent” and a time today.</li>
-   <li>Dashboard → Download report gives the whole month as a spreadsheet file.</li><li>Attendance: opening the app at the office checks a person in. On the Attendance tab you see who came and left, can fix a time with “Fix time”, and set office hours and holidays.</li><li>Expenses: in Team, turn on “Expenses: can edit” for the person who keeps the expense sheet.</li><li>Chat: Team chat for everyone, or tap a person's circle at the top to message them.</li></ol></div></div>`;
+   <li>Dashboard → Download report gives the whole month as a spreadsheet file.</li><li>Attendance: opening the app at the office checks a person in. On the Attendance tab you see who came and left, can fix a time with “Fix time”, and set office hours and holidays.</li><li>Expenses &amp; invoices: only you and Mafia Mehtab can add or change them. In Team, the “Expenses &amp; invoices” switch gives or takes this access. Everyone else can only see the expense sheet, and only you two see client invoices.</li><li>Attendance → tap anyone in “Month so far” → Full month record: every day with time in, time out and hours, and a CSV file.</li><li>Chat: Team chat for everyone, or tap a person's circle at the top to message them.</li></ol></div></div>`;
 }
 
 /* ---------- task sheet with comments ---------- */
@@ -3303,7 +3451,14 @@ document.addEventListener('click',async e=>{
   const lgk=e.target.closest('[data-lgk]');if(lgk){kn();lgK=lgk.dataset.lgk;render();return}
   const lgn=e.target.closest('[data-lgn]');if(lgn){lgN=Math.max(1,Math.min(99,lgN+(+lgn.dataset.lgn)));const o=$('#lgNo');if(o)o.textContent=lgN;return}
   const lgrm=e.target.closest('[data-lgrm]');if(lgrm){kn();const x=lgFiles.splice(+lgrm.dataset.lgrm,1)[0];if(x)URL.revokeObjectURL(x.u);render();return}
-  const lgd=e.target.closest('[data-lgdel]');if(lgd){const id=lgd.dataset.lgdel,l=[...myLogs,...repLogs].find(x=>x.id===id);if(msgArm!=='l'+id){msgArm='l'+id;render();return}msgArm='';try{await deleteDoc(doc(db,'worklog',id));for(const u of l?.ups||[]){deleteDoc(doc(db,'uploads',u)).catch(()=>{});deleteDoc(doc(db,'logFull',u)).catch(()=>{})}toast('Deleted')}catch(err){toast('Could not delete.')}return}
+  const arB=e.target.closest('[data-attrec]');if(arB){attRec=arB.dataset.attrec;if(!attRec)attRecM='';else if(!attRecM)attRecM=thisMonth;if(tab!=='att')goTab('att');else{render();scrollTo({top:0,behavior:'smooth'})}return}
+  const rcmB=e.target.closest('[data-recm]');if(rcmB&&!rcmB.disabled){attRecM=rcmB.dataset.recm;if(recCache[attRecM]?.err)delete recCache[attRecM];render();return}
+  if(e.target.closest('#recCsv')){recCsv();return}
+  if(e.target.id==='clMore'){clW+=20;render();return}
+  const lgaB=e.target.closest('[data-lgadj]');if(lgaB){const [id,dv]=lgaB.dataset.lgadj.split('|'),d=+dv,l=[...myLogs,...monLogs,...recLogs,...repLogs].find(x=>x.id===id);if(!l||(+l.n||0)+d<1)return;lgaB.disabled=true;try{await updateDoc(doc(db,'worklog',id),{n:increment(d),edBy:me,edAt:Date.now()});l.n=(+l.n||0)+d;toast(`${catName(l.cat)} × ${l.n}`)}catch(err){toast('Could not change it.')}lgaB.disabled=false;return}
+  const ximB=e.target.closest('[data-expimg]');if(ximB){const id=ximB.dataset.expimg,r=expenses.find(x=>x.id===id);ximB.classList.add('ld');try{const d=await getDoc(doc(db,'expImg',id));lightbox(d.data()?.img||r?.thumb,r?`${r.item} · ${rs(r.amount)} · ${fmtD(r.date)}`:'')}catch(err){toast('Could not open the picture.')}ximB.classList.remove('ld');return}
+  const muB=e.target.closest('[data-moneyu]');if(muB&&admin()){const u=muB.dataset.moneyu,on=!(members[u]?.exp&&members[u]?.billing);try{await updateDoc(doc(db,'members',u),{exp:on,billing:on});toast(on?`${members[u]?.name||u} can now add and change expenses and invoices`:`${members[u]?.name||u} can only view expenses now`)}catch(err){toast('Could not update.')}return}
+  const lgd=e.target.closest('[data-lgdel]');if(lgd){const id=lgd.dataset.lgdel,l=[...myLogs,...monLogs,...recLogs,...repLogs].find(x=>x.id===id);if(msgArm!=='l'+id){msgArm='l'+id;render();return}msgArm='';try{await deleteDoc(doc(db,'worklog',id));for(const u of l?.ups||[]){deleteDoc(doc(db,'uploads',u)).catch(()=>{});deleteDoc(doc(db,'logFull',u)).catch(()=>{})}toast('Deleted')}catch(err){toast('Could not delete.')}return}
   const rlb=e.target.closest('[data-role]');if(rlb){const [u,k]=rlb.dataset.role.split('|'),cur=JSON.parse(JSON.stringify(R()));cur.map=cur.map||{};const L=new Set(cur.map[u]||[]);L.has(k)?L.delete(k):L.add(k);cur.map[u]=[...L];try{await setDoc(doc(db,'config','roles'),cur);toast('Saved')}catch(err){toast('Could not save.')}return}
   const hdb=e.target.closest('[data-hday]');if(hdb){const d=hdb.dataset.hday;if(tab==='dash'){if(d&&d<=todayS()){repDay=d;tab='reports';render();scrollTo({top:0})}else{tab='all';render()}}else{myDay=d===todayS()?'':d;render()}return}
   const hrb=e.target.closest('[data-hr]');if(hrb){hRange=hrb.dataset.hr;render();return}
@@ -3344,7 +3499,7 @@ document.addEventListener('click',async e=>{
   if(e.target.closest('[data-spdel]')){if(!canBill())return;const b=e.target.closest('[data-spdel]');if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Tap again';b.classList.add('sure');setTimeout(()=>{if(document.body.contains(b)){delete b.dataset.sure;b.textContent='Delete';b.classList.remove('sure')}},3000);return}
     try{await deleteDoc(doc(db,'spend',b.dataset.spdel));if(spEdit===b.dataset.spdel){spEdit=null;spOpen=false}toast('Deleted')}catch(err){toast('Could not delete. Check your internet.')}return}
   if(e.target.closest('[data-expdel]')){if(!canExp())return;const b=e.target.closest('[data-expdel]');if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Tap again';b.classList.add('sure');setTimeout(()=>{if(document.body.contains(b)){delete b.dataset.sure;b.textContent='Delete';b.classList.remove('sure')}},3000);return}
-    try{await deleteDoc(doc(db,'expenses',b.dataset.expdel));if(expEdit===b.dataset.expdel)expEdit=null;toast('Expense deleted')}catch(err){toast('Could not delete. Check your internet.')}return}
+    try{await deleteDoc(doc(db,'expenses',b.dataset.expdel));deleteDoc(doc(db,'expImg',b.dataset.expdel)).catch(()=>{});if(expEdit===b.dataset.expdel)expEdit=null;toast('Expense deleted')}catch(err){toast('Could not delete. Check your internet.')}return}
   if(e.target.id==='expCsv'){const rows=[['Date','Item','Category','Paid by','Amount (Rs)','Note','Added by']];for(const r of [...expenses].sort((a,b)=>a.date.localeCompare(b.date)||a.at-b.at))rows.push([r.date,r.item,expCat(r.cat),expWho(r.paid),r.amount,r.note||'',members[r.by]?.name||r.by]);
     rows.push(['','','','Total',expenses.reduce((a,r)=>a+(+r.amount||0),0),'','']);
     const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download=`Buzzstride expenses ${month}.csv`;a.click();return}
@@ -3386,7 +3541,7 @@ document.addEventListener('click',async e=>{
   const cct=e.target.closest('[data-ccat]');if(cct){ccat=cct.dataset.ccat;history.replaceState({bz:1,tab,curC,ccat},'');render();setTimeout(()=>$('#ctl')?.scrollIntoView({behavior:'smooth',block:'start'}),30);return}
   if(e.target.closest('[data-back]')){if(history.state?.bz&&history.length>1&&history.state.tab==='client')history.back();else{tab=admin()?'dash':'mine';render()}return}
   const af=e.target.closest('[data-addfor]');if(af){preC=af.dataset.addfor;preK=ccat;editing='';tab='manage';history.pushState({bz:1,tab,curC,ccat},'');render();scrollTo({top:0,behavior:'smooth'});return}
-  const go=e.target.closest('[data-go]');if(go){let t=go.dataset.go;if(t==='log'&&admin())t='manage';if(go.dataset.flt!==undefined){flt={q:'',c:'',w:'',k:'',s:go.dataset.flt}}if(t==='home')t=admin()?'dash':'mine';if(t==='dash-parcels'){tab='dash';render();setTimeout(()=>{const c=[...document.querySelectorAll('#v-dash .card')].find(x=>x.textContent.includes('Dispatch lists'));c&&c.scrollIntoView({behavior:'smooth',block:'center'})},50);return}
+  const go=e.target.closest('[data-go]');if(go){let t=go.dataset.go;if(t==='log'&&admin()&&go.closest('#bnav'))t='brands';if(go.dataset.flt!==undefined){flt={q:'',c:'',w:'',k:'',s:go.dataset.flt}}if(t==='home')t=admin()?'dash':'mine';if(t==='dash-parcels'){tab='dash';render();setTimeout(()=>{const c=[...document.querySelectorAll('#v-dash .card')].find(x=>x.textContent.includes('Dispatch lists'));c&&c.scrollIntoView({behavior:'smooth',block:'center'})},50);return}
     if(t==='chat')chatOpen=innerWidth>700;if(t!=='manage'){preC='';preK=''}const nav=t!==tab;tab=t;ls('bz_tab',tab);delArm='';if(nav)history.pushState({bz:1,tab,curC,ccat},'');render();scrollTo({top:0,behavior:'smooth'});return}
   if(e.target.closest('#signout2')){leaveCall();signOut(auth);return}
   if(e.target.closest('#meetNew')){meetNew();return}
@@ -3481,13 +3636,13 @@ document.addEventListener('submit',async e=>{
       if(!admin())memberList().filter(m=>m.admin).forEach(m=>notify(m.id,`${meDoc.name} marked leave for ${fmtD(date)}${f.reason.value.trim()?': '+f.reason.value.trim():''}`,'','leave'))}
     if(f.id==='mcNew'){if(!admin())throw{msg:'Only the admin can add clients.'};const name=f.name.value.trim();if(!name)throw{msg:'Write the company name.'};const id=slug(name);if(clients[id])throw{msg:'This client is already on the board.'};
       const data={name,order:clientList().length+1};if(f.logo.files[0])data.logo=await shrink(f.logo.files[0]);await setDoc(doc(db,'clients',id),data);clients[id]={...data};mcSel=id;toast(name+' added. Now set up their work.');render();scrollTo({top:0,behavior:'smooth'})}
-    if(f.id==='mcF'){if(!admin())throw{msg:'Only the admin can change clients.'};const c=f.dataset.c,pkg={};
-      for(const [k] of MC_CATS){const n=Math.max(0,Math.round(+f['n_'+k].value||0));if(f['on_'+k].checked&&n)pkg[k]={n,who:f['w_'+k].value||'',day:+f['d_'+k].value||0};else if(f['on_'+k].checked&&!n)throw{msg:`Write how many ${MC_CATS.find(x=>x[0]===k)[1]} per month, or untick it.`}}
+    if(f.id==='mcF'){if(!admin())throw{msg:'Only the admin can change clients.'};const c=f.dataset.c,tgt={};
+      for(const [k] of TG){const n=Math.max(0,Math.min(999,Math.round(+f['t_'+k].value||0)));if(n)tgt[k]=n}
       const ads={on:f.ads_on.checked,google:f.ads_google.checked,meta:f.ads_meta.checked,tiktok:f.ads_tiktok.checked,budget:Math.max(0,Math.round(+f.ads_budget.value||0))};
-      const data={name:f.name.value.trim()||clients[c].name,fee:Math.max(0,Math.round(+f.fee.value||0)),start:f.start.value||'',contact:f.contact.value.trim(),note:f.note.value.trim(),pkg,ads};
+      const data={name:f.name.value.trim()||clients[c].name,fee:Math.max(0,Math.round(+f.fee.value||0)),start:f.start.value||'',contact:f.contact.value.trim(),note:f.note.value.trim(),tgt,tgtM:{...(clients[c].tgtM||{}),[thisMonth]:tgt},ads};
       if(f.logo.files[0])data.logo=await shrink(f.logo.files[0]);
-      await updateDoc(doc(db,'clients',c),data);clients[c]={...clients[c],...data};const ch=await pkgSync(c,thisMonth);if(month!==thisMonth)await pkgSync(c,month);
-      toast(`${data.name} saved${ch?` · ${ch} task${ch>1?'s':''} updated on the board`:''}`);render()}
+      await updateDoc(doc(db,'clients',c),{...data,pkg:deleteField()});clients[c]={...clients[c],...data};delete clients[c].pkg;
+      toast(`${data.name} saved · targets for ${mLabel(thisMonth)} updated`);render()}
     if(f.id==='pkgF'){if(!admin())throw{msg:'Only the admin can change the package.'};const c=curC,pkg={};
       for(const k of PKG_CATS){const n=Math.max(0,Math.round(+f['n_'+k].value||0));if(n)pkg[k]={n,who:f['w_'+k].value||''}}
       await updateDoc(doc(db,'clients',c),{pkg});clients[c]={...clients[c],pkg};const ch=await pkgSync(c,month);pkgEdit=false;toast(`Package saved${ch?` · ${ch} task${ch>1?'s':''} updated for ${mLabel(month)}`:''}`);render()}
@@ -3499,9 +3654,10 @@ document.addEventListener('submit',async e=>{
       if(date.slice(0,7)!==month)toast('Saved in '+mLabel(date.slice(0,7)));spEdit=null;spOpen=false;render()}
     if(f.id==='expF'){if(!canExp())throw{msg:'Only the people the admin allows can change expenses.'};const amount=Math.round(+f.amount.value||0),date=f.date.value,item=f.item.value.trim();
       if(!item)throw{msg:'Write what the money was spent on.'};if(!amount||amount<0)throw{msg:'Enter the amount.'};if(!date)throw{msg:'Pick the date.'};
-      const data={date,month:date.slice(0,7),item,cat:f.cat.value,amount,paid:f.paid.value,note:f.note.value.trim()};
-      if(expEdit){await updateDoc(doc(db,'expenses',expEdit),{...data,upd:me,updAt:Date.now()});expEdit=null;toast('Expense updated')}
-      else{await addDoc(collection(db,'expenses'),{...data,by:me,at:Date.now()});toast(`Saved: ${item} · ${rs(amount)}`)}
+      const data={date,month:date.slice(0,7),item,cat:f.cat.value,amount,paid:f.paid.value,note:f.note.value.trim()},file=f.img?.files[0],ref=expEdit?doc(db,'expenses',expEdit):doc(collection(db,'expenses'));
+      if(file){const img=await bigImg(file,1600,.75,'expense',`${item} ${date}`,date.slice(0,7));data.thumb=await shot(file,240,.7);await setDoc(doc(db,'expImg',ref.id),{img,by:me,at:Date.now()})}
+      if(expEdit){await updateDoc(ref,{...data,upd:me,updAt:Date.now()});expEdit=null;toast('Expense updated')}
+      else{await setDoc(ref,{...data,by:me,at:Date.now()});toast(`Saved: ${item} · ${rs(amount)}`)}
       if(date.slice(0,7)!==month)toast('Saved in '+mLabel(date.slice(0,7)));f.reset();render()}
     if(f.id==='invF'){const file=f.img.files[0],amount=Math.round(+f.amount.value||0),date=f.date.value;if(!amount)throw{msg:'Write the amount.'};if(!date)throw{msg:'Pick the date.'};
       const ref=doc(collection(db,'invoices'));let thumb='';

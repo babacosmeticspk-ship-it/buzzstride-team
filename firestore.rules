@@ -141,6 +141,10 @@ service cloud.firestore {
     match /worklog/{id} {
       allow read: if member();
       allow create: if member() && request.resource.data.by == uname();
+      // the person or the admin can fix how many, the note, the brand or the type
+      allow update: if (isAdmin() || (member() && resource.data.by == uname()))
+        && request.resource.data.n is int && request.resource.data.n >= 1
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n', 'note', 'client', 'cat', 'edBy', 'edAt']);
       allow delete: if isAdmin() || (member() && resource.data.by == uname());
     }
     match /logFull/{id} {
@@ -165,6 +169,11 @@ service cloud.firestore {
     }
     // Daily expenses: everyone can see; only the admin and people the admin allows (members.exp) can change them
     match /expenses/{id} {
+      allow read: if member();
+      allow create, update, delete: if expEditor();
+    }
+    // Bill and receipt pictures for expenses
+    match /expImg/{id} {
       allow read: if member();
       allow create, update, delete: if expEditor();
     }
