@@ -3709,5 +3709,54 @@ document.addEventListener('change',async e=>{
 });
 if(location.hash==='#mine')tab='mine';
 </script>
+<div id="iosg" hidden role="dialog" aria-modal="true" aria-labelledby="iosgT">
+ <div class="iosg-card">
+  <button class="iosg-x" id="iosgX" aria-label="Close">×</button>
+  <div class="iosg-h"><img src="apple-touch-icon.png" alt="" width="56" height="56"><div><b id="iosgT">Put Buzzstride on your iPhone</b><small>ایپ کو iPhone کی Home Screen پر لگائیں</small></div></div>
+  <div id="iosgApp" hidden class="iosg-warn"><b>First open this page in Safari</b><span>پہلے یہ صفحہ Safari میں کھولیں۔ نیچے والا بٹن دبا کر لنک copy کریں، پھر Safari کھول کر اوپر paste کریں۔</span><button class="iosg-copy" id="iosgCopy">Copy the link</button></div>
+  <ol class="iosg-s">
+   <li><span class="iosg-n">1</span><span class="iosg-i"><svg viewBox="0 0 24 24"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M8 10H6.5A1.5 1.5 0 0 0 5 11.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8a1.5 1.5 0 0 0-1.5-1.5H16"/></svg></span><div><b>Tap the Share button</b><small>Safari میں نیچے یہ نشان دبائیں۔ اگر نہ ملے تو پہلے ••• دبائیں، پھر Share۔</small></div></li>
+   <li><span class="iosg-n">2</span><span class="iosg-i"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg></span><div><b>Tap “Add to Home Screen”</b><small>تھوڑا نیچے scroll کر کے "Add to Home Screen" دبائیں۔</small></div></li>
+   <li><span class="iosg-n">3</span><span class="iosg-i iosg-ok"><svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></svg></span><div><b>Tap “Add”, then open Buzzstride</b><small>اوپر "Add" دبائیں۔ پھر Home Screen پر پیلے Buzzstride نشان سے ایپ کھولیں۔</small></div></li>
+  </ol>
+  <button class="iosg-later" id="iosgL">Later</button>
+ </div>
+ <div class="iosg-arrow" aria-hidden="true"><span>Share</span><svg viewBox="0 0 24 24"><path d="M12 4v15M5.5 12.5 12 19l6.5-6.5"/></svg></div>
+</div>
+<style>
+#iosg{position:fixed;inset:0;z-index:9000;background:rgba(9,11,3,.55);display:flex;flex-direction:column;justify-content:flex-end;padding:12px 12px calc(12px + env(safe-area-inset-bottom));font-family:inherit}
+#iosg[hidden]{display:none}
+.iosg-card{position:relative;background:#fff;border-radius:26px;padding:20px 18px 16px;max-width:460px;width:100%;margin:0 auto 64px;box-shadow:0 24px 60px -20px rgba(0,0,0,.5);color:#090B03}
+.iosg-x{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;border:0;background:#F0F2E8;font-size:24px;line-height:1;cursor:pointer;color:#090B03}
+.iosg-h{display:flex;align-items:center;gap:12px;padding-right:40px}.iosg-h img{border-radius:14px;flex:none}
+.iosg-h b{display:block;font-size:19px;line-height:1.2}.iosg-h small{display:block;color:#64675A;font-size:14px;margin-top:3px;direction:rtl;text-align:left}
+.iosg-warn{margin:14px 0 0;padding:12px;border-radius:16px;background:#FFF4D6;display:flex;flex-direction:column;gap:6px}.iosg-warn span{font-size:14px;direction:rtl;text-align:right}
+.iosg-copy{border:0;border-radius:99px;padding:12px;font-weight:700;font-size:15px;background:#090B03;color:#D1FB01;cursor:pointer}
+.iosg-s{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px}
+.iosg-s li{display:grid;grid-template-columns:26px 48px minmax(0,1fr);gap:10px;align-items:center;padding:10px;border-radius:16px;background:#F6F8EC}
+.iosg-n{width:26px;height:26px;border-radius:50%;background:#090B03;color:#D1FB01;display:grid;place-items:center;font-weight:800;font-size:14px}
+.iosg-i{width:48px;height:48px;border-radius:12px;background:#fff;display:grid;place-items:center;box-shadow:0 2px 6px -2px rgba(0,0,0,.2)}
+.iosg-i svg{width:28px;height:28px;fill:none;stroke:#007AFF;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.iosg-ok{background:#D1FB01}.iosg-ok svg{stroke:#090B03;stroke-width:2.6}
+.iosg-s b{display:block;font-size:16px}.iosg-s small{display:block;font-size:14px;color:#4B4F40;margin-top:3px;direction:rtl;text-align:right;line-height:1.6}
+.iosg-later{display:block;margin:12px auto 0;border:0;background:none;font-size:15px;font-weight:600;color:#64675A;padding:10px 18px;cursor:pointer}
+.iosg-arrow{position:absolute;left:50%;bottom:calc(6px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;color:#D1FB01;animation:iosgB 1.1s ease-in-out infinite}
+.iosg-arrow span{font-weight:800;font-size:13px;letter-spacing:.04em}.iosg-arrow svg{width:40px;height:40px;fill:none;stroke:#D1FB01;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+@keyframes iosgB{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,8px)}}
+@media(prefers-reduced-motion:reduce){.iosg-arrow{animation:none}}
+</style>
+<script>
+/* iPhone: show how to put the app on the Home Screen (only in Safari, never inside the installed app) */
+(function(){try{const ua=navigator.userAgent,ios=/iPhone|iPod|iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+ const inst=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;if(!ios||inst)return;
+ const q=new URLSearchParams(location.search),force=q.has('iphone');let skip=null;try{skip=localStorage.getItem('bz_iosg')}catch(e){}
+ if(!force&&skip&&Date.now()-(+skip)<3*864e5)return;
+ const g=document.getElementById('iosg'),other=/CriOS|FxiOS|EdgiOS|OPiOS|FBAN|FBAV|Instagram|Line\/|WhatsApp|GSA\//.test(ua);
+ if(other){document.getElementById('iosgApp').hidden=false;g.querySelector('.iosg-arrow').hidden=true}
+ const close=()=>{g.hidden=true;try{localStorage.setItem('bz_iosg',String(Date.now()))}catch(e){}};
+ document.getElementById('iosgX').onclick=close;document.getElementById('iosgL').onclick=close;
+ document.getElementById('iosgCopy').onclick=async e=>{const u=location.origin+location.pathname;try{await navigator.clipboard.writeText(u);e.target.textContent='Copied. Now open Safari and paste'}catch(err){prompt('Copy this link',u)}};
+ setTimeout(()=>{g.hidden=false},900)}catch(e){}})();
+</script>
 </body>
 </html>
