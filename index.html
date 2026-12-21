@@ -1079,7 +1079,7 @@ body.hastick main.wrap{padding-bottom:70px}
     <button data-tab="mcl">Manage clients</button>
     <button data-tab="chat">Chat <b id="chatN" class="chip" style="background:var(--lime);margin-left:4px" hidden></b></button>
     <button data-tab="att">Attendance</button>
-    <button data-tab="log">Log my work</button>
+    <button data-tab="log">Add work</button>
     <button data-tab="work">Daily work</button>
     <button data-tab="parcels">Parcels</button>
     <button data-tab="reports">Reports</button>
@@ -1090,6 +1090,7 @@ body.hastick main.wrap{padding-bottom:70px}
     <button data-tab="guide">Guide</button>
   </nav>
   <div class="people" id="people"></div>
+  <div id="topAdd"></div>
   <div id="phNudge" class="phn" hidden></div>
   <div class="sdstrip" id="sdaysS" role="region" aria-label="Events and special days coming up"></div>
   <div class="dls" id="dlS" role="region" aria-label="Client deadlines" hidden></div>
@@ -1171,7 +1172,7 @@ body.hastick main.wrap{padding-bottom:70px}
 <nav class="bnav" id="bnav" aria-label="Main">
   <button data-go="home" aria-label="Home"></button>
   <button data-go="chat" aria-label="Chat"></button>
-  <button class="mid" data-go="log" aria-label="Log my work"></button>
+  <button class="mid" data-go="log" aria-label="Add your work"></button>
   <button data-go="att" aria-label="Attendance"></button>
   <button data-go="more" aria-label="More"></button>
 </nav>
@@ -1212,6 +1213,11 @@ body.hastick main.wrap{padding-bottom:70px}
 .bempty{display:flex;align-items:center;gap:12px;margin-top:14px}.bempty svg{width:28px;height:28px;flex:none}.bempty p{margin:0}
 .bnote{font-size:13px;margin-top:14px}
 /* dashboard brand list */
+#topAdd:empty{display:none}#topAdd{position:relative;z-index:2;margin:10px 0 12px}#topAdd .lgcta.top{margin:0;width:100%;background:linear-gradient(135deg,#F6FFB0,#D1FB01 60%,#BDE600)!important;color:#090B03!important;border:0!important;min-height:64px}#topAdd .lgcta small{color:#3D4A0A!important}#topAdd .lgcta b{color:#090B03!important}
+.brr.nt{cursor:default;background:#FAFBF5}.brr.nt .btb{background:repeating-linear-gradient(90deg,#E6E8DC 0 6px,transparent 6px 10px)}
+.brset{min-height:34px!important;padding:4px 12px!important;font-size:13px!important;border-radius:99px!important;white-space:nowrap}
+.wtl{display:grid;gap:8px}.wtr{display:grid;grid-template-columns:minmax(110px,auto) minmax(50px,1fr) auto minmax(64px,auto);gap:10px;align-items:center}.wtr .chip{justify-self:start}.wtl2{font-size:12px;color:var(--mute);text-align:right;white-space:nowrap}
+@media(max-width:560px){.wtr{grid-template-columns:minmax(0,1fr) auto auto}.wtr .btb{grid-column:1/-1;grid-row:2}.brr.nt{grid-template-columns:auto minmax(0,1fr) auto}.brr.nt .btb{display:none}}
 .brsum{margin:0 0 10px;font-weight:600;font-size:14px;color:#3B5B00}.brsum.bad{color:#B3301A}
 .brl{display:grid;gap:6px}
 .brr{all:unset;cursor:pointer;box-sizing:border-box;display:grid;grid-template-columns:auto minmax(0,1.1fr) minmax(50px,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:14px;background:#F6F8EC;min-width:0}
@@ -1736,7 +1742,7 @@ h1,h2,h3{text-wrap:balance}
 <div id="sheet" class="sheet" hidden><div id="sheetIn"></div></div>
 <div id="offline" class="offl" hidden role="status">You are offline. Text changes are kept on this phone and sent when the internet is back. Pictures need the internet.</div>
 <div id="lb" class="lb" hidden role="dialog" aria-label="Screenshot"></div>
-<div id="tick" class="tick" hidden role="region" aria-label="Client deadlines"><b class="tickh">Deadlines</b><div class="tickv"><div class="tickt" id="tickT"></div></div></div>
+<div id="tick" class="tick" hidden role="region" aria-label="Brand targets"><b class="tickh">Brands</b><div class="tickv"><div class="tickt" id="tickT"></div></div></div>
 <ul id="np" class="np" hidden></ul>
 <div id="wxp" class="wxp" hidden role="dialog" aria-label="Weather"></div>
 
@@ -1813,9 +1819,9 @@ function tiles(){const mineT=tasks.filter(t=>t.who===me&&t.month===month),ms=sum
 const TABI={brands:'target',mcl:'brief',exp:'wallet',log:'plus',work:'img',parcels:'box',reports:'img2',dash:'ring',mine:'check',all:'list',manage:'plan',team:'team',chat:'chat',att:'cal',bill:'bill',days:'star',trends:'trend',guide:'book'};
 function tabIcons(){document.querySelectorAll('#tabs button').forEach(x=>{if(x.dataset.ic)return;x.dataset.ic='1';x.insertAdjacentHTML('afterbegin',svgI(TABI[x.dataset.tab]||'list',2))})}
 let bfDone=false;
-function bnav(){tabIcons();if(!bfDone&&meDoc&&admin()&&tasks.length){bfDone=true;setTimeout(backfillUploads,3000)}const b=$('#bnav');if(!b)return;const home=admin()?'dash':'mine',map={home:[home,'home','Home'],all:['all','list','Tasks'],chat:['chat','chat','Chat'],log:admin()?['brands','target','Brand targets']:['log','plus','Log work'],att:['att','cal','Check-in'],more:['more','more','More']};const unr=Object.keys(rooms).filter(unread).length;
+function bnav(){tabIcons();if(!bfDone&&meDoc&&admin()&&tasks.length){bfDone=true;setTimeout(backfillUploads,3000)}const b=$('#bnav');if(!b)return;const home=admin()?'dash':'mine',map={home:[home,'home','Home'],all:['all','list','Tasks'],chat:['chat','chat','Chat'],log:admin()?['brands','target','Brand targets']:['log','plus','Add work'],att:['att','cal','Check-in'],more:['more','more','More']};const unr=Object.keys(rooms).filter(unread).length;
   b.querySelectorAll('button').forEach(x=>{const [t,ic,lb]=map[x.dataset.go];x.setAttribute('aria-label',lb);x.innerHTML=svgI(ic,x.classList.contains('mid')?2.4:2)+(x.classList.contains('mid')?'':`<small>${lb}</small>`)+(x.dataset.go==='chat'&&unr?`<b>${unr}</b>`:'');x.setAttribute('aria-pressed',tab===t||(x.dataset.go==='home'&&tab==='client')||(x.dataset.go==='more'&&['manage','team','guide','more','bill','days','profile','reports','parcels','work','exp','trends','mcl','all'].includes(tab)||(admin()?tab==='log':tab==='brands')))})}
-function more(){const a=admin(),it=[['brands','target','Brand targets','Monthly work for every brand and how much is done'],...(a?[['log','plus','Log my work','Add work you did yourself']]:[]),['work','img','Daily work','Company → date → screenshots'],['parcels','box','Daily parcel lists','Company → date → list photo'],['reports','img2','Reports','Daily report, uploads, PDF export'],...(a?[['mcl','brief','Manage clients','Add clients, monthly targets, ads and agreements'],['manage','plan','Tasks & plan','Add tasks, monthly plan, repeating jobs'],['team','team','Team & clients','People, invites, logos']]:[]),['exp','wallet','Expenses & invoices',canBill()?'Office spending, receipts and client invoices':'Office spending sheet (view only)'],['trends','trend','Trends this week','Trending posters, formats and hashtags'],['days','star','Events & special days','Exhibitions, national and Islamic days'],['all','list','All tasks','Search and filter'],['guide','book','Guide','How the board works']];
+function more(){const a=admin(),it=[['brands','target','Brand targets','Monthly work for every brand and how much is done'],...(a?[['log','plus','Add my work','Add work you did yourself']]:[]),['work','img','Daily work','Company → date → screenshots'],['parcels','box','Daily parcel lists','Company → date → list photo'],['reports','img2','Reports','Daily report, uploads, PDF export'],...(a?[['mcl','brief','Manage clients','Add clients, monthly targets, ads and agreements'],['manage','plan','Tasks & plan','Add tasks, monthly plan, repeating jobs'],['team','team','Team & clients','People, invites, logos']]:[]),['exp','wallet','Expenses & invoices',canBill()?'Office spending, receipts and client invoices':'Office spending sheet (view only)'],['trends','trend','Trends this week','Trending posters, formats and hashtags'],['days','star','Events & special days','Exhibitions, national and Islamic days'],['all','list','All tasks','Search and filter'],['guide','book','Guide','How the board works']];
   $('#v-more').innerHTML=`<button class="mprof" data-prof="">${avH(me,'m')}<span><b>${esc(meDoc.name)}</b><small>${esc(meDoc.title||meDoc.role||'')} · View profile</small></span>${svgI('next',2)}</button>${appTop()?getAppH():''}<div class="tiles">${it.map(([t,i,n,d],k)=>tileH(t,i,n,d,null,k%2==1)).join('')}<button class="tile" id="signout2"><div class="ico"><span class="dk">${svgI('out')}</span></div><b>Sign out</b><small>${esc(me)}</small></button></div>${appTop()?'':getAppH()}`}
 /* Show the app download first for people who still need it (no app, or an old one), at the bottom for the rest */
 function appTop(){const st=bzSt(),cur=st?+String(st.v||'').split('.')[1]||0:0;return isAndroid&&(!cur||(appLatest&&cur<appLatest))}
@@ -2405,6 +2411,7 @@ function render(){document.body.dataset.tab=tab;
   ['dash','mine','all','manage','team','chat','att','guide','more','client','bill','days','trends','profile','reports','parcels','work','log','exp','mcl','brands'].forEach(k=>{const v=$('#v-'+k);v.hidden=k!==tab;if(k!==tab&&k!=='chat'&&v.childElementCount)v.textContent=''});bnav();if(!history.state?.bz)history.replaceState({bz:1,tab,curC,ccat},'');
   {const c=$('#meChip');if(c){const sig=meDoc.name+'|'+(meDoc.photo||'').length;if(c.dataset.sig!==sig){c.dataset.sig=sig;c.innerHTML=avH(me)+`<span class="nm">${esc(meDoc.name.split(' ')[0])}</span>`}}}
   months();hours();annBar();
+  {const ta=$('#topAdd');if(ta)ta.innerHTML=''}
   const keep=document.activeElement?.id;({dash,mine,all,manage,team,chat:()=>{if(!$('#chatF'))chat();else{drawRooms()}},att:attView,guide,more,client:clientView,bill:billView,days:daysView,trends:trendsView,exp:expView,mcl:mclView,profile:profView,reports:reportsView,parcels:parcelsView,work:workView,log:logView,brands:brandsView})[tab]();peopleStrip();ticker();sdRender();
   if(keep&&tab==='all'&&keep==='fq'){const q=$('#fq');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
   const v=$('#v-'+tab);if(lastTab!==tab||(tab==='client'&&v.dataset.c!==curC)){v.dataset.c=curC;v.querySelectorAll(':scope>*').forEach(x=>x.classList.add('rv'));lastTab=tab}
@@ -2461,6 +2468,15 @@ function brandsView(){subMonLogs(month);const S=clientList().map(c=>({c:c.id,s:b
 /* the admin's app moves old "monthly package" settings to targets once, so the robot stops making package tasks */
 async function tgMigrate(){if(!admin())return;for(const c of clientList().map(x=>x.id)){const C=clients[c];if(!C||!('pkg' in C))continue;const t=C.tgt||tgtOf(c,thisMonth);try{await updateDoc(doc(db,'clients',c),{tgt:t,tgtM:{...(C.tgtM||{}),[thisMonth]:t},pkg:deleteField()})}catch(e){console.warn('targets',e)}}}
 
+/* ---------- one board for everyone: every brand, done / left / plus-minus, by type, who did what ---------- */
+function brandRowsH(S,p){return `<div class="brl">${S.map(({c,s})=>s.tg?`<button class="brr" data-client="${esc(c)}">${logo(c,'')}<span class="brn"><b>${esc(clientName(c))}</b><small>${s.dc}/${s.tg} · ${s.tg-s.dc>0?(s.tg-s.dc)+' left':'done'}</small></span><span class="btb"><i style="width:${s.p}%"></i>${p>0&&p<1&&s.dc<s.tg?`<em style="left:${Math.round(p*100)}%"></em>`:''}</span>${pmH(s.dc,s.tg,p,1)}</button>`:`<div class="brr nt">${logo(c,'')}<span class="brn"><b>${esc(clientName(c))}</b><small>${s.dn?`${s.dn} piece${s.dn>1?'s':''} done · no target yet`:'No target yet'}</small></span><span class="btb"></span>${admin()?`<button class="brset" data-mcl="${esc(c)}">Set target</button>`:'<span class="pm x">–</span>'}</div>`).join('')}</div>`}
+function boardH(){subMonLogs(month);const p=paceOf(),S=clientList().map(c=>({c:c.id,s:brandStat(c.id)})),A=S.filter(x=>x.s.tg).sort(byPace(p)),N=S.filter(x=>!x.s.tg).sort((a,b)=>b.s.dn-a.s.dn),tg=A.reduce((a,x)=>a+x.s.tg,0),dc=A.reduce((a,x)=>a+x.s.dc,0),diff=Math.round(dc-tg*p);
+  const K=TG.map(([k])=>{let t=0,d=0;for(const x of S){const r=x.s.rows.find(r=>r.k===k);if(r){t+=r.tg;d+=r.tg?Math.min(r.dn,r.tg):r.dn}}return{k,t,d}}).filter(x=>x.t||x.d);
+  return `<div class="shc wide brc"><div class="chd" style="margin:0 0 6px">${shh('Brand targets · '+mLabel(month),0,'target','lm')}<button data-go="brands">Details</button></div>
+    ${tg?`<p class="brsum ${diff<0?'bad':''}">${dc} of ${tg} done · ${Math.max(0,tg-dc)} left · ${diff<0?`${-diff} behind where we should be by today`:diff>0?`${diff} ahead of pace`:'right on pace'}</p>`:`<p class="mut" style="margin:0 0 8px">${admin()?'Set each brand’s monthly target to see what is done and what is left.':'Targets for this month are not set yet. Add your work and it is still counted.'}</p>`}
+    ${brandRowsH([...A,...N],p)}</div>
+   ${K.length?`<div class="shc wide wtc">${shh('Work by type · all brands',0,'spark','bl')}<div class="wtl">${K.map(x=>`<div class="wtr"><span class="chip c-${x.k}">${esc(catName(x.k))}</span><span class="btb"><i style="width:${x.t?pct(x.d,x.t):100}%"></i></span><b class="btn">${x.d}<small>${x.t?'/'+x.t:''}</small></b><small class="wtl2">${x.t?(x.t-x.d>0?(x.t-x.d)+' left':'done'):'no target'}</small></div>`).join('')}</div></div>`:''}`}
+
 function dash(){subMonLogs(month);subRecLogs();
   const T=todayS(),lateAll=tasks.filter(isLate).length;
   const ms=memberList().filter(m=>!m.admin),here=ms.filter(m=>todayAtt(m.id)).length;
@@ -2474,8 +2490,7 @@ function dash(){subMonLogs(month);subRecLogs();
   const hh=new Date().getHours();
   $('#v-dash').innerHTML=`${heroH({mode:'dash',hi:`${hh<12?'Good morning':hh<17?'Good afternoon':'Good evening'}, ${meDoc.name.split(' ')[0]}`,sub:`Team · ${mLabel(month)}`,p:tg?pct(dc,tg):0,plabel:tg?'Brand targets done this month':'Set brand targets to see progress',stats:[['spark','Done today',todayN,''],['target','This month',dc,tg||''],['team','Came in',here,ms.length]]})}
   <div class="sh">
-   <div class="shc wide brc"><div class="chd" style="margin:0 0 6px">${shh('Brand targets',0,'target','lm')}<button data-go="brands">All brands</button></div>
-    ${A.length?`<p class="brsum ${diff<0?'bad':''}">${dc} of ${tg} done · ${diff<0?`${-diff} behind where we should be by today`:diff>0?`${diff} ahead of pace`:'right on pace'}</p><div class="brl">${A.map(({c,s})=>`<button class="brr" data-client="${esc(c)}">${logo(c,'')}<span class="brn"><b>${esc(clientName(c))}</b><small>${s.dc}/${s.tg} · ${s.tg-s.dc>0?(s.tg-s.dc)+' left':'done'}</small></span><span class="btb"><i style="width:${s.p}%"></i>${p>0&&p<1&&s.dc<s.tg?`<em style="left:${Math.round(p*100)}%"></em>`:''}</span>${pmH(s.dc,s.tg,p,1)}</button>`).join('')}</div>`:`<p class="mut" style="margin:0">No monthly targets yet. <button class="lnk" data-go="brands">Set the targets for each brand</button></p>`}</div>
+   ${boardH()}
    ${(subReport(),teamTodayCard())}
    ${rangeCard('')}
    <div class="shc wide">${shh('Who did what · '+mLabel(month),0,'team','bl')}${monthTable(month)}</div>
@@ -2484,9 +2499,7 @@ function dash(){subMonLogs(month);subRecLogs();
    <button class="shc" data-go="att">${shh('Check-in',1,'cal','bl')}<div class="stat">${here}<small>/${ms.length}</small></div><div class="avs">${ms.slice(0,6).map(m=>`<span class="${todayAtt(m.id)?'in':''}" title="${esc(m.name)}">${esc(m.name.split(' ').map(x=>x[0]).join('').slice(0,2))}</span>`).join('')}</div></button>
    <button class="shc" data-go="dash-parcels">${shh('Parcels',1,'box','or')}<div class="stat">${dphotos.filter(p=>p.date===T).length}<small>list photos today</small></div><p class="sub">${new Set(dphotos.map(p=>p.date)).size} days this month${pM?` · ${pM} parcels`:''}</p></button>
    <button class="shc" data-go="chat">${shh('Chat',1,'chat','lm')}<div class="stat ${unr?'hot':''}">${unr}<small>unread</small></div><p class="sub one">${lastMsg?esc((members[lastMsg.by]?.name||'').split(' ')[0]+': '+(lastMsg.text||'')):'No messages yet'}</p></button>
-   ${lateAll?`<button class="shc" data-go="all" data-flt="late">${shh('Late tasks',1,'clock','rd')}<div class="stat bad">${lateAll}<small>tasks</small></div><p class="sub">Need attention now</p></button>`:''}
    <button class="shc big" data-go="brands">${shh('This week',1,'spark','dk')}<div class="stat">${wk.tot}<small>pieces logged</small></div>${wk.html}</button>
-   ${lateL.length?`<div class="shc wide">${shh('Late tasks',0,'clock','rd')}<ul class="feed">${lateL.map(t=>`<li>${logo(t.client)}<span><b class="tt" data-open="${esc(t.id)}">${esc(t.title)}</b> <span class="mut">· ${esc(members[t.who]?.name||'Unassigned')} · ${esc(fmtD(t.due))}</span></span></li>`).join('')}</ul></div>`:''}
   </div>
   <div style="margin-top:18px"><button id="csv">Download ${esc(mLabel(month))} report (CSV)</button></div>`;
 }
@@ -2651,23 +2664,21 @@ function billCard(c){if(!canBill())return'';const L=invoices.filter(r=>r.client=
 /* ---------- client deadline ticker ---------- */
 let tickSig='';
 function ticker(){const el=$('#tick');if(!el)return;if(!meDoc){el.hidden=true;return}
-  const L=inMonth(),items=[];
-  for(const c of clientList().map(c=>c.id)){const CL=L.filter(t=>t.client===c&&t.cat!=='del'),open=CL.filter(t=>t.status!=='done'&&t.due).sort((a,b)=>dueAt(a)-dueAt(b));if(!open.length)continue;
-    const n=open[0],s=sum(CL),late=isLate(n);items.push({c,late,n,p:s.p,more:open.length-1,html:`${logo(c)}<b>${esc(clientName(c))}</b><span>${esc(catName(n.cat))} ${late?'was due':'due'} ${esc(fmtD(n.due))}</span><span class="tp ${late?'bad':''}">${s.p}% done</span>${open.length>1?`<span class="mut">+${open.length-1} more</span>`:''}`})}
-  items.sort((a,b)=>b.late-a.late);dlCards(items);
+  subMonLogs(month);const p=paceOf(),items=[];
+  for(const c of clientList().map(c=>c.id)){const s=brandStat(c);if(!s.tg)continue;const d=Math.round(s.dc-s.tg*p),late=d<0&&s.dc<s.tg,left=s.tg-s.dc;
+    items.push({c,late,p:s.p,d,left,tg:s.tg,dc:s.dc,html:`${logo(c)}<b>${esc(clientName(c))}</b><span>${left>0?`${left} left of ${s.tg}`:'all done'}</span><span class="tp ${late?'bad':''}">${s.p}% done${late?` · ${-d} behind`:''}</span>`})}
+  items.sort((a,b)=>b.late-a.late||a.p-b.p);dlCards(items);
   el.hidden=!items.length;document.body.classList.toggle('hastick',!!items.length);if(!items.length)return;
   const one=items.map(x=>`<button class="ti ${x.late?'late':''}" data-tick="${esc(x.c)}">${x.html}</button>`).join('<i class="sep"></i>');
   if(one===tickSig)return;tickSig=one;const t=$('#tickT');t.innerHTML=one+'<i class="sep"></i>'+one;t.style.animationDuration=Math.max(18,items.length*7)+'s'}
-
 /* phone: deadlines as swipe cards instead of the moving bar */
 let dlSig='';
-function dlCards(items){const el=$('#dlS');if(!el)return;const sig=items.map(x=>[x.c,x.late,x.n.id,x.n.due,x.p,x.more].join('|')).join(';');if(sig===dlSig)return;dlSig=sig;el.hidden=!items.length;if(!items.length){el.innerHTML='';return}
+function dlCards(items){const el=$('#dlS');if(!el)return;const sig=items.map(x=>[x.c,x.late,x.p,x.d,x.left].join('|')).join(';');if(sig===dlSig)return;dlSig=sig;el.hidden=!items.length;if(!items.length){el.innerHTML='';return}
   const lateN=items.filter(x=>x.late).length;
-  el.innerHTML=`<div class="cuh"><b>${svgI('cal',2.2)} Deadlines${lateN?` <span class="dlbad">${lateN} late</span>`:''}</b><span class="mut">${items.length} client${items.length>1?'s':''}</span></div>
-   <div class="dll">${items.map(x=>{const d=dayDiff(x.n.due),when=x.late?'Late':d===0?'Due today':d===1?'Tomorrow':`In ${d} days`;
-     return `<button class="dlc ${x.late?'late':d<=1?'soon':''}" data-tick="${esc(x.c)}"><span class="dlt">${logo(x.c,'')}<span><b>${esc(clientName(x.c))}</b><small>${esc(catName(x.n.cat))}</small></span></span>
-      <span class="dlw"><em>${esc(when)}</em><small>${esc(fmtD(x.n.due))}${x.more>0?` · +${x.more} more`:''}</small></span>
-      <span class="dlp"><i style="width:${Math.max(3,x.p)}%"></i></span><span class="dlpt">${x.p}% done</span></button>`}).join('')}</div>`}
+  el.innerHTML=`<div class="cuh"><b>${svgI('target',2.2)} Brand targets${lateN?` <span class="dlbad">${lateN} behind</span>`:''}</b><span class="mut">${esc(mLabel(month))}</span></div>
+   <div class="dll">${items.map(x=>`<button class="dlc ${x.late?'late':x.left<=0?'':'soon'}" data-tick="${esc(x.c)}"><span class="dlt">${logo(x.c,'')}<span><b>${esc(clientName(x.c))}</b><small>${x.dc} of ${x.tg} done</small></span></span>
+      <span class="dlw"><em>${x.left<=0?'Done':x.late?`${-x.d} behind`:'On track'}</em><small>${x.left>0?x.left+' left':'all done'}</small></span>
+      <span class="dlp"><i style="width:${Math.max(3,x.p)}%"></i></span><span class="dlpt">${x.p}% done</span></button>`).join('')}</div>`}
 /* ---------- special days (Pakistan national, Islamic, global and sale days) ---------- */
 const SD_FIXED=[[1,1,'New Year','global'],[2,5,'Kashmir Solidarity Day','national'],[2,14,"Valentine's Day",'global'],[3,8,"International Women's Day",'global'],[3,23,'Pakistan Day','national'],[4,7,'World Health Day','global'],[4,22,'Earth Day','global'],[5,1,'Labour Day','national'],[5,28,'Youm-e-Takbeer','national'],[6,5,'World Environment Day','global'],[8,14,'Independence Day','national'],[9,6,'Defence Day','national'],[9,11,'Quaid-e-Azam death anniversary','national'],[10,5,"World Teachers' Day",'global'],[10,15,'Global Handwashing Day','global'],[11,9,'Iqbal Day','national'],[11,11,'11.11 Sale','sale'],[12,12,'12.12 Sale','sale'],[12,25,'Quaid-e-Azam Day & Christmas','national'],[12,31,"New Year's Eve",'global']];
 const SD_HIJRI=[[1,1,'Islamic New Year'],[1,10,'Ashura'],[3,12,'Eid Milad-un-Nabi'],[7,27,'Shab-e-Meraj'],[8,15,'Shab-e-Barat'],[9,1,'Ramadan starts'],[9,27,'Laylat-ul-Qadr'],[10,1,'Eid-ul-Fitr'],[12,10,'Eid-ul-Adha']];
@@ -3024,8 +3035,8 @@ function rolesCard(){const r=R(),ms=memberList().filter(m=>!m.admin),pc=parcelCl
    <h3 style="margin:16px 0 8px">Parcels by company</h3><div class="rolp">${pc.map(c=>`<label>${logo(c.id,'')}<span>${esc(c.name)}</span><select data-rolep="${esc(c.id)}"><option value="">Anyone with parcels</option>${ms.map(m=>opt(m.id,m.name,r.parcels?.[c.id]||'')).join('')}</select></label>`).join('')}</div></div>`}
 function teamTodayCard(){subDW(thisMonth);const T=todayS();if(repSig&&repSig!==T)return '';const ms=memberList().filter(m=>!m.admin);
   const rows=ms.map(m=>{const dn=tasks.filter(t=>t.doneAt&&dStr(new Date(t.doneAt))===T&&(t.by===m.id||(!t.by&&t.who===m.id))),up=repItems(m.id),r=todayAtt(m.id),lg=repLogs.filter(l=>l.by===m.id);return{m,dn,up,r,lg}});
-  return `<div class="shc wide ttc"><div class="chd" style="margin:0 0 10px">${shh('Team work today',rows.reduce((a,x)=>a+x.lg.reduce((b,l)=>b+(+l.n||0),0),0),'check','lm')}<button data-go="reports">Full report</button></div>
-   <div class="ttl">${rows.map(({m,dn,up,r,lg})=>`<div class="ttr"><button class="ahd" data-prof="${esc(m.id)}">${avH(m.id,'s')}<span><b>${esc(m.name.split(' ')[0])}</b><small>${r?`${esc(hm(r.in))} – ${leftAt(m.id,r,T)?esc(hm(leftAt(m.id,r,T))):'still in'}`:'Not in'}</small></span></button>
+  return `<div class="shc wide ttc"><div class="chd" style="margin:0 0 10px">${shh('Team work today',rows.reduce((a,x)=>a+x.lg.reduce((b,l)=>b+(+l.n||0),0),0),'check','lm')}${admin()?'<button data-go="reports">Full report</button>':''}</div>
+   <div class="ttl">${rows.map(({m,dn,up,r,lg})=>`<div class="ttr">${admin()?`<button class="ahd" data-prof="${esc(m.id)}">`:'<span class="ahd">'}${avH(m.id,'s')}<span><b>${esc(m.name.split(' ')[0])}</b><small>${admin()?(r?`${esc(hm(r.in))} – ${leftAt(m.id,r,T)?esc(hm(leftAt(m.id,r,T))):'still in'}`:'Not in'):esc(m.title||m.role||'')}</small></span>${admin()?'</button>':'</span>'}
     <div class="ttw">${lg.map(l=>`<span class="ttg">${logo(l.client)}<span>${esc(catName(l.cat))} × ${l.n}${l.note?' · '+esc(l.note):''}</span></span>`).join('')}${dn.length?dn.slice(0,3).map(t=>`<button class="ttk" data-open="${esc(t.id)}">${logo(t.client)}<span>${esc(t.title)}</span></button>`).join('')+(dn.length>3?`<small class="mut">+${dn.length-3} more</small>`:''):(lg.length?'':'<small class="mut">Nothing logged yet</small>')}</div>
     <div class="ttn"><b>${lg.reduce((a,l)=>a+(+l.n||0),0)}</b><small>logged</small><b>${up.length}</b><small>uploads</small>${dwOf(m.id,T)?.nAfter?`<b>${dwOf(m.id,T).nAfter}</b><small>after hours</small>`:''}</div></div>`).join('')}</div></div>`}
 /* ---------- Log my work: each person picks company + work type, how many, a note and screenshots ---------- */
@@ -3036,7 +3047,7 @@ function logRow(l,own){const ed=l.by===me||admin(),T=todayS();return `<li class=
 function logTotals(L){const by={};for(const l of L){by[l.cat]=(by[l.cat]||0)+(+l.n||0)}return CATS.filter(c=>by[c.k]).map(c=>`<span class="ltot c-${c.k}">${esc(c.n)} <b>${by[c.k]}</b></span>`).join('')||'<span class="mut">Nothing logged yet</span>'}
 function logView(){subLogs();subMonLogs(month);const D=lgDay||todayS(),T=todayS(),dayL=myLogs.filter(l=>l.date===D),monL=myLogs.filter(l=>l.month===ymOf(D));
   const cl=clientList(),def=R().map?.[me]||[],TT=lgC?tgtOf(lgC):{},showN=lgC&&ymOf(D)===month;
-  $('#v-log').innerHTML=`${headH('Log my work')}
+  $('#v-log').innerHTML=`${headH('Add your work')}
   <p class="mut" style="margin-top:-6px">Write down every job you finish. Pick the brand and the type of work, add screenshots, and save. It is counted against the brand's monthly target.</p>
   <form class="card lgf" id="lgF">
    <div class="lgd"><label>Day<input type="date" name="date" value="${esc(D)}" max="${T}" id="lgDay"></label></div>
@@ -3046,7 +3057,7 @@ function logView(){subLogs();subMonLogs(month);const D=lgDay||todayS(),T=todayS(
    <h3>4. What did you do?</h3><input name="note" aria-label="Note" maxlength="200" autocomplete="off" value="${esc(lgNote)}" placeholder="e.g. 3 posts for the soap range, story for the sale">
    <h3>5. Screenshots</h3><label class="lgup">${svgI('cam',2)}<span>${lgFiles.length?`${lgFiles.length} picture${lgFiles.length>1?'s':''} added`:'Add screenshots or photos'}</span><input type="file" accept="image/*" multiple id="lgIn" hidden></label>
    ${lgFiles.length?`<div class="lgprev">${lgFiles.map((f,i)=>`<span><img src="${f.u}" alt=""><button type="button" data-lgrm="${i}" aria-label="Remove picture">×</button></span>`).join('')}</div>`:''}
-   <button class="go" type="submit" style="margin-top:16px" ${lgBusy?'disabled':''}>${lgBusy?'Saving…':'Save my work'}</button></form>
+   <button class="go" type="submit" style="margin-top:16px" ${lgBusy?'disabled':''}>${lgBusy?'Saving…':'Save'}</button></form>
   <div class="grid2" style="margin-top:16px">
    <div class="card"><div class="chd"><h2>${D===T?'Today':esc(fmtD(D))}</h2><span class="mut" style="font-size:13px">${dayL.reduce((a,l)=>a+(+l.n||0),0)} pieces</span></div>${dayL.length?`<ul class="lgl">${dayL.map(l=>logRow(l,true)).join('')}</ul>`:'<p class="mut">Nothing logged for this day yet.</p>'}</div>
    <div class="card"><div class="chd"><h2>${esc(mName(ymOf(D)))}</h2><span class="mut" style="font-size:13px">${monL.reduce((a,l)=>a+(+l.n||0),0)} pieces</span></div><div class="ltots">${logTotals(monL)}</div>
@@ -3148,25 +3159,24 @@ function rangeCard(who){subRecLogs();const now=new Date(),T=todayS(),L=recLogs.f
    <div class="rbig"><span class="rico">${svgI('check',2.4)}</span><div><b>${a}</b><small>pieces ${who?'you logged':'logged'} · ${esc(lab[0].toLowerCase())}</small></div><em class="${ch<0?'dn':'up'}">${ch<0?'▼':'▲'} ${Math.abs(ch)}%</em></div>
    <div class="rtwo"><div class="rk"><small>${esc(lab[0])}</small><b>${a}</b></div><div class="rl"><small>${esc(lab[1])}</small><b>${b}</b></div></div></div>`}
 
-function mine(){subLogs();subMonLogs(month);
-  const T=todayS(),open=tasks.filter(t=>t.who===me&&t.status!=='done').sort(order);
-  const TL=myLogs.filter(l=>l.date===T),tN=TL.reduce((a,l)=>a+(+l.n||0),0),mN=myLogs.filter(l=>l.month===month).reduce((a,l)=>a+(+l.n||0),0);
-  const ma=todayAtt(me),wb=weekBars(me),unr=Object.keys(rooms).filter(unread).length,hh=new Date().getHours(),p=paceOf();
-  const S=clientList().map(c=>({c:c.id,s:brandStat(c.id)})).filter(x=>x.s.tg),tg=S.reduce((a,x)=>a+x.s.tg,0),dc=S.reduce((a,x)=>a+x.s.dc,0);
-  const need=S.flatMap(x=>x.s.rows.filter(r=>r.tg>r.dn).map(r=>({c:x.c,...r,beh:r.tg*p-r.dn}))).sort((a,b)=>b.beh-a.beh);
+function mine(){subLogs();subMonLogs(month);subRecLogs();
+  const T=todayS(),TL=myLogs.filter(l=>l.date===T),tN=TL.reduce((a,l)=>a+(+l.n||0),0),mN=myLogs.filter(l=>l.month===month).reduce((a,l)=>a+(+l.n||0),0);
+  const ma=todayAtt(me),unr=Object.keys(rooms).filter(unread).length,hh=new Date().getHours(),p=paceOf();
+  const S=clientList().map(c=>({c:c.id,s:brandStat(c.id)})).filter(x=>x.s.tg),tg=S.reduce((a,x)=>a+x.s.tg,0),dc=S.reduce((a,x)=>a+x.s.dc,0),wk=weekBars();
   const dayL=myDay&&myDay!==T?myLogs.filter(l=>l.date===myDay):null;
-  $('#v-mine').innerHTML=`${heroH({mode:'mine',hi:`${hh<12?'Good morning':hh<17?'Good afternoon':'Good evening'}, ${meDoc.name.split(' ')[0]}`,sub:`${mN} piece${mN===1?'':'s'} logged in ${mLabel(month)}`,p:tg?pct(dc,tg):0,plabel:tg?'Team targets done this month':'No brand targets yet',stats:[['spark','Today',tN,''],['img','This month',mN,''],['cal','Came in',ma?esc(hm(ma.in||ma.last)):'Not yet','']]})}
-  ${(()=>{let seen=1;try{seen=localStorage.getItem('bz_new_log')}catch(e){}return seen?'':`<div class="card newc"><b>New: log your own work</b><p>Nobody gives you tasks now. After every job you finish, tap <b>+ Log work</b>, pick the brand and the type of work, add the screenshots and save. The board counts it against each brand’s monthly target, with your name.</p><p class="ur">اب کوئی آپ کو ٹاسک نہیں دے گا۔ ہر کام مکمل کرنے کے بعد <b>+</b> دبائیں، برانڈ اور کام چنیں، اسکرین شاٹ لگا کر Save کریں۔</p><button id="newOk">Got it</button></div>`})()}
-  <button class="lgcta${ma&&!TL.length&&hh>=12?' nudge':''}" data-go="log"><span class="rico">${svgI('plus',2.6)}</span><span><b>Log today’s work</b><small>${TL.length?`${tN} piece${tN===1?'':'s'} logged today · add more`:ma&&hh>=12?'Nothing logged yet today. Add what you made before you leave':'Pick the brand and the work, add screenshots'}</small></span>${svgI('next',2)}</button>
-  ${dayL?`<div class="card dayc"><div class="chd"><h2>Your work on ${esc(fmtD(myDay))}</h2><button data-hday="">Back to today</button></div>${dayL.length?`<ul class="lgl">${dayL.map(l=>logRow(l,true)).join('')}</ul>`:'<p class="mut">Nothing logged that day.</p>'}</div>`:''}
+  $('#topAdd').innerHTML=`<button class="lgcta top${ma&&!TL.length&&hh>=12?' nudge':''}" data-go="log"><span class="rico">${svgI('plus',2.6)}</span><span><b>Add your work</b><small>${TL.length?`${tN} piece${tN===1?'':'s'} added today · add more`:ma&&hh>=12?'Nothing added yet today. Add what you made before you leave':'Brand → type of work → screenshot → Save'}</small></span>${svgI('next',2)}</button>`;
+  $('#v-mine').innerHTML=`${(()=>{let seen=1;try{seen=localStorage.getItem('bz_new_log')}catch(e){}return seen?'':`<div class="card newc"><b>New: add your own work</b><p>Nobody gives you tasks now. After every job you finish, tap <b>+ Add your work</b>, pick the brand and the type of work, add the screenshot and save. The board counts it against each brand’s monthly target, with your name.</p><p class="ur">اب کوئی آپ کو ٹاسک نہیں دے گا۔ ہر کام مکمل کرنے کے بعد <b>+</b> دبائیں، برانڈ اور کام چنیں، اسکرین شاٹ لگا کر Save کریں۔</p><button id="newOk">Got it</button></div>`})()}
+  ${heroH({mode:'mine',hi:`${hh<12?'Good morning':hh<17?'Good afternoon':'Good evening'}, ${meDoc.name.split(' ')[0]}`,sub:`Team · ${mLabel(month)}`,p:tg?pct(dc,tg):0,plabel:tg?'Brand targets done this month':'No brand targets yet',stats:[['spark','You today',tN,''],['img','You this month',mN,''],['target','Team',dc,tg||'']]})}
+  ${dayL?`<div class="card dayc"><div class="chd"><h2>Your work on ${esc(fmtD(myDay))}</h2><button data-hday="">Back to today</button></div>${dayL.length?`<ul class="lgl">${dayL.map(l=>logRow(l,true)).join('')}</ul>`:'<p class="mut">Nothing added that day.</p>'}</div>`:''}
   <div class="sh">
-   ${open.length?`<div class="shc wide mytk">${shh('Tasks for you',0,'star','or')}<ul class="tasks">${open.slice(0,6).map(item).join('')}</ul>${open.length>6?`<button class="lnk" data-go="all">See all ${open.length}</button>`:''}</div>`:''}
-   <div class="shc wide needc"><div class="chd" style="margin:0 0 8px">${shh('What the brands need',0,'target','lm')}<button data-go="brands">All brands</button></div>${need.length?`<ul class="ndl">${need.slice(0,8).map(r=>`<li><button data-client="${esc(r.c)}">${logo(r.c,'')}<span><b>${esc(clientName(r.c))}</b><span class="chip c-${r.k}">${esc(catName(r.k))}</span></span><em>${r.tg-r.dn} left</em>${pmH(r.dn,r.tg,p,1)}</button></li>`).join('')}</ul>`:`<p class="mut" style="margin:0">${tg?'Every brand target is done for this month. Well done.':'No monthly targets yet. Log everything you do and the board counts it.'}</p>`}</div>
-   <div class="shc wide">${shh('Your work today',0,'check','dk')}${TL.length?`<ul class="lgl">${TL.map(l=>logRow(l,true)).join('')}</ul>`:'<p class="mut" style="margin:0">Nothing logged yet today. Tap <b>Log today’s work</b> after each job.</p>'}</div>
-   ${rangeCard(me)}
+   ${boardH()}
+   <div class="shc wide">${shh('Your work today',0,'check','dk')}${TL.length?`<ul class="lgl">${TL.map(l=>logRow(l,true)).join('')}</ul>`:'<p class="mut" style="margin:0">Nothing added yet today. Tap <b>Add your work</b> after each job.</p>'}</div>
+   ${(subReport(),teamTodayCard())}
+   <div class="shc wide">${shh('Who did what · '+mLabel(month),0,'team','bl')}${monthTable(month)}</div>
+   ${rangeCard('')}
    <button class="shc" data-go="att">${shh('Check-in',1,'cal','bl')}<div class="stat" style="font-size:26px">${ma?esc(hm(ma.in||ma.last)):'Not yet'}</div><p class="sub">${ma?(ma.out&&ma.out>=ma.last-1000?'Checked out':'You are in'):'Tap to check in'}</p></button>
    <button class="shc" data-go="chat">${shh('Chat',1,'chat','lm')}<div class="stat ${unr?'hot':''}">${unr}<small>unread</small></div><p class="sub">Team and direct</p></button>
-   <div class="shc wide">${shh('This week',0,'spark','dk')}<div class="stat">${wb.tot}<small>pieces you logged</small></div>${wb.html}</div>
+   <div class="shc wide">${shh('This week · team',0,'spark','dk')}<div class="stat">${wk.tot}<small>pieces added</small></div>${wk.html}</div>
   </div>`;
 }
 
@@ -3312,7 +3322,7 @@ function guide(){
    <h3>روزانہ کا کام</h3><ol>
    <li>اب کسی کو الگ سے ٹاسک نہیں دیا جاتا۔ جو کام آپ کریں، وہ خود لکھیں۔</li>
    <li>ہر کام مکمل ہونے پر نیچے <b>+</b> (Log work) دبائیں۔</li>
-   <li>برانڈ چنیں، کام کی قسم چنیں (Posts، Videos، UGC، AI وغیرہ)، کتنے بنائے لکھیں اور اسکرین شاٹ لگا کر <b>Save my work</b> دبائیں۔</li>
+   <li>برانڈ چنیں، کام کی قسم چنیں (Posts، Videos، UGC، AI وغیرہ)، کتنے بنائے لکھیں اور اسکرین شاٹ لگا کر <b>Save</b> دبائیں۔</li>
    <li>کام کی قسم کے ساتھ لکھا نمبر بتاتا ہے کہ اس برانڈ کو اس مہینے ابھی کتنا کام چاہیے۔</li>
    <li>Home پر "What the brands need" میں دیکھیں کہ کس برانڈ کا کام پیچھے ہے، پہلے وہ کریں۔</li>
    <li>غلط تعداد لکھ دی ہو تو اپنے کام کے ساتھ − یا + دبا کر ٹھیک کریں، یا ڈیلیٹ کریں۔</li></ol>
