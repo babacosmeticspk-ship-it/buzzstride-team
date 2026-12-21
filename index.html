@@ -1058,7 +1058,13 @@ body.hastick main.wrap{padding-bottom:70px}
 .hours .dot.on{background:#3BB54A;box-shadow:0 0 0 4px #3bb54a33}
 </style>
 <div id="appView" hidden>
-<header class="top"><div class="wrap">
+<aside class="dside" id="dside" aria-label="Main menu">
+ <div class="dslogo"><img src="apple-touch-icon.png" alt="" width="40" height="40"><b>Buzzstride<span>Tasks</span></b></div>
+ <div id="dsNav"></div>
+ <div class="dsadd" id="dsAdd"></div>
+ <button class="dsme" id="dsMe" data-prof="" aria-label="My profile"></button>
+</aside>
+<header class="top"><div class="wrap"><b class="hdt" id="hdT"></b>
   <div class="logo"><img src="logo-round.png" alt=""><div><b>buzzstride</b><small class="mono" style="font-size:11px">Tasks</small></div></div>
   <button id="installBtn" hidden>Install app</button>
   <button class="wx" id="wxBtn" type="button" aria-label="Weather in Nowshera Virkan" aria-expanded="false" hidden></button>
@@ -1070,21 +1076,24 @@ body.hastick main.wrap{padding-bottom:70px}
 <div class="band" aria-hidden="true"><div id="mq"></div></div>
 <div class="wrap">
   <nav class="tabs" id="tabs">
+    <span class="tgl">Workspace</span>
     <button data-tab="dash">Dashboard</button>
-    <button data-tab="mine">My work</button>
+    <button data-tab="mine">Dashboard</button>
     <button data-tab="brands">Brand targets</button>
-    <button data-tab="all">All tasks</button>
-    <button data-tab="manage">Tasks &amp; plan</button>
-    <button data-tab="team">Team &amp; clients</button>
-    <button data-tab="mcl">Manage clients</button>
-    <button data-tab="chat">Chat <b id="chatN" class="chip" style="background:var(--lime);margin-left:4px" hidden></b></button>
-    <button data-tab="att">Attendance</button>
     <button data-tab="log">Add work</button>
     <button data-tab="work">Daily work</button>
+    <button data-tab="chat">Chat <b id="chatN" class="chip" style="background:var(--lime);margin-left:4px" hidden></b></button>
+    <button data-tab="att">Attendance</button>
+    <span class="tgl">Manage</span>
+    <button data-tab="team">Team &amp; clients</button>
+    <button data-tab="mcl">Manage clients</button>
+    <button data-tab="manage">Tasks &amp; plan</button>
+    <button data-tab="all">All tasks</button>
     <button data-tab="parcels">Parcels</button>
     <button data-tab="reports">Reports</button>
     <button data-tab="bill">Billing</button>
     <button data-tab="exp">Expenses &amp; invoices</button>
+    <span class="tgl">More</span>
     <button data-tab="days">Events & days</button>
     <button data-tab="trends">Trends</button>
     <button data-tab="guide">Guide</button>
@@ -1167,7 +1176,7 @@ body.hastick main.wrap{padding-bottom:70px}
   <section id="v-work" hidden></section>
   <section id="v-log" hidden></section>
   <section id="v-brands" hidden></section>
-  <aside id="sdays" aria-label="Special days coming up"></aside>
+  <div id="rpanel"><div id="rpAct" class="rpc"></div><aside id="sdays" aria-label="Special days coming up"></aside><div id="rpChat" class="rpc"></div></div>
 </main>
 <nav class="bnav" id="bnav" aria-label="Main">
   <button data-go="home" aria-label="Home"></button>
@@ -2384,11 +2393,11 @@ function openRoomSilent(){msgUnsub=onSnapshot(query(collection(db,'chats',room,'
 async function delMsg(id){const m=msgs.find(x=>x.id===id);try{await deleteDoc(doc(db,'chats',room,'msgs',id));
   const r=rooms[room];if(m&&r?.last&&r.last.at===m.at){const prev=[...msgs].filter(x=>x.id!==id).pop();await setDoc(doc(db,'chats',room),{last:prev?{by:prev.by,text:prev.text.slice(0,200),at:prev.at}:{by:me,text:'Message deleted',at:Date.now()}},{merge:true}).catch(()=>{})}
   toast('Message deleted')}catch(e){toast('Could not delete the message.')}}
-async function sendMsg(text){const at=Date.now(),other=room==='team'?null:room.split('~').find(x=>x&&x!=='dm'&&x!==me);
-  await addDoc(collection(db,'chats',room,'msgs'),{by:me,text,at});
-  await setDoc(doc(db,'chats',room),room==='team'?{team:true,last:{by:me,text:text.slice(0,200),at}}:{members:[me,other].sort(),last:{by:me,text:text.slice(0,200),at}},{merge:true});
-  const to=room==='team'?memberList().map(m=>m.id).filter(u=>u!==me):[other];
-  for(const u of to)notify(u,`${room==='team'?'Team chat · ':''}${meDoc.name}: ${text.slice(0,90)}`,'','chat')}
+async function sendMsg(text,rm){const R0=rm||room,at=Date.now(),other=R0==='team'?null:R0.split('~').find(x=>x&&x!=='dm'&&x!==me);
+  await addDoc(collection(db,'chats',R0,'msgs'),{by:me,text,at});
+  await setDoc(doc(db,'chats',R0),R0==='team'?{team:true,last:{by:me,text:text.slice(0,200),at}}:{members:[me,other].sort(),last:{by:me,text:text.slice(0,200),at}},{merge:true});
+  const to=R0==='team'?memberList().map(m=>m.id).filter(u=>u!==me):[other];
+  for(const u of to)notify(u,`${R0==='team'?'Team chat · ':''}${meDoc.name}: ${text.slice(0,90)}`,'','chat')}
 
 /* ---------- views ---------- */
 function hours(){const h=$('#hours');if(!h)return;const s=officeNow();const d=new Date().getDay();
@@ -2412,6 +2421,8 @@ function render(){document.body.dataset.tab=tab;
   {const c=$('#meChip');if(c){const sig=meDoc.name+'|'+(meDoc.photo||'').length;if(c.dataset.sig!==sig){c.dataset.sig=sig;c.innerHTML=avH(me)+`<span class="nm">${esc(meDoc.name.split(' ')[0])}</span>`}}}
   months();hours();annBar();
   {const ta=$('#topAdd');if(ta)ta.innerHTML=''}
+  deskFit();
+  {const h=$('#hdT'),pb=document.querySelector('#tabs button[aria-pressed=true]');if(h)h.textContent=tab==='client'?clientName(curC):tab==='profile'?'Profile':tab==='more'?'More':(pb?pb.textContent.trim():'')}
   const keep=document.activeElement?.id;({dash,mine,all,manage,team,chat:()=>{if(!$('#chatF'))chat();else{drawRooms()}},att:attView,guide,more,client:clientView,bill:billView,days:daysView,trends:trendsView,exp:expView,mcl:mclView,profile:profView,reports:reportsView,parcels:parcelsView,work:workView,log:logView,brands:brandsView})[tab]();peopleStrip();ticker();sdRender();
   if(keep&&tab==='all'&&keep==='fq'){const q=$('#fq');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
   const v=$('#v-'+tab);if(lastTab!==tab||(tab==='client'&&v.dataset.c!==curC)){v.dataset.c=curC;v.querySelectorAll(':scope>*').forEach(x=>x.classList.add('rv'));lastTab=tab}
@@ -2433,7 +2444,7 @@ function weekBars(filterBy){subRecLogs();const T=todayS(),per={};for(const l of 
 /* ---------- brand targets: Hamza sets the monthly work for every brand, the team logs what they did, the board counts it ---------- */
 const TG=[['cre','posts and designs'],['vid','shot and edited videos'],['ugc','creator videos'],['ai','AI made videos'],['anim','motion posts'],['plan','planned and scheduled']];
 let tgMig=false,recLogs=[],recUn=null,recSig='',clW=20;
-function subRecLogs(){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);const from=dStr(d);if(recSig===from)return;recSig=from;if(recUn)recUn();recUn=onSnapshot(query(collection(db,'worklog'),where('date','>=',from)),s=>{recLogs=s.docs.map(x=>({id:x.id,...x.data()}));if(['dash','mine','profile'].includes(tab))rr()},()=>{})}
+function subRecLogs(){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);const from=dStr(d);if(recSig===from)return;recSig=from;if(recUn)recUn();recUn=onSnapshot(query(collection(db,'worklog'),where('date','>=',from)),s=>{recLogs=s.docs.map(x=>({id:x.id,...x.data()}));rpanel();if(['dash','mine','profile'].includes(tab))rr()},()=>{})}
 function tgtOf(c,M=month){const C=clients[c]||{},T=C.tgtM?.[M]||C.tgt;if(T)return T;const P=C.pkg||{},o={};for(const k in P)if(+P[k]?.n>0)o[k]=+P[k].n;return o}
 function doneOf(c,k,M=month){let n=0;if(monSig===M)for(const l of monLogs)if(l.client===c&&l.cat===k)n+=(+l.n||0);const t=tasks.find(x=>x.id===pkgTaskId(M,c,k));return Math.max(n,+t?.doneN||0)}
 /* share of this month's working days already gone (today counts as half) */
@@ -2468,6 +2479,18 @@ function brandsView(){subMonLogs(month);const S=clientList().map(c=>({c:c.id,s:b
 /* the admin's app moves old "monthly package" settings to targets once, so the robot stops making package tasks */
 async function tgMigrate(){if(!admin())return;for(const c of clientList().map(x=>x.id)){const C=clients[c];if(!C||!('pkg' in C))continue;const t=C.tgt||tgtOf(c,thisMonth);try{await updateDoc(doc(db,'clients',c),{tgt:t,tgtM:{...(C.tgtM||{}),[thisMonth]:t},pkg:deleteField()})}catch(e){console.warn('targets',e)}}}
 
+/* ---------- computer layout: left menu, right panel with team activity and team chat ---------- */
+const DESK=matchMedia('(min-width:1100px)');let miniMsgs=[],miniUn=null,rpSig='';
+function deskFit(){const tb=$('#tabs'),dn=$('#dsNav');if(!tb||!dn)return;if(!deskFit.ph){deskFit.ph=document.createComment('tabs');tb.before(deskFit.ph)}if(DESK.matches){if(tb.parentNode!==dn)dn.append(tb)}else if(tb.parentNode===dn)deskFit.ph.after(tb);if(meDoc)rpanel()}
+DESK.addEventListener?.('change',deskFit);
+function rpanel(){if(!DESK.matches||!meDoc)return;subRecLogs();
+  if(!miniUn){miniUn=onSnapshot(query(collection(db,'chats','team','msgs'),orderBy('at','desc'),limit(6)),s=>{miniMsgs=s.docs.map(d=>({id:d.id,...d.data()})).reverse();rpanel()},()=>{});unsubs.push(()=>{miniUn&&miniUn();miniUn=null})}
+  const A=[...recLogs].sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,8);
+  const act=`<div class="rph"><b>Activity</b><button data-go="work">All</button></div>${A.length?`<ul class="rpl">${A.map(l=>`<li>${avH(l.by,'s')}<div><b>${esc((members[l.by]?.name||l.by).split(' ')[0])}</b><small>${esc(ago(l.at))}</small><p>Added <b>${l.n} ${esc(catName(l.cat))}</b> for <button class="rpb" data-client="${esc(l.client)}">${logo(l.client)} ${esc(clientName(l.client))}</button></p>${(l.thumbs||[]).length?`<div class="rpt">${l.thumbs.slice(0,3).map((t,i)=>`<button class="pfi" data-upimg="log||${esc(l.ups?.[i]||'')}" aria-label="Open screenshot"><img src="${t}" alt=""></button>`).join('')}</div>`:''}</div></li>`).join('')}</ul>`:'<p class="mut" style="margin:0;font-size:14px">No work added yet.</p>'}`;
+  const ch=`<div class="rph"><b>Team chat</b><button data-go="chat">Open</button></div><div class="rpm">${miniMsgs.length?miniMsgs.map(m=>`<div class="rpmsg${m.by===me?' me':''}">${m.by===me?'':avH(m.by,'s')}<div><small>${m.by===me?'You':esc((members[m.by]?.name||m.by).split(' ')[0])} · ${esc(ago(m.at))}</small><p>${esc(m.text||(m.img?'Picture':''))}</p></div></div>`).join(''):'<p class="mut" style="margin:0;font-size:14px">No messages yet.</p>'}</div><form class="rpf" id="rpF"><input name="t" placeholder="Type a message…" autocomplete="off" maxlength="500" aria-label="Message to the team"><button type="submit" aria-label="Send">${svgI('next',2.4)}</button></form>`;
+  const sig=act+ch;if(sig!==rpSig){rpSig=sig;const ae=$('#rpAct');if(ae)ae.innerHTML=act;const ce=$('#rpChat'),keep=document.activeElement?.closest?.('#rpF')?$('#rpF [name=t]').value:null;if(ce){ce.innerHTML=ch;if(keep!==null){const i=$('#rpF [name=t]');i.value=keep;i.focus()}}}
+  const ad=$('#dsAdd');if(ad)ad.innerHTML=admin()?`<b>Add a brand</b><small>Or set the monthly targets</small><button data-go="mcl" aria-label="Add a brand">${svgI('plus',2.6)}</button>`:`<b>Add your work</b><small>Brand → work → screenshot</small><button data-go="log" aria-label="Add your work">${svgI('plus',2.6)}</button>`;
+  const dm=$('#dsMe');if(dm){const sg=meDoc.name+'|'+(meDoc.photo||'').length;if(dm.dataset.sig!==sg){dm.dataset.sig=sg;dm.innerHTML=`${avH(me,'s')}<span><b>${esc(meDoc.name)}</b><small>${esc(meDoc.title||meDoc.role||'')}</small></span>`}}}
 /* ---------- one board for everyone: every brand, done / left / plus-minus, by type, who did what ---------- */
 function brandRowsH(S,p){return `<div class="brl">${S.map(({c,s})=>s.tg?`<button class="brr" data-client="${esc(c)}">${logo(c,'')}<span class="brn"><b>${esc(clientName(c))}</b><small>${s.dc}/${s.tg} · ${s.tg-s.dc>0?(s.tg-s.dc)+' left':'done'}</small></span><span class="btb"><i style="width:${s.p}%"></i>${p>0&&p<1&&s.dc<s.tg?`<em style="left:${Math.round(p*100)}%"></em>`:''}</span>${pmH(s.dc,s.tg,p,1)}</button>`:`<div class="brr nt">${logo(c,'')}<span class="brn"><b>${esc(clientName(c))}</b><small>${s.dn?`${s.dn} piece${s.dn>1?'s':''} done · no target yet`:'No target yet'}</small></span><span class="btb"></span>${admin()?`<button class="brset" data-mcl="${esc(c)}">Set target</button>`:'<span class="pm x">–</span>'}</div>`).join('')}</div>`}
 function boardH(){subMonLogs(month);const p=paceOf(),S=clientList().map(c=>({c:c.id,s:brandStat(c.id)})),A=S.filter(x=>x.s.tg).sort(byPace(p)),N=S.filter(x=>!x.s.tg).sort((a,b)=>b.s.dn-a.s.dn),tg=A.reduce((a,x)=>a+x.s.tg,0),dc=A.reduce((a,x)=>a+x.s.dc,0),diff=Math.round(dc-tg*p);
@@ -3621,6 +3644,7 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('submit',async e=>{
   if(e.target.id==='meetF'){e.preventDefault();const b=e.target.querySelector('[type=submit]');b.disabled=true;await meetCreate(e.target);if(b.isConnected)b.disabled=false;return}
+  if(e.target.id==='rpF'){e.preventDefault();const i=e.target.t,txt=i.value.trim();if(!txt)return;i.value='';try{await sendMsg(txt,'team')}catch(err){toast('Message not sent. Check your internet.');i.value=txt}return}
   if(e.target.id==='chatF'){e.preventDefault();const ta=e.target.t,txt=ta.value.trim();if(!txt)return;ta.value='';try{await sendMsg(txt)}catch(err){toast('Message not sent. Check your internet.');ta.value=txt}return}
   const f=e.target;if(!['tf','uf','cf','rf','cmf','invF','lvF','sdF','pfF','evF','lgF','expF','spF','pkgF','mcNew','mcF','ohF','holF','afixF','annF','wfhF'].includes(f.id))return;e.preventDefault();const btn=f.querySelector('[type=submit]');btn.disabled=true;
   try{
@@ -3776,5 +3800,73 @@ if(location.hash==='#mine')tab='mine';
  document.getElementById('iosgCopy').onclick=async e=>{const u=location.origin+location.pathname;try{await navigator.clipboard.writeText(u);e.target.textContent='Copied. Now open Safari and paste'}catch(err){prompt('Copy this link',u)}};
  setTimeout(()=>{g.hidden=false},900)}catch(e){}})();
 </script>
+<style>
+/* ---------- computer layout (1100px and wider): menu on the left, activity and team chat on the right ---------- */
+.dside{display:none}
+.hdt{display:none}
+.tgl{display:none}
+#rpanel{display:contents}
+#rpAct,#rpChat{display:none}
+@media(min-width:1100px){
+ body{background:#F2F3EC!important}
+ .grain,.band{display:none!important}
+ .dside{display:flex;position:fixed;z-index:40;left:0;top:0;bottom:0;width:244px;flex-direction:column;gap:6px;padding:20px 14px 14px;background:#fff;border-right:1px solid #E4E6DC;overflow-y:auto;box-sizing:border-box}
+ .dslogo{display:flex;align-items:center;gap:10px;padding:2px 8px 14px}.dslogo img{border-radius:12px}.dslogo b{font-size:20px;letter-spacing:-.02em;line-height:1}.dslogo span{display:block;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#7A7E6E;margin-top:3px}
+ #dsNav{flex:1}
+ #dsNav .tabs{display:flex!important;flex-direction:column;flex-wrap:nowrap!important;gap:2px!important;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;width:100%;overflow:visible}
+ #dsNav .tabs::before,#dsNav .tabs::after{display:none!important}
+ #dsNav .tabs button{width:100%;justify-content:flex-start;gap:12px!important;padding:10px 12px!important;min-height:42px;border-radius:12px!important;font-size:14.5px!important;font-weight:600!important;color:#565A4B!important;background:transparent!important;box-shadow:none!important;border:0!important}
+ #dsNav .tabs button svg{width:19px;height:19px;opacity:.75}
+ #dsNav .tabs button:hover{background:#F3F5EA!important;color:#090B03!important}
+ #dsNav .tabs button[aria-pressed=true]{background:#EEF8C6!important;color:#090B03!important;box-shadow:inset 3px 0 0 #8DBB00!important}
+ #dsNav .tabs button[aria-pressed=true] svg{opacity:1;color:#5E7F00}
+ .tgl{display:block;margin:14px 12px 4px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#9A9D8F}
+ .tgl:first-child{margin-top:0}
+ .dsadd{position:relative;margin:10px 4px 6px;padding:14px 60px 14px 14px;border:1.5px dashed #D6D9CB;border-radius:16px;background:#FAFBF5}
+ .dsadd b{display:block;font-size:14.5px}.dsadd small{display:block;font-size:12.5px;color:#7A7E6E;margin-top:2px}
+ .dsadd button{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:42px;height:42px;min-height:0!important;padding:0!important;border-radius:50%!important;display:grid;place-items:center;background:#090B03!important;color:#D1FB01!important;border:0!important;box-shadow:0 8px 16px -6px rgba(9,11,3,.5)!important}
+ .dsadd button svg{width:20px;height:20px}
+ .dsme{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;box-sizing:border-box;width:100%}
+ .dsme:hover{background:#F3F5EA}.dsme:focus-visible{outline:2px solid #090B03}
+ .dsme span{display:flex;flex-direction:column;min-width:0}.dsme b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dsme small{font-size:12px;color:#7A7E6E;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ #appView>header.top,#appView>.annc,#appView>.wrap,#appView>main.wrap{margin-left:244px!important}
+ #appView>header.top{background:rgba(255,255,255,.88)!important;color:#090B03!important;border-bottom:1px solid #E4E6DC;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+ #appView>header.top .wrap,#appView>.wrap{max-width:none!important;padding-inline:28px!important}
+ #appView>header.top .logo{display:none!important}
+ .hdt{display:block;font-size:22px;font-weight:800;letter-spacing:-.02em;margin-right:auto;color:#090B03}
+ #appView>header.top select,#appView>header.top button{color:#090B03!important;background:#F3F5EA!important;border:1px solid #E4E6DC!important;box-shadow:none!important}
+ #appView>header.top .bell svg{stroke:#090B03}
+ #appView>.annc{margin:12px 28px 0 272px!important;width:auto!important;max-width:none!important;box-sizing:border-box}
+ main.wrap{max-width:none!important;padding:20px 28px 60px!important;grid-template-columns:minmax(0,1fr) 330px!important;column-gap:24px!important}
+ #rpanel{display:flex;flex-direction:column;gap:14px;grid-column:2;grid-row:1/span 60;position:sticky;top:82px;align-self:start;max-height:calc(100vh - 96px);overflow-y:auto;scrollbar-width:thin;padding-bottom:6px}
+ #rpanel #sdays{position:static!important;grid-column:auto!important;grid-row:auto!important;margin:0!important;flex:none}
+ #rpAct,#rpChat{display:block;background:#fff;border:1px solid #E4E6DC;border-radius:20px;padding:16px;box-shadow:0 10px 30px -18px rgba(9,11,3,.25)}
+ .rph{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px}.rph b{font-size:16px}
+ .rph button{min-height:32px!important;padding:4px 12px!important;font-size:13px!important;border-radius:99px!important}
+ .rpl{list-style:none;margin:0;padding:0;display:grid;gap:12px;position:relative}
+ .rpl::before{content:"";position:absolute;left:15px;top:10px;bottom:10px;border-left:2px dashed #E1E4D6}
+ .rpl li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;position:relative}
+ .rpl .avt.s{width:32px;height:32px;box-shadow:0 0 0 3px #fff}
+ .rpl b{font-size:14px}.rpl small{margin-left:6px;font-size:12px;color:#8A8D7E}
+ .rpl p{margin:3px 0 0;font-size:13.5px;line-height:1.45;color:#4B4F40}
+ .rpb{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:4px;font-weight:700;color:#5E7F00}.rpb:hover{text-decoration:underline}.rpb img{width:16px;height:16px;border-radius:4px}
+ .rpt{display:flex;gap:6px;margin-top:6px}.rpt .pfi{width:52px;height:52px;border-radius:10px;overflow:hidden;padding:0!important;min-height:0!important;border:1px solid #E4E6DC!important}.rpt img{width:100%;height:100%;object-fit:cover;display:block}
+ .rpm{display:grid;gap:10px;max-height:300px;overflow-y:auto;margin-bottom:10px}
+ .rpmsg{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:end}
+ .rpmsg .avt.s{width:28px;height:28px}
+ .rpmsg>div{background:#F3F5EA;border-radius:14px 14px 14px 4px;padding:8px 12px;min-width:0}
+ .rpmsg small{display:block;font-size:11px;color:#8A8D7E}.rpmsg p{margin:2px 0 0;font-size:13.5px;line-height:1.4;overflow-wrap:anywhere}
+ .rpmsg.me{grid-template-columns:minmax(0,1fr);justify-items:end}.rpmsg.me>div{background:#090B03;color:#fff;border-radius:14px 14px 4px 14px;max-width:85%}.rpmsg.me small{color:#B9BDA9}
+ .rpf{display:flex;gap:8px;align-items:center;border-top:1px solid #EEF0E6;padding-top:10px}
+ .rpf input{flex:1;min-width:0;min-height:42px;border-radius:99px;padding:0 14px;border:1px solid #E4E6DC;background:#FAFBF5;font:inherit;font-size:14px}
+ .rpf button{width:42px;height:42px;min-height:0!important;padding:0!important;border-radius:50%!important;display:grid;place-items:center;background:#D1FB01!important;color:#090B03!important;border:0!important;flex:none}
+ .rpf button svg{width:18px;height:18px}
+ .tick,#sdaysS,#dlS{display:none!important}
+ body.hastick main.wrap{padding-bottom:60px!important}
+ .bnav{display:none!important}
+ .toast{left:auto!important;right:24px!important}
+ #v-team .lrow>button{white-space:normal!important;min-width:0;line-height:1.2}
+}
+</style>
 </body>
 </html>
