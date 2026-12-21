@@ -83,7 +83,7 @@ const FCM_ = {
   sendEachForMulticast: function (m) {
     let ok = 0; const responses = [];
     const data = Object.assign({}, m.data);
-    if (!data.kind) { const tg = String(data.tag || ''); data.kind = /^meet/.test(tg) ? 'meet' : /^checkout/.test(tg) ? 'checkout' : /^(dsp|wfh-)/.test(tg) ? 'remind' : /^wfh/.test(tg) ? 'wfh' : /^client-dl/.test(tg) ? 'due' : /^(sdays|events)/.test(tg) ? 'event' : /^digest/.test(tg) ? 'daysum' : 'info'; } // which voice the phone plays
+    if (!data.kind) { const tg = String(data.tag || ''); data.kind = /^meet/.test(tg) ? 'meet' : /^checkout/.test(tg) ? 'checkout' : /^(dsp|wfh-|logrem)/.test(tg) ? 'remind' : /^wfh/.test(tg) ? 'wfh' : /^client-dl/.test(tg) ? 'due' : /^(sdays|events)/.test(tg) ? 'event' : /^digest/.test(tg) ? 'daysum' : 'info'; } // which voice the phone plays
     if (m.u) { data.u = m.u; data.id = String(m.id || data.tag || ('p' + Date.now())); data.k = bzAckKey_(m.u, data.id); }
     // Only phones known to run app 1.7+ (bell + voice) get a silent data message that the app turns into its own alert.
     // Every other phone (older apps with the hooter, or not yet checked) gets a normal notification shown by Android itself,
@@ -133,9 +133,9 @@ function startRobotTimer() {
 function bzRobot_(ROBOT_FORCE) {
 const db = DB_, fcm = FCM_;
 // Buzzstride reminder robot. Runs every 15 minutes in office hours (GitHub Actions).
-// Office hours (Pakistan time): Mon–Thu and Sat 9:00–16:00, Fri 9:00–13:00, Sunday off.
+// Office hours (Pakistan time): Mon–Thu and Sat 9:00–16:30, Fri 9:00–13:00, Sunday off. The admin can change them in the app (config/office.hrs).
 const SITE = 'https://babacosmeticspk-ship-it.github.io/buzzstride-team/';
-const OFFICE = { 0: null, 1: ['09:00', '16:00'], 2: ['09:00', '16:00'], 3: ['09:00', '16:00'], 4: ['09:00', '16:00'], 5: ['09:00', '13:00'], 6: ['09:00', '16:00'] };
+const OFFICE = { 0: null, 1: ['09:00', '16:30'], 2: ['09:00', '16:30'], 3: ['09:00', '16:30'], 4: ['09:00', '16:30'], 5: ['09:00', '13:00'], 6: ['09:00', '16:30'] };
 const PK = 5 * 3600e3, pad = n => String(n).padStart(2, '0');
 const hm = s => { const [a, b] = s.split(':').map(Number); return a * 60 + b; };
 const now = Date.now(), pk = new Date(now + PK), dow = pk.getUTCDay(), mins = pk.getUTCHours() * 60 + pk.getUTCMinutes();
@@ -206,9 +206,10 @@ const dg = db.doc('meta/digest-' + today);
 if (office && !(dg.get()).exists) {
   dg.set({ at: Date.now() });
   for (const u of Object.keys(members)) {
-    const mine = open.filter(t => t.who === u); if (!mine.length) continue;
+    if (members[u].admin) continue;
+    const mine = open.filter(t => t.who === u);
     const late = mine.filter(t => dueMs(t) < now).length, tdy = mine.filter(t => t.due === today).length;
-    push(u, `Good morning ${first(u)}`, `Today: ${tdy} due${late ? `, ${late} late` : ''}. ${mine.length} open tasks. Office ${office[0]} to ${office[1]}.`, 'digest');
+    push(u, `Good morning ${first(u)}`, (mine.length ? `Today: ${tdy} due${late ? `, ${late} late` : ''}. ` : '') + `Office ${office[0]} to ${office[1]}. Log every job you finish with the + button.`, 'digest');
   }
   if (admins.length) { const late = open.filter(t => dueMs(t) < now); for (const a of admins) push(a, 'Team summary', `${open.length} open tasks, ${late.length} late.`, 'digest-admin'); }
 }
@@ -241,6 +242,23 @@ if (office && mins >= hm(office[1]) - 30 && mins < hm(office[1])) {
     for (const t of open.filter(t => t.cat === 'del' && t.due === today && !ph.has(t.client))) {
       push(t.who, 'Dispatch list photo', `Take a photo of today's ${clients[t.client] || t.client} dispatch list before ${t12(dueMs(t))}.`, 'dsp-' + t.id);
       note(t.who, `Add today's dispatch list photo: ${clients[t.client] || t.client}`, t.id, 'remind');
+    }
+  }
+}
+
+// 2c-2. Work log reminder, an hour before closing: everyone who came in today and has logged no work yet
+// (people whose job today is parcels are left out; their parcel task counts).
+if (office && mins >= hm(office[1]) - 60 && mins < hm(office[1]) - 25) {
+  const rl = db.doc('meta/logrem-' + today);
+  if (!(rl.get()).exists) {
+    rl.set({ at: Date.now() });
+    const came = new Set((db.collection('attendance').where('date', '==', today).get()).docs.map(d => d.data().u));
+    const logged = new Set((db.collection('worklog').where('date', '==', today).get()).docs.map(d => d.data().by));
+    const parcel = new Set(open.filter(t => t.cat === 'del' && t.due === today).map(t => t.who));
+    for (const u of Object.keys(members)) {
+      if (members[u].admin || !came.has(u) || logged.has(u) || parcel.has(u)) continue;
+      push(u, 'Log today\u2019s work', `${first(u)}, you have not logged any work today. Tap +, pick the brand and the work, and add the screenshots.`, 'logrem-' + today);
+      note(u, 'Log today\u2019s work before you leave: tap + and add what you made.', '', 'remind');
     }
   }
 }
