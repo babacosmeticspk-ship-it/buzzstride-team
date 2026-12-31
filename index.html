@@ -1012,26 +1012,23 @@ body.hastick main.wrap{padding-bottom:70px}
 .sq{position:absolute;width:12px;height:12px;background:var(--ink)}
 @media(max-width:760px){.login{grid-template-columns:1fr}.login .art{min-height:42vh}}
 </style>
-<div id="loginView" class="login" hidden>
-  <div class="art">
-    <span class="sq" style="top:18%;right:12%"></span><span class="sq" style="top:62%;right:30%"></span><span class="sq" style="bottom:12%;left:46%"></span>
-    <div class="logo" style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:26px;letter-spacing:-.04em"><svg width="34" height="28" viewBox="0 0 34 28" aria-hidden="true"><g fill="#090B03"><path d="M2 27 6 17h6l-4 10z"/><path d="M11 27 17 10h6l-6 17z"/><path d="M20 27 29 1h5l-9 26z"/></g></svg><span>buzz<span style="font-weight:500">stride</span></span></div>
-    <div><p class="mono" style="margin:0 0 10px">Creative &amp; digital agency · Team</p><h1 class="px">BUZZSTRIDE<br>TASKS</h1></div>
-    <div class="tag">Every task, every client, every stride. Tick your work off here and the whole team sees it move.</div>
-  </div>
-  <div class="panel">
-    <form id="loginForm" autocomplete="on">
-      
-      <h2 style="font-size:30px;color:#fff;margin:0" id="lTitle">Welcome back</h2>
-      <p style="margin:0 0 6px;color:var(--mute2)" id="lSub">Use the username Hamza gave you.</p>
-      <label>Username<input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="30"></label>
-      <label>Password<input name="password" type="password" autocomplete="current-password" required minlength="6"></label>
-      <label id="p2Wrap" hidden>Type the password again<input name="password2" type="password" autocomplete="new-password" minlength="6"></label>
-      <div class="err" id="loginErr" role="alert"></div>
-      <button class="go" type="submit" id="loginBtn">Sign in</button>
-      <button class="switch" type="button" id="modeBtn">First time here? Set your password</button>
-    </form>
-  </div>
+<div id="loginView" class="login lg2" hidden>
+ <div class="lgcard" role="main">
+  <div class="lgbr"><img src="apple-touch-icon.png" alt="" width="34" height="34"><b>Buzzstride <span>Tasks</span></b></div>
+  <form id="loginForm" autocomplete="on">
+   <h1 id="lTitle">Sign in to the team board</h1>
+   <p id="lSub">For the Buzzstride team only. Use the username Hamza gave you.</p>
+   <label>Username<input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="30"></label>
+   <label>Password<span class="lgpw"><input name="password" type="password" autocomplete="current-password" required minlength="6"><button type="button" class="lgeye" id="lgEye" aria-label="Show password" aria-pressed="false">Show</button></span></label>
+   <label id="p2Wrap" hidden>Type the password again<input name="password2" type="password" autocomplete="new-password" minlength="6"></label>
+   <div class="err" id="loginErr" role="alert"></div>
+   <button class="go" type="submit" id="loginBtn">Sign in</button>
+   <div class="lgor" aria-hidden="true"><span>or</span></div>
+   <button class="switch" type="button" id="modeBtn">First time here? Set your password</button>
+   <p class="lgft">Accounts are made by Hamza. Forgot your password? Ask him to reset it.</p>
+  </form>
+ </div>
+ <p class="lgcp">Buzzstride Digital · Team</p>
 </div>
 
 <style>
@@ -1060,8 +1057,9 @@ body.hastick main.wrap{padding-bottom:70px}
 <div id="appView" hidden>
 <aside class="dside" id="dside" aria-label="Main menu">
  <div class="dslogo"><img src="apple-touch-icon.png" alt="" width="40" height="40"><b>Buzzstride<span>Tasks</span></b></div>
- <div id="dsNav"></div>
  <div class="dsadd" id="dsAdd"></div>
+ <div id="dsNav"></div>
+ <div class="dstd" id="dsToday"></div>
  <button class="dsme" id="dsMe" data-prof="" aria-label="My profile"></button>
 </aside>
 <header class="top"><div class="wrap"><b class="hdt" id="hdT"></b>
@@ -1955,11 +1953,13 @@ function nOpen(n){if(n.id)updateDoc(doc(db,'notifs',n.id),{read:true}).catch(()=
 async function logAct(t,n,kind){try{await addDoc(collection(db,'acts'),{by:me,taskId:t.id,client:t.client,cat:t.cat,n,kind,at:Date.now(),day:todayS(),month:todayS().slice(0,7)})}catch(e){}}
 
 /* ---------- sign in ---------- */
-function setMode(first){firstMode=first;$('#p2Wrap').hidden=!first;$('#lTitle').textContent=first?'Set your password':'Welcome back';
-  $('#lSub').textContent=first?'Enter the username Hamza gave you and choose a password (at least 6 characters).':'Use the username Hamza gave you.';
+function setMode(first){firstMode=first;$('#p2Wrap').hidden=!first;$('#lTitle').textContent=first?'Set your password':'Sign in to the team board';
+  $('#lSub').textContent=first?'Enter the username Hamza gave you and choose a password (at least 6 characters).':'For the Buzzstride team only. Use the username Hamza gave you.';
   $('#loginBtn').textContent=first?'Create my password':'Sign in';$('#modeBtn').textContent=first?'Already set a password? Sign in':'First time here? Set your password';
   $('#loginForm').password.autocomplete=first?'new-password':'current-password';$('#loginErr').textContent=''}
 $('#modeBtn').addEventListener('click',()=>setMode(!firstMode));
+addEventListener('keydown',e=>{if((e.key!=='n'&&e.key!=='N')||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;const t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;if(!meDoc||$('#appView').hidden||($('#sheet')&&!$('#sheet').hidden)||document.querySelector('dialog[open]'))return;e.preventDefault();goTab('log')});
+$('#lgEye').addEventListener('click',e=>{const b=e.currentTarget,f=$('#loginForm'),on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);b.textContent=on?'Hide':'Show';b.setAttribute('aria-label',on?'Hide password':'Show password');f.password.type=on?'text':'password';if(f.password2)f.password2.type=on?'text':'password'});
 $('#loginForm').addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target,u=uname(f.username.value),p=f.password.value,btn=$('#loginBtn'),er=$('#loginErr');er.textContent='';
   if(!u){er.textContent='Enter your username.';return}
@@ -2422,7 +2422,7 @@ function render(){document.body.dataset.tab=tab;
   months();hours();annBar();
   {const ta=$('#topAdd');if(ta)ta.innerHTML=''}
   deskFit();
-  {const h=$('#hdT'),pb=document.querySelector('#tabs button[aria-pressed=true]');if(h)h.textContent=tab==='client'?clientName(curC):tab==='profile'?'Profile':tab==='more'?'More':(pb?pb.textContent.trim():'')}
+  {const h=$('#hdT'),pb=document.querySelector('#tabs button[aria-pressed=true]');if(h){const d=new Date(),tt=tab==='client'?clientName(curC):tab==='profile'?'Profile':tab==='more'?'More':(pb?pb.textContent.trim():''),hh=`${esc(tt)}<small>${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d.getDay()]}, ${d.getDate()} ${MS[d.getMonth()]}</small>`;if(h.dataset.h!==hh){h.dataset.h=hh;h.innerHTML=hh}}}
   const keep=document.activeElement?.id;({dash,mine,all,manage,team,chat:()=>{if(!$('#chatF'))chat();else{drawRooms()}},att:attView,guide,more,client:clientView,bill:billView,days:daysView,trends:trendsView,exp:expView,mcl:mclView,profile:profView,reports:reportsView,parcels:parcelsView,work:workView,log:logView,brands:brandsView})[tab]();peopleStrip();ticker();sdRender();
   if(keep&&tab==='all'&&keep==='fq'){const q=$('#fq');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
   const v=$('#v-'+tab);if(lastTab!==tab||(tab==='client'&&v.dataset.c!==curC)){v.dataset.c=curC;v.querySelectorAll(':scope>*').forEach(x=>x.classList.add('rv'));lastTab=tab}
@@ -2489,9 +2489,33 @@ function rpanel(){if(!DESK.matches||!meDoc)return;subRecLogs();
   const act=`<div class="rph"><b>Activity</b><button data-go="work">All</button></div>${A.length?`<ul class="rpl">${A.map(l=>`<li>${avH(l.by,'s')}<div><b>${esc((members[l.by]?.name||l.by).split(' ')[0])}</b><small>${esc(ago(l.at))}</small><p>Added <b>${l.n} ${esc(catName(l.cat))}</b> for <button class="rpb" data-client="${esc(l.client)}">${logo(l.client)} ${esc(clientName(l.client))}</button></p>${(l.thumbs||[]).length?`<div class="rpt">${l.thumbs.slice(0,3).map((t,i)=>`<button class="pfi" data-upimg="log||${esc(l.ups?.[i]||'')}" aria-label="Open screenshot"><img src="${t}" alt=""></button>`).join('')}</div>`:''}</div></li>`).join('')}</ul>`:'<p class="mut" style="margin:0;font-size:14px">No work added yet.</p>'}`;
   const ch=`<div class="rph"><b>Team chat</b><button data-go="chat">Open</button></div><div class="rpm">${miniMsgs.length?miniMsgs.map(m=>`<div class="rpmsg${m.by===me?' me':''}">${m.by===me?'':avH(m.by,'s')}<div><small>${m.by===me?'You':esc((members[m.by]?.name||m.by).split(' ')[0])} · ${esc(ago(m.at))}</small><p>${esc(m.text||(m.img?'Picture':''))}</p></div></div>`).join(''):'<p class="mut" style="margin:0;font-size:14px">No messages yet.</p>'}</div><form class="rpf" id="rpF"><input name="t" placeholder="Type a message…" autocomplete="off" maxlength="500" aria-label="Message to the team"><button type="submit" aria-label="Send">${svgI('next',2.4)}</button></form>`;
   const sig=act+ch;if(sig!==rpSig){rpSig=sig;const ae=$('#rpAct');if(ae)ae.innerHTML=act;const ce=$('#rpChat'),keep=document.activeElement?.closest?.('#rpF')?$('#rpF [name=t]').value:null;if(ce){ce.innerHTML=ch;if(keep!==null){const i=$('#rpF [name=t]');i.value=keep;i.focus()}}}
-  const ad=$('#dsAdd');if(ad)ad.innerHTML=admin()?`<b>Add a brand</b><small>Or set the monthly targets</small><button data-go="mcl" aria-label="Add a brand">${svgI('plus',2.6)}</button>`:`<b>Add your work</b><small>Brand → work → screenshot</small><button data-go="log" aria-label="Add your work">${svgI('plus',2.6)}</button>`;
+  const ad=$('#dsAdd');if(ad){const h=`<button class="dsnew" data-go="log" title="Add your work (press N)">${svgI('plus',2.6)}<span>Add your work</span><kbd>N</kbd></button>${admin()?`<button class="dsnew2" data-go="mcl">${svgI('target',2)}<span>Add a brand · set targets</span></button>`:''}`;if(ad.dataset.h!==h){ad.dataset.h=h;ad.innerHTML=h}}
+  const td=$('#dsToday');if(td){const o=officeNow(),T=todayS(),ms=memberList().filter(m=>!m.admin),inN=ms.filter(m=>todayAtt(m.id)).length,lt=ms.filter(m=>todayAtt(m.id)&&attStatus(m.id,T).k==='late').length,pc=recLogs.filter(l=>l.date===T).reduce((a,l)=>a+(+l.n||0),0),un=Object.keys(rooms).filter(unread).length;
+   const h=`<p class="dst"><i class="${o.open?'on':''}"></i>${o.o?(o.open?`Office open · till ${t12(o.o[1])}`:o.before?`Office opens ${t12(o.o[0])}`:'Office closed now'):'Office closed today'}</p><div class="dsg"><button data-go="att"><small>In today</small><b>${inN}<em>/${ms.length}</em></b></button>${admin()?`<button data-go="att"><small>Late</small><b>${lt}</b></button>`:`<button data-go="chat"><small>Unread chat</small><b>${un}</b></button>`}<button data-go="work"><small>Pieces today</small><b>${pc}</b></button>${admin()?`<button data-go="chat"><small>Unread chat</small><b>${un}</b></button>`:`<button data-go="brands"><small>This month</small><b>${monSig===month?monLogs.reduce((a,l)=>a+(+l.n||0),0):'–'}</b></button>`}</div><p class="dsh">${esc(hoursTxt())}</p>`;if(td.dataset.h!==h){td.dataset.h=h;td.innerHTML=h}}
   const dm=$('#dsMe');if(dm){const sg=meDoc.name+'|'+(meDoc.photo||'').length;if(dm.dataset.sig!==sg){dm.dataset.sig=sg;dm.innerHTML=`${avH(me,'s')}<span><b>${esc(meDoc.name)}</b><small>${esc(meDoc.title||meDoc.role||'')}</small></span>`}}}
 /* ---------- one board for everyone: every brand, done / left / plus-minus, by type, who did what ---------- */
+/* ---------- "Needs you now": the few numbers someone should act on, each one opens the right page ---------- */
+function needH(){const T=todayS(),a=admin(),p=paceOf(),o=officeNow(),hh=new Date().getHours();
+  const S=clientList().map(c=>({c:c.id,s:brandStat(c.id)})),A=S.filter(x=>x.s.tg),beh=A.filter(x=>Math.round(x.s.dc-x.s.tg*p)<0).sort(byPace(p)),noT=S.filter(x=>!x.s.tg);
+  const TL=recLogs.filter(l=>l.date===T),mineL=TL.filter(l=>l.by===me),cnt=L=>L.reduce((s,l)=>s+(+l.n||0),0),noPic=(a?TL:mineL).filter(l=>!(l.thumbs||[]).length);
+  const unr=Object.keys(rooms).filter(unread).length;
+  const row=(n,t,sub,go,hot)=>`<button class="ndr" data-go="${go}"><b class="${hot?'hot':''}${typeof n==='number'?'':' tx'}">${n}</b><span><strong>${esc(t)}</strong><small>${esc(sub)}</small></span>${svgI('next',2.2)}</button>`;
+  const first=L=>L.map(m=>m.name.split(' ')[0]).slice(0,3).join(', ')+(L.length>3?` +${L.length-3}`:'');
+  const bh=beh.length?`Most behind: ${clientName(beh[0].c)} −${Math.round(beh[0].s.tg*p-beh[0].s.dc)}`:A.length?'Every brand is on track':'No targets set yet';
+  let R,foot;
+  if(a){const ms=memberList().filter(m=>!m.admin),wd=!!o.o,out=wd?ms.filter(m=>!todayAtt(m.id)):[],lt=wd?ms.filter(m=>todayAtt(m.id)&&attStatus(m.id,T).k==='late'):[];
+    R=[row(out.length,'not checked in yet',out.length?first(out):wd?'Everyone is in':'Office is closed today','att',out.length&&(o.open||!o.before)),
+       row(beh.length,'brands behind target',bh,'brands',beh.length),
+       row(noT.length,'brands with no target',noT.length?`${first(noT.map(x=>({name:clientName(x.c)})))} · set them for ${mLabel(month)}`:'Every brand has a target','brands',noT.length),
+       row(cnt(noPic),'pieces today without a screenshot',noPic.length?`${first([...new Set(noPic.map(l=>l.by))].map(u=>({name:members[u]?.name||u})))} · ask for proof`:'All of today’s work has proof','work',noPic.length)];
+    foot=`<span>${lt.length?`${lt.length} came in late today: ${esc(first(lt))}`:'Nobody late today'}</span><button class="ndlink" data-go="chat">${unr} unread message${unr===1?'':'s'}</button>`}
+  else{const ma=todayAtt(me);
+    R=[row(ma?esc(hm(ma.in||ma.last)):'No','your check-in',ma?(ma.out&&ma.out>=ma.last-1000?'Checked out':'You are in'):o.o?'Tap to check in':'Office is closed today','att',!ma&&!!o.o),
+       row(cnt(mineL),'pieces you added today',mineL.length?'Keep adding every job you finish':'Add every job you finish','log',!mineL.length&&!!ma&&hh>=12),
+       row(cnt(noPic),'without a screenshot',noPic.length?'Add the screenshot next time you save':'All your work today has proof','log',noPic.length),
+       row(beh.length,'brands behind target',bh,'brands',0)];
+    foot=`<span>${cnt(TL)} pieces added by the team today</span><button class="ndlink" data-go="chat">${unr} unread message${unr===1?'':'s'}</button>`}
+  return `<section class="need" aria-label="${a?'Needs you now':'Your day'}"><h2><i></i>${a?'Needs you now':'Your day'}</h2><div class="ndl">${R.join('')}</div><div class="ndf">${foot}</div></section>`}
 function brandRowsH(S,p){return `<div class="brl">${S.map(({c,s})=>s.tg?`<button class="brr" data-client="${esc(c)}">${logo(c,'')}<span class="brn"><b>${esc(clientName(c))}</b><small>${s.dc}/${s.tg} · ${s.tg-s.dc>0?(s.tg-s.dc)+' left':'done'}</small></span><span class="btb"><i style="width:${s.p}%"></i>${p>0&&p<1&&s.dc<s.tg?`<em style="left:${Math.round(p*100)}%"></em>`:''}</span>${pmH(s.dc,s.tg,p,1)}</button>`:`<div class="brr nt">${logo(c,'')}<span class="brn"><b>${esc(clientName(c))}</b><small>${s.dn?`${s.dn} piece${s.dn>1?'s':''} done · no target yet`:'No target yet'}</small></span><span class="btb"></span>${admin()?`<button class="brset" data-mcl="${esc(c)}">Set target</button>`:'<span class="pm x">–</span>'}</div>`).join('')}</div>`}
 function boardH(){subMonLogs(month);const p=paceOf(),S=clientList().map(c=>({c:c.id,s:brandStat(c.id)})),A=S.filter(x=>x.s.tg).sort(byPace(p)),N=S.filter(x=>!x.s.tg).sort((a,b)=>b.s.dn-a.s.dn),tg=A.reduce((a,x)=>a+x.s.tg,0),dc=A.reduce((a,x)=>a+x.s.dc,0),diff=Math.round(dc-tg*p);
   const K=TG.map(([k])=>{let t=0,d=0;for(const x of S){const r=x.s.rows.find(r=>r.k===k);if(r){t+=r.tg;d+=r.tg?Math.min(r.dn,r.tg):r.dn}}return{k,t,d}}).filter(x=>x.t||x.d);
@@ -2512,6 +2536,7 @@ function dash(){subMonLogs(month);subRecLogs();
   const othO=tasks.filter(t=>t.cat==='oth'&&t.status!=='done').sort(order);
   const hh=new Date().getHours();
   $('#v-dash').innerHTML=`${heroH({mode:'dash',hi:`${hh<12?'Good morning':hh<17?'Good afternoon':'Good evening'}, ${meDoc.name.split(' ')[0]}`,sub:`Team · ${mLabel(month)}`,p:tg?pct(dc,tg):0,plabel:tg?'Brand targets done this month':'Set brand targets to see progress',stats:[['spark','Done today',todayN,''],['target','This month',dc,tg||''],['team','Came in',here,ms.length]]})}
+  ${needH()}
   <div class="sh">
    ${boardH()}
    ${(subReport(),teamTodayCard())}
@@ -3190,6 +3215,7 @@ function mine(){subLogs();subMonLogs(month);subRecLogs();
   $('#topAdd').innerHTML=`<button class="lgcta top${ma&&!TL.length&&hh>=12?' nudge':''}" data-go="log"><span class="rico">${svgI('plus',2.6)}</span><span><b>Add your work</b><small>${TL.length?`${tN} piece${tN===1?'':'s'} added today · add more`:ma&&hh>=12?'Nothing added yet today. Add what you made before you leave':'Brand → type of work → screenshot → Save'}</small></span>${svgI('next',2)}</button>`;
   $('#v-mine').innerHTML=`${(()=>{let seen=1;try{seen=localStorage.getItem('bz_new_log')}catch(e){}return seen?'':`<div class="card newc"><b>New: add your own work</b><p>Nobody gives you tasks now. After every job you finish, tap <b>+ Add your work</b>, pick the brand and the type of work, add the screenshot and save. The board counts it against each brand’s monthly target, with your name.</p><p class="ur">اب کوئی آپ کو ٹاسک نہیں دے گا۔ ہر کام مکمل کرنے کے بعد <b>+</b> دبائیں، برانڈ اور کام چنیں، اسکرین شاٹ لگا کر Save کریں۔</p><button id="newOk">Got it</button></div>`})()}
   ${heroH({mode:'mine',hi:`${hh<12?'Good morning':hh<17?'Good afternoon':'Good evening'}, ${meDoc.name.split(' ')[0]}`,sub:`Team · ${mLabel(month)}`,p:tg?pct(dc,tg):0,plabel:tg?'Brand targets done this month':'No brand targets yet',stats:[['spark','You today',tN,''],['img','You this month',mN,''],['target','Team',dc,tg||'']]})}
+  ${needH()}
   ${dayL?`<div class="card dayc"><div class="chd"><h2>Your work on ${esc(fmtD(myDay))}</h2><button data-hday="">Back to today</button></div>${dayL.length?`<ul class="lgl">${dayL.map(l=>logRow(l,true)).join('')}</ul>`:'<p class="mut">Nothing added that day.</p>'}</div>`:''}
   <div class="sh">
    ${boardH()}
@@ -3824,8 +3850,8 @@ if(location.hash==='#mine')tab='mine';
  .tgl:first-child{margin-top:0}
  .dsadd{position:relative;margin:10px 4px 6px;padding:14px 60px 14px 14px;border:1.5px dashed #D6D9CB;border-radius:16px;background:#FAFBF5}
  .dsadd b{display:block;font-size:14.5px}.dsadd small{display:block;font-size:12.5px;color:#7A7E6E;margin-top:2px}
- .dsadd button{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:42px;height:42px;min-height:0!important;padding:0!important;border-radius:50%!important;display:grid;place-items:center;background:#090B03!important;color:#D1FB01!important;border:0!important;box-shadow:0 8px 16px -6px rgba(9,11,3,.5)!important}
- .dsadd button svg{width:20px;height:20px}
+ .dsadd .dsx{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:42px;height:42px;min-height:0!important;padding:0!important;border-radius:50%!important;display:grid;place-items:center;background:#090B03!important;color:#D1FB01!important;border:0!important;box-shadow:0 8px 16px -6px rgba(9,11,3,.5)!important}
+ .dsadd .dsx svg{width:20px;height:20px}
  .dsme{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;box-sizing:border-box;width:100%}
  .dsme:hover{background:#F3F5EA}.dsme:focus-visible{outline:2px solid #090B03}
  .dsme span{display:flex;flex-direction:column;min-width:0}.dsme b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dsme small{font-size:12px;color:#7A7E6E;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -3867,6 +3893,90 @@ if(location.hash==='#mine')tab='mine';
  .toast{left:auto!important;right:24px!important}
  #v-team .lrow>button{white-space:normal!important;min-width:0;line-height:1.2;box-sizing:border-box;max-width:100%}
  #v-team .lrow{padding-right:2px}
+}
+</style>
+<style>
+/* ===== Clean sign-in, "Needs you now" card and dark side menu (ideas taken from the Laydr CRM, in Buzzstride colours) ===== */
+.login.lg2{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;min-height:100vh;min-height:100dvh;background:radial-gradient(120% 70% at 50% -10%,#FBFDF1 0%,#F3F5EA 60%,#ECEFE0 100%);padding:28px 16px calc(28px + env(safe-area-inset-bottom));grid-template-columns:none}
+.lg2 .lgcard{width:min(392px,100%);background:#fff;border:1px solid #E4E7D8;border-radius:22px;padding:28px 26px 22px;box-shadow:0 1px 2px rgba(20,24,8,.05),0 24px 50px -24px rgba(20,24,8,.22)}
+.lg2 .lgbr{display:flex;align-items:center;gap:10px;margin:0 0 20px}
+.lg2 .lgbr img{width:34px;height:34px;border-radius:10px}
+.lg2 .lgbr b{font-size:16px;font-weight:800;letter-spacing:-.01em;color:#090B03}.lg2 .lgbr span{font-weight:500;color:#64675A}
+.lg2 form{width:100%;display:grid;gap:12px}
+.lg2 h1{margin:0;font-size:27px;line-height:1.15;font-weight:800;letter-spacing:-.025em;color:#090B03;text-wrap:balance}
+.lg2 #lSub{margin:-4px 0 6px;font-size:14.5px;line-height:1.5;color:#64675A}
+.lg2 form label{display:grid;gap:6px;font-size:13px;font-weight:600;color:#2A2D20}
+.lg2 input{background:#fff;border:1.5px solid #DADDCB;color:#090B03;min-height:48px;border-radius:12px;font-size:16px;padding:10px 14px}
+.lg2 input:focus{border-color:#090B03;box-shadow:0 0 0 4px rgba(209,251,1,.55);outline:none}
+.lg2 .lgpw{position:relative;display:block}.lg2 .lgpw input{padding-right:72px}
+.lg2 .lgeye{position:absolute;right:6px;top:50%;transform:translateY(-50%);min-height:36px;padding:0 12px;border:0;border-radius:9px;background:#F3F5EA;color:#3A3D2F;font-size:13px;font-weight:700}
+.lg2 .lgeye:hover{background:#E7EBD6;color:#090B03}
+.lg2 .lgeye:active{transform:translateY(-50%) scale(.97)}
+.lg2 .go{width:100%;justify-content:center;min-height:50px;margin-top:4px;padding:0 18px;background:#090B03;color:#fff;border:0;box-shadow:0 1px 0 #000,0 10px 22px -12px rgba(9,11,3,.6);font-weight:700;font-size:15.5px}
+.lg2 .go::after{display:none!important}
+.lg2 .go:hover{background:#1C2010;color:#D1FB01}
+.lg2 .go:active{transform:translateY(1px)!important;box-shadow:0 0 0 #000,0 6px 14px -10px rgba(9,11,3,.6)}
+.lg2 .lgor{display:flex;align-items:center;gap:10px;font-size:12px;color:#A8AB9C}.lg2 .lgor::before,.lg2 .lgor::after{content:"";flex:1;height:1px;background:#E8EBDD}
+.lg2 .switch{width:100%;justify-self:stretch;min-height:48px;border-radius:999px;border:1.5px solid #DADDCB;background:#fff;color:#090B03;font-weight:700;font-size:14.5px;text-decoration:none}
+.lg2 .switch:hover{border-color:#090B03;background:#fff;color:#090B03}
+.lg2 .err{color:#B3301A;font-size:14px;min-height:0}.lg2 .err:empty{display:none}
+.lg2 .lgft{margin:2px 0 0;font-size:12.5px;line-height:1.5;color:#7A7E6E}
+.lg2 .lgcp{margin:0;font:700 11px/1 "Space Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:#A3A794}
+@media(max-width:400px){.lg2 .lgcard{padding:24px 20px 20px;border-radius:20px}.lg2 h1{font-size:24px}}
+
+.need{background:#0B0D05;color:#F3F5EA;border-radius:22px;padding:18px 18px 14px;margin:0 0 16px;box-shadow:0 18px 40px -26px rgba(9,11,3,.7)}
+.need h2{display:flex;align-items:center;gap:9px;margin:0 0 4px;font-size:16px;font-weight:800;letter-spacing:-.01em;color:#fff}
+.need h2 i{width:8px;height:8px;border-radius:50%;background:#D1FB01;box-shadow:0 0 0 4px rgba(209,251,1,.16)}
+.ndl{display:grid;grid-template-columns:minmax(0,1fr)}
+@media(min-width:700px){.ndl{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}}
+button.ndr{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(52px,auto) minmax(0,1fr) 16px;align-items:center;gap:12px;min-height:58px;padding:10px 4px;border-top:1px solid #22261A;border-radius:0}
+button.ndr{background:transparent!important;background-image:none!important;box-shadow:none!important;color:inherit!important}
+button.ndr:hover{background:rgba(255,255,255,.035)!important}
+.ndr>span{display:block!important;min-width:0;overflow:hidden}
+.ndr b.tx{font-size:19px}
+button.ndr:focus-visible{outline:2px solid #D1FB01;outline-offset:-2px;border-radius:10px}
+.ndr b{font-size:26px;font-weight:800;line-height:1;letter-spacing:-.02em;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ndr b.hot{color:#D1FB01}
+.ndr strong{display:block;font-size:14px;font-weight:700;color:#fff;line-height:1.3}
+.ndr small{display:block;font-size:12.5px;color:#9EA28F;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ndr svg{width:16px;height:16px;color:#6C705E;transition:transform .2s var(--ease),color .2s}
+button.ndr:hover svg{transform:translateX(3px);color:#D1FB01}
+.ndf{display:flex;align-items:center;justify-content:space-between;gap:6px 14px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid #22261A;font-size:12.5px;color:#9EA28F}
+.need .ndf button{all:unset;cursor:pointer;background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;padding:0!important;color:#fff!important;font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:32px;display:inline-flex;align-items:center}
+.need .ndf button:hover{color:#D1FB01!important}
+.ndf button:focus-visible{outline:2px solid #D1FB01;outline-offset:2px}
+.dstd{display:none}
+@media(min-width:1100px){
+ .dside{background:#0B0D05!important;border-right:0!important;color:#E9EBDF;padding:18px 12px 12px!important;gap:4px!important;scrollbar-color:#2A2E1F transparent}
+ .dslogo{padding:2px 8px 14px!important}.dslogo b{color:#fff}.dslogo span{color:#8D917F!important}
+ .dsadd{margin:0 2px 12px!important;padding:0!important;border:0!important;background:none!important;display:grid;gap:6px}
+ .dside button.dsnew{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 10px 0 14px;border-radius:999px;background:linear-gradient(100deg,#D1FB01 0%,#E6FA02 55%,#F1FA02 100%);color:#090B03;font-weight:800;font-size:14.5px;box-shadow:0 10px 24px -14px rgba(209,251,1,.8);transition:transform .15s,filter .2s}
+ .dside button.dsnew:hover{filter:brightness(1.06);color:#090B03}
+ .dside button.dsnew:active{transform:scale(.98)}
+ .dside button.dsnew:focus-visible,.dside button.dsnew2:focus-visible{outline:2px solid #fff;outline-offset:2px}
+ .dsnew svg{width:18px;height:18px;flex:none}.dsnew span{flex:1}
+ .dsnew kbd{font:700 11px/1 "Space Mono",monospace;background:rgba(9,11,3,.13);border-radius:6px;padding:4px 6px}
+ .dside button.dsnew2{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid #2A2E1F;color:#CFD2C2;font-weight:600;font-size:13px}
+ .dside button.dsnew2:hover{background:#171A0E;color:#fff}
+ .dsnew2 svg{width:16px;height:16px;flex:none;color:#D1FB01}.dsnew2 span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #dsNav .tabs button{color:#B4B8A6!important}
+ #dsNav .tabs button:hover{background:#171A0E!important;color:#fff!important}
+ #dsNav .tabs button[aria-pressed=true]{background:#1D2112!important;color:#fff!important;box-shadow:inset 3px 0 0 #D1FB01!important}
+ #dsNav .tabs button[aria-pressed=true] svg{color:#D1FB01!important;opacity:1}
+ #dsNav .tabs button:focus-visible{outline:2px solid #D1FB01!important;outline-offset:-2px}
+ .tgl{color:#6F7362!important}
+ .dstd{display:block;margin:12px 2px 8px;padding:12px;border-radius:14px;background:#14170B;border:1px solid #22261A}
+ .dst{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#A3A794}
+ .dst i{width:8px;height:8px;border-radius:50%;background:#56594A;flex:none}.dst i.on{background:#3DDC97;box-shadow:0 0 0 3px rgba(61,220,151,.18)}
+ .dsg{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+ .dside .dsg button{all:unset;box-sizing:border-box;cursor:pointer;display:block;padding:6px 8px;border-radius:9px}
+ .dside .dsg button:hover{background:#1D2112}
+ .dside .dsg button:focus-visible{outline:2px solid #D1FB01}
+ .dsg small{display:block;font-size:11.5px;color:#8D917F}.dsg b{font-size:18px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}.dsg em{font-style:normal;font-size:12px;color:#8D917F;font-weight:600}
+ .dsh{margin:8px 8px 0;font-size:11px;color:#6F7362;line-height:1.45}
+ .dsme{color:#fff}.dsme:hover{background:#171A0E!important}.dsme b{color:#fff}.dsme small{color:#8D917F!important}
+ #hours{display:none!important}
+ .hdt{line-height:1.15}.hdt small{display:block;margin-top:2px;font-size:12.5px;font-weight:500;letter-spacing:0;color:#7A7E6E}
 }
 </style>
 </body>
