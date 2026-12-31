@@ -1247,7 +1247,7 @@ body.hastick main.wrap{padding-bottom:70px}
 .lgadj button{all:unset;cursor:pointer;width:30px;height:30px;display:grid;place-items:center;border-radius:99px;font-weight:800;font-size:17px}
 .lgadj button:hover{background:#fff}.lgadj button:disabled{opacity:.3;cursor:default}.lgadj button:focus-visible{outline:2px solid var(--ink)}
 .lgleft{font-style:normal;font-size:11px;font-weight:800;background:rgba(9,11,3,.85);color:#fff;border-radius:99px;padding:1px 7px;margin-left:2px}
-.lghint{font-size:13px;margin:8px 0 0}
+.lghint{font-size:13px;margin:8px 0 0}.lgwarn{background:#FFF4D6;border-radius:12px;padding:8px 12px;color:#5A4500}
 .mtbr{display:inline-flex;gap:3px;flex-wrap:wrap}
 .wdl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .wdl li{display:grid;grid-template-columns:minmax(96px,auto) minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:14px;background:#F6F8EC}
@@ -1304,7 +1304,7 @@ body.hastick main.wrap{padding-bottom:70px}
 .tt:hover{text-decoration:underline;text-underline-offset:3px}
 .meta{font-size:13px;color:var(--mute);margin-top:6px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
 .chip{border-radius:99px;padding:2px 10px;font-size:12px;font-weight:600;color:var(--ink);background:var(--line);border:1px solid var(--ink);white-space:nowrap}
-.c-oth{background:#FFC9A8}.c-cre{background:var(--lime)}.c-vid{background:#FFDCC8}.c-ugc{background:#BFE7FF}.c-ai{background:#FFD8F0}.c-anim{background:#E2D8FF}.c-plan{background:#FFE6A8}.c-acc{background:#D9F5DD}.c-del{background:#E6DEFF}
+.c-oth{background:#FFC9A8}.c-cre{background:var(--lime)}.c-vid{background:#FFDCC8}.c-ugc{background:#BFE7FF}.c-ai{background:#FFD8F0}.c-anim{background:#E2D8FF}.c-plan{background:#FFE6A8}.c-web{background:#D7ECFF}.c-infl{background:#FFD9EC}.c-prt{background:#EADFCF}.c-acc{background:#D9F5DD}.c-del{background:#E6DEFF}
 .when{font-weight:600;color:var(--ink);white-space:nowrap}
 .late{color:var(--red-t)!important;font-weight:700}
 .soon{color:#B86E00!important;font-weight:700}
@@ -1765,7 +1765,7 @@ const app=initializeApp(FB_CONFIG),auth=getAuth(app),db=(()=>{try{return initial
 setPersistence(auth,browserLocalPersistence).catch(()=>{});
 const SITE='https://babacosmeticspk-ship-it.github.io/buzzstride-team/';
 const DOMAIN='@buzzstride.team';
-const CATS=[{k:'oth',n:'Other tasks'},{k:'cre',n:'Posts & creatives'},{k:'vid',n:'Videos & reels'},{k:'ugc',n:'UGC videos'},{k:'ai',n:'AI videos'},{k:'anim',n:'Animations'},{k:'plan',n:'Planning & scheduling'},{k:'acc',n:'Payments & invoices'},{k:'del',n:'Parcels & delivery'}];
+const CATS=[{k:'oth',n:'Other work'},{k:'cre',n:'Posts & creatives'},{k:'vid',n:'Videos & reels'},{k:'ugc',n:'UGC videos'},{k:'ai',n:'AI videos'},{k:'anim',n:'Animations'},{k:'plan',n:'Planning & scheduling'},{k:'web',n:'Website work'},{k:'infl',n:'Influencers'},{k:'prt',n:'Print & flex designs'},{k:'acc',n:'Payments & invoices'},{k:'del',n:'Parcels & delivery'}];
 const PLAN_DEF={oth:0,cre:12,ugc:4,ai:4,plan:1,acc:1,del:0};
 /* Office hours: Sun off, Fri 9–1, other days 9–4 (getDay: 0 = Sunday) */
 const OFFICE_DEF={0:null,1:['09:00','16:30'],2:['09:00','16:30'],3:['09:00','16:30'],4:['09:00','16:30'],5:['09:00','13:00'],6:['09:00','16:30']};
@@ -1774,7 +1774,7 @@ let OFFICE={...OFFICE_DEF},HOL={};
 function hoursTxt(){const g={};for(const d of [1,2,3,4,5,6,0]){const h=OFFICE[d],k=h?`${t12(h[0]).replace(':00','')} – ${t12(h[1]).replace(':00','')}`:'off';(g[k]=g[k]||[]).push(DAYN[d])}return Object.entries(g).map(([k,ds])=>`${ds.join(', ')} ${k}`).join(' · ')}
 function OH(d){if(typeof d==='string')d=dObj(d);if(HOL[dStr(d)])return null;return OFFICE[d.getDay()]||null}
 const DAYN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-const CATI={oth:'star',cre:'img',vid:'vid',ugc:'cam',ai:'ai',anim:'play',plan:'cal',acc:'rcpt',del:'box'};
+const CATI={oth:'star',cre:'img',vid:'vid',ugc:'cam',ai:'ai',anim:'play',plan:'cal',acc:'rcpt',del:'box',web:'trend',infl:'team',prt:'doc'};
 const catName=k=>(CATS.find(c=>c.k===k)||{n:k}).n;
 const catIx=k=>{const i=CATS.findIndex(c=>c.k===k);return i<0?99:i};
 const $=s=>document.querySelector(s);
@@ -3075,7 +3075,7 @@ function logView(){subLogs();subMonLogs(month);const D=lgDay||todayS(),T=todayS(
   <form class="card lgf" id="lgF">
    <div class="lgd"><label>Day<input type="date" name="date" value="${esc(D)}" max="${T}" id="lgDay"></label></div>
    <h3>1. Company</h3><div class="lgcl">${cl.map(c=>`<button type="button" class="lgc ${lgC===c.id?'on':''}" data-lgc="${esc(c.id)}" aria-pressed="${lgC===c.id}">${logo(c.id,'')}<span>${esc(c.name)}</span></button>`).join('')}</div>
-   <h3>2. Type of work</h3><div class="lgkl">${[...CATS.filter(c=>c.k!=='oth'),CATS[0]].map(c=>`<button type="button" class="lgk c-${c.k} ${lgK===c.k?'on':''} ${def.includes(c.k)||(showN&&+TT[c.k]>0)?'mine':''}" data-lgk="${c.k}" aria-pressed="${lgK===c.k}">${svgI(CATI[c.k]||'list',2)}<span>${esc(c.n)}</span>${showN&&+TT[c.k]>0?`<em class="lgleft">${Math.max(0,+TT[c.k]-doneOf(lgC,c.k))} left</em>`:''}</button>`).join('')}</div>${lgC&&showN&&Object.keys(TT).some(k=>+TT[k]>0)?'<p class="mut lghint">Numbers show what this brand still needs this month.</p>':''}
+   <h3>2. Type of work</h3><div class="lgkl">${[...CATS.filter(c=>c.k!=='oth'),CATS[0]].map(c=>`<button type="button" class="lgk c-${c.k} ${lgK===c.k?'on':''} ${def.includes(c.k)||(showN&&+TT[c.k]>0)?'mine':''}" data-lgk="${c.k}" aria-pressed="${lgK===c.k}">${svgI(CATI[c.k]||'list',2)}<span>${esc(c.n)}</span>${showN&&+TT[c.k]>0?`<em class="lgleft">${Math.max(0,+TT[c.k]-doneOf(lgC,c.k))} left</em>`:''}</button>`).join('')}</div>${lgC&&showN&&Object.keys(TT).some(k=>+TT[k]>0)?'<p class="mut lghint">Numbers show what this brand still needs this month.</p>':''}${lgK==='oth'?'<p class="lghint lgwarn">Is it a post, a video, a design or website work? Pick that type instead, so it counts towards the brand’s monthly target.</p>':''}
    <h3>3. How many</h3><div class="lgn"><button type="button" data-lgn="-1" aria-label="One less">−</button><output id="lgNo">${lgN}</output><button type="button" data-lgn="1" aria-label="One more">+</button><small>posts, videos, parcels or jobs</small></div>
    <h3>4. What did you do?</h3><input name="note" aria-label="Note" maxlength="200" autocomplete="off" value="${esc(lgNote)}" placeholder="e.g. 3 posts for the soap range, story for the sale">
    <h3>5. Screenshots</h3><label class="lgup">${svgI('cam',2)}<span>${lgFiles.length?`${lgFiles.length} picture${lgFiles.length>1?'s':''} added`:'Add screenshots or photos'}</span><input type="file" accept="image/*" multiple id="lgIn" hidden></label>
@@ -3865,7 +3865,8 @@ if(location.hash==='#mine')tab='mine';
  body.hastick main.wrap{padding-bottom:60px!important}
  .bnav{display:none!important}
  .toast{left:auto!important;right:24px!important}
- #v-team .lrow>button{white-space:normal!important;min-width:0;line-height:1.2}
+ #v-team .lrow>button{white-space:normal!important;min-width:0;line-height:1.2;box-sizing:border-box;max-width:100%}
+ #v-team .lrow{padding-right:2px}
 }
 </style>
 </body>
