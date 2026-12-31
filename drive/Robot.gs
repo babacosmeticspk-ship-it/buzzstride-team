@@ -209,14 +209,14 @@ if (office && !(dg.get()).exists) {
     if (members[u].admin) continue;
     const mine = open.filter(t => t.who === u);
     const late = mine.filter(t => dueMs(t) < now).length, tdy = mine.filter(t => t.due === today).length;
-    push(u, `Good morning ${first(u)}`, (mine.length ? `Today: ${tdy} due${late ? `, ${late} late` : ''}. ` : '') + `Office ${office[0]} to ${office[1]}. Log every job you finish with the + button.`, 'digest');
+    push(u, `Good morning ${first(u)}`, `Office ${office[0]} to ${office[1]}. Add every job you finish with the + button.`, 'digest');
   }
-  if (admins.length) { const late = open.filter(t => dueMs(t) < now); for (const a of admins) push(a, 'Team summary', `${open.length} open tasks, ${late.length} late.`, 'digest-admin'); }
+  // (no task summary for the admin any more: work is tracked against brand targets, and the day's work comes at closing)
 }
 
 // 2b. Client deadlines, once a day: each client's nearest open deadline and how much of the month is done
 const cd = db.doc('meta/clientdl-' + today);
-if (office && !(cd.get()).exists) {
+if (false && office && !(cd.get()).exists) { // off since Dec 2026: brands have monthly targets, not task deadlines
   cd.set({ at: Date.now() });
   const monthT = (db.collection('tasks').where('month', '==', today.slice(0, 7)).get()).docs.map(d => d.data()).filter(t => t.cat !== 'del');
   const pct = c => { const L = monthT.filter(t => t.client === c); let n = 0, g = 0; for (const t of L) { const tg = Math.max(1, Number(t.target) || 1); g += tg; n += t.status === 'done' ? tg : Math.min(tg, Number(t.doneN) || 0); } return g ? Math.round(n / g * 100) : 0; };
@@ -246,9 +246,9 @@ if (office && mins >= hm(office[1]) - 30 && mins < hm(office[1])) {
   }
 }
 
-// 2c-2. Work log reminder, an hour before closing: everyone who came in today and has logged no work yet
+// 2c-2. Work log reminder, 20 minutes before closing: everyone who came in today and has logged no work yet
 // (people whose job today is parcels are left out; their parcel task counts).
-if (office && mins >= hm(office[1]) - 60 && mins < hm(office[1]) - 25) {
+if (office && mins >= hm(office[1]) - 20 && mins < hm(office[1])) {
   const rl = db.doc('meta/logrem-' + today);
   if (!(rl.get()).exists) {
     rl.set({ at: Date.now() });
@@ -362,14 +362,14 @@ if (office && mins >= hm(office[1]) - 5 && mins <= hm(office[1]) + 15) {
       const L = logs.filter(l => l.by === u), n = L.reduce((s, l) => s + (Number(l.n) || 0), 0);
       const kinds = [...new Set(L.map(l => l.cat))].length;
       const d = done.filter(t => (t.by || t.who) === u).length, p = ups.filter(x => x.by === u).length + dsp.filter(x => x.by === u).length;
-      return `${first(u)}: ${n} pieces logged${kinds ? ` (${kinds} type${kinds > 1 ? 's' : ''})` : ''}, ${d} tasks done, ${p} upload${p === 1 ? '' : 's'}`;
+      return `${first(u)}: ${n} piece${n === 1 ? '' : 's'} added${kinds ? ` (${kinds} type${kinds > 1 ? 's' : ''})` : ''}, ${p} upload${p === 1 ? '' : 's'}`;
     });
     for (const a of admins) { push(a, "Today's team work", lines.join('\n'), 'daysum'); note(a, "Today's team work: " + lines.join(' · '), '', 'daysum'); }
   }
 }
 
-// 3. One hour before the deadline, and when it passes
-for (const t of open) {
+// 3. Task deadline reminders: off since Dec 2026 (no assigned tasks; they rang every day at 3 PM for the parcel tasks)
+for (const t of []) {
   const ms = dueMs(t); if (!ms) continue; const left = ms - now, cn = clients[t.client] || t.client;
   if (left > 0 && left <= 60 * 60e3 && !t.r1) {
     push(t.who, 'Deadline in 1 hour', `${t.title} · ${cn} · due ${t12(ms)}`, 'due-' + t.id);
@@ -384,6 +384,12 @@ for (const t of open) {
 }
 
 // 4. Push the in-app notifications made since the last run (new tasks, comments, finished work)
+// Voice meetings left open (everyone closed the app without ending it): end them after 3 hours
+try {
+  for (const d of (db.collection('meets').where('status', '==', 'live').get()).docs) {
+    const x = d.data(); if ((x.at || x.created || 0) < now - 3 * 3600e3) d.ref.update({ status: 'ended', ended: now, endedBy: 'robot' });
+  }
+} catch (e) { console.log('meeting cleanup: ' + e); }
 // Voice meetings arranged for later: remind everyone about 10 minutes before
 try {
   for (const d of (db.collection('meets').where('status', '==', 'scheduled').get()).docs) {
