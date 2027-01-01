@@ -1800,7 +1800,7 @@ function tkOld(m){if(!m||m>=TK_CUT||m===tkCm)return;tkCm=m;if(tkCU)tkCU();tkC={}
 let skew=0;const srvNow=()=>Math.round(Date.now()+skew);
 (async()=>{try{const t0=Date.now(),r=await fetch(location.pathname+'?clock='+t0,{method:'HEAD',cache:'no-store'}),t1=Date.now(),d=Date.parse(r.headers.get('date')||'');if(d){const k=d+500-(t0+t1)/2;skew=Math.abs(k)<2000?0:k}}catch(e){}})();
 const todayS=()=>dStr(new Date(srvNow()));
-const thisMonth=todayS().slice(0,7);
+const thisMonth=todayS().slice(0,7),prevMonth=(()=>{const[y,m]=thisMonth.split('-').map(Number),d=new Date(y,m-2,1);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`})();
 const MS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const mLabel=m=>{const[y,mm]=m.split('-');return new Date(+y,+mm-1,1).toLocaleString('en',{month:'long',year:'numeric'})};
 const fmtD=d=>{const x=dObj(d);return isNaN(x)?'':`${DAYN[x.getDay()]} ${x.getDate()} ${MS[x.getMonth()]}`};
@@ -2000,8 +2000,8 @@ function start(user,retry=0){
   subActs();
   unsubs.push(onSnapshot(collection(db,'events'),s=>{events=s.docs.map(d=>({id:d.id,...d.data()}));const sd=$('#sdays');if(sd)sd.dataset.sig='';const st=$('#sdaysS');if(st)st.dataset.sig='';if(meDoc)sdRender();if(tab==='days')rr()},()=>{}));
   unsubs.push(onSnapshot(collection(db,'sdays'),s=>{sdays=s.docs.map(d=>({id:d.id,...d.data()}));sdMemo={};const sd=$('#sdays');if(sd)sd.dataset.sig='';const st=$('#sdaysS');if(st)st.dataset.sig='';if(meDoc)sdRender();if(tab==='days')rr()},()=>{}));
-  unsubs.push(onSnapshot(query(collection(db,'leaves'),where('month','==',thisMonth)),s=>{leaves=s.docs.map(d=>({id:d.id,...d.data()}));if(tab==='att')rr()},()=>{}));
-  attUnsub=onSnapshot(query(collection(db,'attendance'),where('month','==',thisMonth)),s=>{attRaw=s.docs.map(d=>({id:d.id,...d.data()}));attLoaded=true;mergeAtt();peopleStrip();if(tab==='att'||tab==='reports')rr()},()=>{});
+  unsubs.push(onSnapshot(query(collection(db,'leaves'),where('month','in',[prevMonth,thisMonth])),s=>{leaves=s.docs.map(d=>({id:d.id,...d.data()}));if(tab==='att')rr()},()=>{}));
+  attUnsub=onSnapshot(query(collection(db,'attendance'),where('month','in',[prevMonth,thisMonth])),s=>{attRaw=s.docs.map(d=>({id:d.id,...d.data()}));attLoaded=true;mergeAtt();peopleStrip();if(tab==='att'||tab==='reports')rr()},()=>{});
   unsubs.push(()=>attUnsub&&attUnsub());
   unsubs.push(onSnapshot(doc(db,'chats','team'),s=>{rooms.team={id:'team',...(s.data()||{})};chatBadge()},()=>{}));
   unsubs.push(onSnapshot(query(collection(db,'chats'),where('members','array-contains',me)),s=>{for(const d of s.docs)rooms[d.id]={id:d.id,...d.data()};chatBadge();if(tab==='chat')drawRooms()},()=>{}));
@@ -2162,7 +2162,7 @@ function attView(){if(attRec){attRecView();return}subDW(month);if(officeOn()&&(!
   const left=leftAt(me,mine,T),hTxt=mine?hfmt(hoursOf(me,mine,T)):'–';
   const ms=a?memberList():memberList().filter(m=>m.id===me),M=attMonth(me,wds);
   const canOut=mine&&!(mine.out&&mine.out>=mine.last-1000);
-  $('#v-att').innerHTML=`${headH('Attendance')}
+  $('#v-att').innerHTML=`${headH('Attendance')}${nmH()}
   <div class="ahero">
    <div class="ahtop">${avH(me,'m')}<div style="min-width:0"><b>${esc(meDoc.name)}</b><small>${esc(DAYN[new Date().getDay()])}, ${new Date().getDate()} ${esc(MS[new Date().getMonth()])} · ${ofc?esc(t12(ofc[0])+' – '+t12(ofc[1])):'Office closed'}</small></div><span class="spill ${ST_COL[st.k]||'n'}">${esc(st.t)}</span></div>
    <div class="ahmid"><div><small>Came in</small><strong>${mine?esc(hm(mine.in)):'--:--'}</strong></div>
@@ -2183,27 +2183,32 @@ function attView(){if(attRec){attRecView();return}subDW(month);if(officeOn()&&(!
    <ul class="attl">${ms.map(m=>{const r=todayAtt(m.id),s=attStatus(m.id,T),l=leftAt(m.id,r,T);return `<li class="c-${ST_COL[s.k]||'n'}"><button class="ahd" data-prof="${esc(m.id)}">${avH(m.id,'s')}<span><b>${esc(m.name)}</b><small>${esc(m.title||m.role||'Team member')}${r?.wslots?` · ${(r.src||['wifi']).includes('phone')?'phone app':'office Wi-Fi'}`:r?.via?` · ${r.via==='wifi'?'office Wi-Fi':'office location'}`:''}${(()=>{const i=phInfo(r);return i?.stale?' · <b class="red">phone app stopped</b>':i?.on?' · counting':''})()}</small></span></button><span class="spill ${ST_COL[s.k]||'n'}">${esc(s.t)}</span>
     <div class="acells"><div><small>Came in</small><b>${r?esc(hm(r.in)):'–'}</b></div><div><small>Left</small><b>${l?esc(hm(l)):'–'}</b></div><div class="tot"><small>Total</small><b>${r?esc(hfmt(hoursOf(m.id,r,T))):'–'}</b></div></div>${r&&!r.wfh?`<div class="acp">${pingBar(m.id,r,T)}</div>`:''}${(()=>{const w=dwOf(m.id,T);return `<p class="awk">${svgI('img',2)}<span>Work today: <b>${w?.n||0}</b> piece${(w?.n||0)===1?'':'s'}${w?.nAfter?` · <b>${w.nAfter}</b> after office hours`:''}${w?.last?` · last at ${esc(hm(w.last))}`:''}</span></p>`})()}
     ${attFix===m.id?`<form class="afix" id="afixF" data-u="${esc(m.id)}"><label>Came in<input type="time" name="in" value="${r?.in?hm24(r.in):''}" required></label><label>Left<input type="time" name="out" value="${r?.out?hm24(r.out):''}"></label><div class="afb"><button class="go" type="submit">Save</button><button type="button" data-afix="">Cancel</button></div><p class="mut">Use this when someone forgot to check in or out. Leave "Left" empty if they are still here.</p></form>`:`<button class="lnk afixb" data-afix="${esc(m.id)}">${r?'Fix time':'Mark present'}</button>`}</li>`}).join('')}</ul></div>
-  <div class="card" style="margin-top:16px"><div class="chd"><h2>Month so far</h2><span class="mut" style="font-size:13px">${wds.length} working days · tap a person for the full month</span></div>
-   <div class="amgrid">${ms.map(m=>{const X=attMonth(m.id,wds);return `<div class="amc"><div class="amh">${avH(m.id,'s')}<button class="ahd" data-prof="${esc(m.id)}"><b>${esc(m.name)}</b><small>On time</small></button><span class="mrw">${miniRing(X.ot)}</span></div>
-    <div class="mstats sm"><div><b>${X.pr}</b><small>Present</small></div><div><b class="${X.lt?'amber':''}">${X.lt}</b><small>Late</small></div><div><b class="${X.ab?'red':''}">${X.ab}</b><small>Absent</small></div><div><b>${X.lv}</b><small>Leave</small></div></div>
-    <p class="amf"><span>Total <b>${esc(hfmt(X.tot))}</b></span><span>Avg ${esc(X.avH?hfmt(X.avH):'–')}/day</span><span>${esc(X.avIn)} – ${esc(X.avOut)}</span></p>
-    <p class="amf amw"><span>Work done <b>${X.wn}</b> pieces</span>${X.wa?`<span><b>${X.wa}</b> after hours</span>`:''}${X.wf?`<span><b>${X.wf}</b> day${X.wf>1?'s':''} from home</span>`:''}</p><button class="amrec" data-attrec="${esc(m.id)}">Full month record ${svgI('next',2.4)}</button></div>`}).join('')}</div>
+  ${amCard(month,ms)}${month===thisMonth&&+T.slice(8)<=7?amCard(prevMonth,ms):''}
 </div>
 `:''}
+  ${!a&&month!==thisMonth?amCard(month,ms):''}${!a&&month===thisMonth&&+T.slice(8)<=7?amCard(prevMonth,ms):''}
   <div class="grid2" style="margin-top:16px">
    <form class="card" id="lvF"><h2>Mark leave</h2><p class="mut" style="margin-top:-6px">A leave day is not counted as absent.</p>
     <div class="formg">${a?`<label>Person<select name="u">${memberList().map(m=>opt(m.id,m.name,me)).join('')}</select></label>`:''}
      <label>Date<input type="date" name="date" value="${T}" required></label>
      <label class="wide">Reason<input name="reason" maxlength="120" autocomplete="off" placeholder="e.g. Family wedding"></label></div>
     <button class="go" type="submit" style="margin-top:12px">Save leave</button></form>
-   <div class="card"><h2>Leave this month</h2>${(()=>{const L=leaves.filter(l=>a||l.u===me).sort((x,y)=>x.date.localeCompare(y.date));return L.length?`<ul class="invl">${L.map(l=>`<li class="invr">${avH(l.u,'s')}<div><b>${esc(members[l.u]?.name||l.u)} · ${esc(fmtD(l.date))}</b>${l.reason?`<div class="mut" style="font-size:14px">${esc(l.reason)}</div>`:''}</div>${a||l.u===me?`<button class="pfx" data-lvdel="${esc(l.id)}" aria-label="Remove leave">${svgI('trash',2)}</button>`:''}</li>`).join('')}</ul>`:'<p class="mut">No leave this month.</p>'})()}</div>
+   <div class="card"><h2>Leave this month</h2>${(()=>{const L=leaves.filter(l=>(a||l.u===me)&&(l.month||l.date.slice(0,7))===thisMonth).sort((x,y)=>x.date.localeCompare(y.date));return L.length?`<ul class="invl">${L.map(l=>`<li class="invr">${avH(l.u,'s')}<div><b>${esc(members[l.u]?.name||l.u)} · ${esc(fmtD(l.date))}</b>${l.reason?`<div class="mut" style="font-size:14px">${esc(l.reason)}</div>`:''}</div>${a||l.u===me?`<button class="pfx" data-lvdel="${esc(l.id)}" aria-label="Remove leave">${svgI('trash',2)}</button>`:''}</li>`).join('')}</ul>`:'<p class="mut">No leave this month.</p>'})()}</div>
   </div>${a?ohCard():''}`}
 
 /* ---------- monthly attendance record: every day of a month for one person (came in, left, hours, work) ---------- */
 let attRec='',attRecM='',recCache={};
 const ATT_FROM='2026-12-07';
-async function recLoad(M){if(recCache[M]&&!recCache[M].err)return;recCache[M]={loading:1};try{const [a,l,w]=await Promise.all(['attendance','leaves','daywork'].map(n=>getDocs(query(collection(db,n),where('month','==',M))))),m=x=>x.docs.map(d=>({id:d.id,...d.data()}));recCache[M]={att:m(a),lv:m(l),dw:m(w)}}catch(e){recCache[M]={err:1}}if(tab==='att'&&attRec)rr()}
+async function recLoad(M){if(recCache[M]&&!recCache[M].err)return;recCache[M]={loading:1};try{const [a,l,w]=await Promise.all(['attendance','leaves','daywork'].map(n=>getDocs(query(collection(db,n),where('month','==',M))))),m=x=>x.docs.map(d=>({id:d.id,...d.data()}));recCache[M]={att:m(a),lv:m(l),dw:m(w)}}catch(e){recCache[M]={err:1}}if(tab==='att')rr()}
 /* run fn with another month's records in place of this month's */
+function amCard(M,ms){const cur=M===thisMonth;if(!cur){const D=recCache[M];if(!D||D.loading){if(!D)recLoad(M);return `<div class="card" style="margin-top:16px"><h2>${esc(mLabel(M))}</h2><p class="mut" style="margin:0">Loading the month…</p></div>`}if(D.err)return `<div class="card" style="margin-top:16px"><h2>${esc(mLabel(M))}</h2><p class="mut">Could not load this month. Check the internet and try again.</p><button data-recm="${M}">Try again</button></div>`}
+  return withMonth(M,()=>{const wds=recDays(M).filter(d=>OH(d)&&d>=ATT_FROM);return `<div class="card" style="margin-top:16px"><div class="chd"><h2>${M===thisMonth?'Month so far':esc(mLabel(M))}</h2><span class="mut" style="font-size:13px">${wds.length} working days${M===thisMonth?'':' · all saved'} · tap a person for the full month</span></div>
+   <div class="amgrid">${ms.map(m=>{const X=attMonth(m.id,wds);return `<div class="amc"><div class="amh">${avH(m.id,'s')}<button class="ahd" data-prof="${esc(m.id)}"><b>${esc(m.name)}</b><small>On time</small></button><span class="mrw">${miniRing(X.ot)}</span></div>
+    <div class="mstats sm"><div><b>${X.pr}</b><small>Present</small></div><div><b class="${X.lt?'amber':''}">${X.lt}</b><small>Late</small></div><div><b class="${X.ab?'red':''}">${X.ab}</b><small>Absent</small></div><div><b>${X.lv}</b><small>Leave</small></div></div>
+    <p class="amf"><span>Total <b>${esc(hfmt(X.tot))}</b></span><span>Avg ${esc(X.avH?hfmt(X.avH):'–')}/day</span><span>${esc(X.avIn)} – ${esc(X.avOut)}</span></p>
+    <p class="amf amw"><span>Work done <b>${X.wn}</b> pieces</span>${X.wa?`<span><b>${X.wa}</b> after hours</span>`:''}${X.wf?`<span><b>${X.wf}</b> day${X.wf>1?'s':''} from home</span>`:''}</p><button class="amrec" data-attrec="${esc(m.id)}" data-attrecm="${M}">Full month record ${svgI('next',2.4)}</button></div>`}).join('')}</div>`})}
+/* new month notice: last month's records stay saved and one tap opens them */
+function nmH(){if(month!==thisMonth||+todayS().slice(8)>7)return '';return `<div class="nmn">${svgI('cal',2)}<span><b>${esc(mLabel(thisMonth))} has started.</b> Everything from ${esc(mLabel(prevMonth))} is saved: attendance, work, expenses and targets.</span><button class="nmb" data-setm="${prevMonth}">Open ${esc(mLabel(prevMonth))}</button></div>`}
 function withMonth(M,fn){if(M===thisMonth)return fn();const D=recCache[M],sv=[att,leaves,dw];att=D.att;leaves=D.lv;dw=D.dw;try{return fn()}finally{[att,leaves,dw]=sv}}
 function recDays(M){const T=todayS(),[y,mo]=M.split('-').map(Number),last=new Date(y,mo,0).getDate(),days=[];for(let d=1;d<=last;d++){const ds=`${M}-${pad(d)}`;if(ds>T)break;days.push(ds)}return days}
 function recDay(u,d){const r=att.find(x=>x.id===`${d}_${u}`),pre=d<ATT_FROM&&!r,s=pre?{k:'off',t:'Before attendance started'}:attStatus(u,d),l=r?leftAt(u,r,d):null,h=r?hoursOf(u,r,d):0,w=dwOf(u,d),lv=leaves.find(x=>x.id===`${d}_${u}`);return{r,s,l,h,w,lv}}
@@ -2536,7 +2541,7 @@ function dash(){subMonLogs(month);subRecLogs();
   const othO=tasks.filter(t=>t.cat==='oth'&&t.status!=='done').sort(order);
   const hh=new Date().getHours();
   $('#v-dash').innerHTML=`${heroH({mode:'dash',hi:`${hh<12?'Good morning':hh<17?'Good afternoon':'Good evening'}, ${meDoc.name.split(' ')[0]}`,sub:`Team · ${mLabel(month)}`,p:tg?pct(dc,tg):0,plabel:tg?'Brand targets done this month':'Set brand targets to see progress',stats:[['spark','Done today',todayN,''],['target','This month',dc,tg||''],['team','Came in',here,ms.length]]})}
-  ${needH()}
+  ${nmH()}${needH()}
   <div class="sh">
    ${boardH()}
    ${(subReport(),teamTodayCard())}
@@ -3215,7 +3220,7 @@ function mine(){subLogs();subMonLogs(month);subRecLogs();
   $('#topAdd').innerHTML=`<button class="lgcta top${ma&&!TL.length&&hh>=12?' nudge':''}" data-go="log"><span class="rico">${svgI('plus',2.6)}</span><span><b>Add your work</b><small>${TL.length?`${tN} piece${tN===1?'':'s'} added today · add more`:ma&&hh>=12?'Nothing added yet today. Add what you made before you leave':'Brand → type of work → screenshot → Save'}</small></span>${svgI('next',2)}</button>`;
   $('#v-mine').innerHTML=`${(()=>{let seen=1;try{seen=localStorage.getItem('bz_new_log')}catch(e){}return seen?'':`<div class="card newc"><b>New: add your own work</b><p>Nobody gives you tasks now. After every job you finish, tap <b>+ Add your work</b>, pick the brand and the type of work, add the screenshot and save. The board counts it against each brand’s monthly target, with your name.</p><p class="ur">اب کوئی آپ کو ٹاسک نہیں دے گا۔ ہر کام مکمل کرنے کے بعد <b>+</b> دبائیں، برانڈ اور کام چنیں، اسکرین شاٹ لگا کر Save کریں۔</p><button id="newOk">Got it</button></div>`})()}
   ${heroH({mode:'mine',hi:`${hh<12?'Good morning':hh<17?'Good afternoon':'Good evening'}, ${meDoc.name.split(' ')[0]}`,sub:`Team · ${mLabel(month)}`,p:tg?pct(dc,tg):0,plabel:tg?'Brand targets done this month':'No brand targets yet',stats:[['spark','You today',tN,''],['img','You this month',mN,''],['target','Team',dc,tg||'']]})}
-  ${needH()}
+  ${nmH()}${needH()}
   ${dayL?`<div class="card dayc"><div class="chd"><h2>Your work on ${esc(fmtD(myDay))}</h2><button data-hday="">Back to today</button></div>${dayL.length?`<ul class="lgl">${dayL.map(l=>logRow(l,true)).join('')}</ul>`:'<p class="mut">Nothing added that day.</p>'}</div>`:''}
   <div class="sh">
    ${boardH()}
@@ -3521,7 +3526,8 @@ document.addEventListener('click',async e=>{
   const lgk=e.target.closest('[data-lgk]');if(lgk){kn();lgK=lgk.dataset.lgk;render();return}
   const lgn=e.target.closest('[data-lgn]');if(lgn){lgN=Math.max(1,Math.min(99,lgN+(+lgn.dataset.lgn)));const o=$('#lgNo');if(o)o.textContent=lgN;return}
   const lgrm=e.target.closest('[data-lgrm]');if(lgrm){kn();const x=lgFiles.splice(+lgrm.dataset.lgrm,1)[0];if(x)URL.revokeObjectURL(x.u);render();return}
-  const arB=e.target.closest('[data-attrec]');if(arB){attRec=arB.dataset.attrec;if(!attRec)attRecM='';else if(!attRecM)attRecM=thisMonth;if(tab!=='att')goTab('att');else{render();scrollTo({top:0,behavior:'smooth'})}return}
+  const smB=e.target.closest('[data-setm]');if(smB){month=smB.dataset.setm;const ms=$('#month');if(ms)ms.value=month;subActs();render();scrollTo({top:0,behavior:'smooth'});return}
+  const arB=e.target.closest('[data-attrec]');if(arB){attRec=arB.dataset.attrec;if(!attRec)attRecM='';else if(arB.dataset.attrecm)attRecM=arB.dataset.attrecm;else if(!attRecM)attRecM=thisMonth;if(tab!=='att')goTab('att');else{render();scrollTo({top:0,behavior:'smooth'})}return}
   const rcmB=e.target.closest('[data-recm]');if(rcmB&&!rcmB.disabled){attRecM=rcmB.dataset.recm;if(recCache[attRecM]?.err)delete recCache[attRecM];render();return}
   if(e.target.closest('#recCsv')){recCsv();return}
   if(e.target.id==='newOk'){try{localStorage.setItem('bz_new_log','1')}catch(err){}e.target.closest('.newc')?.remove();return}
@@ -3978,6 +3984,12 @@ button.ndr:hover svg{transform:translateX(3px);color:#D1FB01}
  #hours{display:none!important}
  .hdt{line-height:1.15}.hdt small{display:block;margin-top:2px;font-size:12.5px;font-weight:500;letter-spacing:0;color:#7A7E6E}
 }
+</style>
+<style>
+.nmn{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 16px;padding:14px 16px;border-radius:18px;background:#fff;border:1.5px solid #E1E5CF;box-shadow:0 10px 24px -20px rgba(9,11,3,.5)}
+.nmn>svg{width:22px;height:22px;flex:none;color:#4C6300}
+.nmn>span{flex:1 1 220px;min-width:0;font-size:14px;line-height:1.45;color:#3A3D2F}.nmn b{color:#090B03}
+.nmn .nmb{flex:none}
 </style>
 </body>
 </html>
