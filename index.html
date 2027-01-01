@@ -2114,7 +2114,7 @@ function phNudge(){const n=$('#phNudge');if(!n||!meDoc)return;const show=!photoO
   n.innerHTML=`${avH(me,'s')}<span><b>Add your profile picture</b><small>So the team knows who is who.</small></span><label class="go">Add photo<input type="file" accept="image/*" id="pfPhoto" data-u="${esc(me)}" hidden></label><button id="phSkip" aria-label="Not now">×</button>`}
 function peopleStrip(){phNudge();const p=$('#people');if(!p||!meDoc)return;const ms=memberList();const on=ms.filter(m=>presence(m.id)==='on').length;
   p.innerHTML=`<span class="mono mut" style="font-size:11px;flex:none">${on} online</span>`+ms.map(m=>{const st=presence(m.id);const ph=photoOf(m.id);return `<button class="av ${st} ph" data-prof="${esc(m.id)}" title="${esc(m.name)} · ${st==='on'?'online':st==='away'?'away':st==='out'?'checked out':'offline'}" aria-label="${esc(m.name)} profile">${ph?`<img src="${ph}" alt="">`:defAv(m.id)}<i></i>${m.id===me&&!ph?'<em class="addph" aria-hidden="true">+</em>':''}</button>`}).join('')}
-function attStatus(u,day){const a=att.find(x=>x.id===`${day}_${u}`),wd=OH(dObj(day)),lv=leaves.find(x=>x.id===`${day}_${u}`);
+function attStatus(u,day){if(members[u]?.since&&day<members[u].since)return{k:'off',t:'Not joined yet'};const a=att.find(x=>x.id===`${day}_${u}`),wd=OH(dObj(day)),lv=leaves.find(x=>x.id===`${day}_${u}`);
   if(lv&&!a&&wd)return{k:'lv',t:'On leave'};
   if(!wd)return a?{k:'in',t:'Worked on day off'}:{k:'off',t:'Day off'};
   if(!a){const past=day<todayS()||(day===todayS()&&new Date().getHours()>=+wd[0].split(':')[0]+1);return past?{k:'ab',t:'Absent'}:{k:'off',t:'Not in yet'}}
@@ -3688,7 +3688,7 @@ document.addEventListener('submit',async e=>{
     if(f.id==='rf'){const fr=f.freq.value;await addDoc(collection(db,'recurring'),{title:f.title.value.trim(),client:f.client.value,cat:f.cat.value,who:f.who.value,target:Math.max(1,+f.target.value||1),freq:fr==='daily'?'daily':'weekly',dow:fr==='daily'?null:+fr.slice(1),time:f.time.value||'13:00',created:Date.now()});recDone=false;toast('Repeating task added');makeRecurring()}
     if(f.id==='uf'){const u=uname(f.username.value);if(!u)throw{msg:'Enter a username (letters and numbers).'};
       if(members[u])throw{msg:'That username is already on the team.'};
-      await setDoc(doc(db,'members',u),{name:f.name.value.trim(),role:f.role.value.trim(),admin:f.admin.checked,uid:'',order:memberList().length+1});
+      await setDoc(doc(db,'members',u),{name:f.name.value.trim(),role:f.role.value.trim(),admin:f.admin.checked,uid:'',order:memberList().length+1,since:todayS()});
       toast(`@${u} added. Press “Copy invite” and send it on WhatsApp.`)}
     if(f.id==='cf'){const name=f.name.value.trim(),file=f.logo.files[0];const data={name,order:clientList().length+1};if(file)data.logo=await shrink(file);
       await setDoc(doc(db,'clients',slug(name)),data);toast('Client added')}
